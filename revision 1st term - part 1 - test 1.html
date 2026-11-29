@@ -1,0 +1,1814 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ôn tập Tiếng Anh — Trò chơi Tương tác</title>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #fdf2f8 0%, #eff6ff 50%, #f0fdf4 100%);
+      --card-bg: #ffffff;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --accent-sky: #e0f2fe;
+      --accent-sky-text: #075985;
+      --accent-amber: #fef3c7;
+      --accent-amber-text: #92400e;
+      --accent-purple: #f3e8ff;
+      --accent-purple-text: #6b21a8;
+      --accent-teal: #ccfbf1;
+      --accent-teal-text: #115e59;
+      --text-main: #0f172a;
+      --text-sub: #334155;
+      --text-muted: #64748b;
+      --border: #cbd5e1;
+      --correct: #16a34a;
+      --correct-bg: #f0fdf4;
+      --wrong: #dc2626;
+      --wrong-bg: #fef2f2;
+      --shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.14);
+      --radius: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 14px;
+      line-height: 1.5;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 860px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      font-size: clamp(1.15rem, 2.5vw, 1.45rem);
+      font-weight: 800;
+      color: #1e1b4b;
+      letter-spacing: -0.01em;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border: 2px solid #e2e8f0;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #1e293b;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    .status-pill.review-mode {
+      background: var(--accent-amber);
+      border-color: #f59e0b;
+      color: var(--accent-amber-text);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 18px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #6366f1, #38bdf8, #34d399);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .progress-fill.review-fill {
+      background: linear-gradient(90deg, #f59e0b, #fb7185);
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      padding: clamp(22px, 4vw, 38px);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Start Screen */
+    .start-screen {
+      text-align: center;
+    }
+
+    .badge-hero {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 0.95rem;
+      padding: 8px 18px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .start-screen h1 {
+      font-size: clamp(1.75rem, 4vw, 2.4rem);
+      font-weight: 900;
+      color: #0f172a;
+      margin-bottom: 10px;
+      line-height: 1.25;
+    }
+
+    .start-desc {
+      font-size: 1.12rem;
+      color: var(--text-sub);
+      max-width: 650px;
+      margin: 0 auto 22px;
+    }
+
+    .mode-selector {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .mode-pill {
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-weight: 700;
+      font-size: 0.98rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-pill:hover {
+      border-color: #818cf8;
+      background: #eef2ff;
+    }
+
+    .mode-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 6px 14px -4px rgba(79, 70, 229, 0.45);
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 26px;
+      text-align: left;
+    }
+
+    .info-box {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+
+    .info-box strong {
+      display: block;
+      font-size: 1rem;
+      color: #1e293b;
+      margin-bottom: 4px;
+    }
+
+    .info-box span {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+
+    /* Question Screen */
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .tag-phonetics { background: var(--accent-purple); color: var(--accent-purple-text); }
+    .tag-odd { background: var(--accent-teal); color: var(--accent-teal-text); }
+    .tag-grammar { background: var(--accent-sky); color: var(--accent-sky-text); }
+    .tag-error { background: #ffe4e6; color: #9f1239; }
+    .tag-review { background: var(--accent-amber); color: var(--accent-amber-text); }
+
+    .question-box {
+      background: #f8fafc;
+      border-left: 6px solid #6366f1;
+      border-radius: 16px;
+      padding: 18px 22px;
+      margin-bottom: 20px;
+    }
+
+    .question-instruction {
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .question-text {
+      font-size: clamp(1.3rem, 2.8vw, 1.7rem);
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.4;
+    }
+
+    /* MCQ Options */
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 10px;
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      text-align: left;
+      padding: 16px 20px;
+      border-radius: 16px;
+      border: 2.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: clamp(1.15rem, 2.4vw, 1.38rem);
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #f5f7ff;
+      transform: translateY(-2px);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-letter {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 900;
+      font-size: 1.05rem;
+    }
+
+    .option-btn.is-correct {
+      border-color: var(--correct);
+      background: var(--correct-bg);
+      color: #14532d;
+    }
+
+    .option-btn.is-correct .option-letter {
+      background: var(--correct);
+      color: #ffffff;
+    }
+
+    .option-btn.is-wrong {
+      border-color: var(--wrong);
+      background: var(--wrong-bg);
+      color: #991b1b;
+    }
+
+    .option-btn.is-wrong .option-letter {
+      background: var(--wrong);
+      color: #ffffff;
+    }
+
+    .ul-part {
+      text-decoration: underline;
+      text-decoration-thickness: 3px;
+      text-underline-offset: 4px;
+      text-decoration-color: #4f46e5;
+      color: #3730a3;
+    }
+
+    /* Error Identification Input */
+    .input-group {
+      display: flex;
+      gap: 12px;
+      align-items: stretch;
+      flex-wrap: wrap;
+    }
+
+    .answer-input {
+      flex: 1 1 280px;
+      font-size: clamp(1.2rem, 2.6vw, 1.45rem);
+      font-weight: 700;
+      padding: 15px 18px;
+      border: 3px solid var(--border);
+      border-radius: 16px;
+      outline: none;
+      color: #0f172a;
+      background: #ffffff;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .answer-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.16);
+    }
+
+    .answer-input.is-correct {
+      border-color: var(--correct);
+      background: var(--correct-bg);
+      color: #14532d;
+    }
+
+    .answer-input.is-wrong {
+      border-color: var(--wrong);
+      background: var(--wrong-bg);
+      color: #991b1b;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      padding: 15px 26px;
+      border-radius: 16px;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 8px 20px -6px rgba(79, 70, 229, 0.5);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-next {
+      background: #0f172a;
+      color: #ffffff;
+      width: 100%;
+      margin-top: 16px;
+      font-size: 1.15rem;
+    }
+
+    .btn-next:hover {
+      background: #1e293b;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--primary);
+      border: 2px solid #c7d2fe;
+    }
+
+    .btn-outline:hover {
+      background: var(--primary-soft);
+    }
+
+    .enter-tip {
+      margin-top: 8px;
+      font-size: 0.94rem;
+      color: var(--text-muted);
+      text-align: right;
+    }
+
+    /* Inline Feedback Box */
+    .feedback-panel {
+      margin-top: 18px;
+      border-radius: 18px;
+      padding: 18px 22px;
+      border: 2px solid transparent;
+      animation: fadeSlide 0.25s ease;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .feedback-panel.correct {
+      background: var(--correct-bg);
+      border-color: #86efac;
+    }
+
+    .feedback-panel.wrong {
+      background: var(--wrong-bg);
+      border-color: #fca5a5;
+    }
+
+    .feedback-status {
+      font-size: 1.25rem;
+      font-weight: 900;
+      margin-bottom: 10px;
+    }
+
+    .feedback-panel.correct .feedback-status { color: #15803d; }
+    .feedback-panel.wrong .feedback-status { color: #b91c1c; }
+
+    .correction-box {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 10px;
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .correction-box .wrong-word {
+      color: #dc2626;
+      text-decoration: line-through;
+      margin: 0 4px;
+    }
+
+    .correction-box .right-word {
+      color: #15803d;
+      background: #dcfce7;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin: 0 4px;
+    }
+
+    .explanation-box {
+      background: rgba(255, 255, 255, 0.88);
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 1.08rem;
+      color: #1e293b;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      line-height: 1.55;
+    }
+
+    .explanation-box strong {
+      color: #3730a3;
+    }
+
+    /* Review Intro Screen */
+    .review-intro {
+      text-align: center;
+    }
+
+    .review-icon {
+      font-size: 3.2rem;
+      margin-bottom: 10px;
+    }
+
+    .review-intro h2 {
+      font-size: clamp(1.6rem, 3.5vw, 2.1rem);
+      font-weight: 900;
+      color: #92400e;
+      margin-bottom: 12px;
+    }
+
+    .review-intro p {
+      font-size: 1.15rem;
+      color: var(--text-sub);
+      margin-bottom: 24px;
+    }
+
+    /* Result Screen */
+    .result-screen {
+      text-align: center;
+    }
+
+    .result-screen h2 {
+      font-size: clamp(1.75rem, 3.8vw, 2.3rem);
+      font-weight: 900;
+      color: #0f172a;
+      margin-bottom: 8px;
+    }
+
+    .result-sub {
+      font-size: 1.1rem;
+      color: var(--text-sub);
+      margin-bottom: 22px;
+    }
+
+    .score-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .score-box {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 20px;
+    }
+
+    .score-box.highlight {
+      background: var(--primary-soft);
+      border-color: #a5b4fc;
+    }
+
+    .score-label {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .score-value {
+      font-size: clamp(2rem, 4.5vw, 2.75rem);
+      font-weight: 900;
+      color: #1e1b4b;
+    }
+
+    .missed-list {
+      text-align: left;
+      background: #fffbeb;
+      border: 2px solid #fde68a;
+      border-radius: 18px;
+      padding: 18px 20px;
+      margin-bottom: 24px;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    .missed-list h4 {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #92400e;
+      margin-bottom: 10px;
+    }
+
+    .missed-item {
+      background: #ffffff;
+      border: 1px solid #fcd34d;
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 8px;
+      font-size: 0.98rem;
+      color: #1e293b;
+    }
+
+    .missed-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .result-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+      .card {
+        padding: 20px 16px;
+      }
+      .btn-check {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="top-bar">
+      <div class="brand-title">🎯 Ôn tập Tiếng Anh — Game Tương tác</div>
+      <div id="statusPill" class="status-pill">Sẵn sàng • 47 câu</div>
+    </div>
+
+    <div class="progress-track">
+      <div id="progressFill" class="progress-fill"></div>
+    </div>
+
+    <!-- START SCREEN -->
+    <section id="startScreen" class="card start-screen">
+      <div class="badge-hero">Interactive Practice Game</div>
+      <h1>Ôn tập Ngữ âm, Từ vựng &amp; Ngữ pháp</h1>
+      <p class="start-desc">
+        Luyện tập trọn bộ <strong>47 câu hỏi</strong> gồm Ngữ âm, Tìm từ khác loại, Trắc nghiệm Từ vựng – Ngữ pháp và Tìm lỗi sai, có giải thích chi tiết ngay sau mỗi câu.
+      </p>
+
+      <div class="mode-selector" id="modeSelector">
+        <button class="mode-pill active" data-mode="all" type="button">Tất cả (47 câu)</button>
+        <button class="mode-pill" data-mode="phonetics" type="button">Ngữ âm (11)</button>
+        <button class="mode-pill" data-mode="odd" type="button">Khác loại (5)</button>
+        <button class="mode-pill" data-mode="grammar" type="button">Từ vựng &amp; Ngữ pháp (25)</button>
+        <button class="mode-pill" data-mode="error" type="button">Tìm lỗi sai (6)</button>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <strong>🔀 Xáo trộn ngẫu nhiên</strong>
+          <span>Thứ tự câu hỏi thay đổi mới hoàn toàn ở mỗi lượt chơi.</span>
+        </div>
+        <div class="info-box">
+          <strong>💡 Giải thích rút kinh nghiệm</strong>
+          <span>Mỗi câu đều có phiên âm / cách sửa và giải thích chi tiết.</span>
+        </div>
+        <div class="info-box">
+          <strong>🔁 Bắt buộc ôn lại câu sai</strong>
+          <span>Làm sai câu nào sẽ được luyện lại đến khi đúng 100% mới chốt điểm.</span>
+        </div>
+      </div>
+
+      <button id="startBtn" class="btn btn-primary" type="button">
+        🚀 Bắt đầu làm bài (Enter)
+      </button>
+    </section>
+
+    <!-- QUIZ SCREEN -->
+    <section id="quizScreen" class="card hidden">
+      <div class="meta-row">
+        <span id="sectionTag" class="tag tag-phonetics">Ngữ âm</span>
+        <span id="reviewTag" class="tag tag-review hidden">🔁 Ôn lại câu sai (không cộng điểm)</span>
+      </div>
+
+      <div class="question-box">
+        <div id="questionInstruction" class="question-instruction"></div>
+        <div id="questionText" class="question-text"></div>
+      </div>
+
+      <!-- MCQ Area -->
+      <div id="mcqArea" class="options-grid hidden"></div>
+
+      <!-- Error Input Area -->
+      <div id="errorArea" class="hidden">
+        <div class="input-group">
+          <input
+            id="errorInput"
+            class="answer-input"
+            type="text"
+            placeholder="Chỉ cần nhập từ / cụm từ bị sai trong câu..."
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+          />
+          <button id="checkErrorBtn" class="btn btn-primary btn-check" type="button">
+            Kiểm tra
+          </button>
+        </div>
+        <div id="enterTip" class="enter-tip">Nhấn <strong>Enter</strong> để kiểm tra đáp án</div>
+      </div>
+
+      <!-- Inline Feedback Panel -->
+      <div id="feedbackPanel" class="feedback-panel hidden">
+        <div id="feedbackStatus" class="feedback-status"></div>
+        <div id="correctionBox" class="correction-box hidden"></div>
+        <div class="explanation-box">
+          <strong>💡 Giải thích:</strong> <span id="explanationText"></span>
+        </div>
+        <button id="nextBtn" class="btn btn-next" type="button">
+          Câu tiếp theo (Enter) →
+        </button>
+      </div>
+    </section>
+
+    <!-- REVIEW INTRO SCREEN -->
+    <section id="reviewIntroScreen" class="card review-intro hidden">
+      <div class="review-icon">🔁</div>
+      <h2>Hoàn thành lượt chính thức!</h2>
+      <p id="reviewIntroText"></p>
+      <button id="startReviewBtn" class="btn btn-primary" type="button">
+        🎯 Bắt đầu làm lại câu sai (Enter)
+      </button>
+    </section>
+
+    <!-- RESULT SCREEN -->
+    <section id="resultScreen" class="card result-screen hidden">
+      <div class="badge-hero">🎉 Chúc mừng hoàn thành!</div>
+      <h2>Tổng kết bài ôn tập</h2>
+      <p class="result-sub">Điểm chính thức được tính theo kết quả lượt làm bài đầu tiên.</p>
+
+      <div class="score-cards">
+        <div class="score-box highlight">
+          <div class="score-label">Số câu đúng (Lượt đầu)</div>
+          <div id="rawScoreDisplay" class="score-value">0 / 47</div>
+        </div>
+        <div class="score-box">
+          <div class="score-label">Điểm quy đổi (Thang 10)</div>
+          <div id="tenScoreDisplay" class="score-value">0.0 / 10</div>
+        </div>
+      </div>
+
+      <div id="missedSection" class="missed-list hidden">
+        <h4>📝 Các câu đã làm sai ở lượt đầu (đã ôn lại thành công):</h4>
+        <div id="missedContainer"></div>
+      </div>
+
+      <div class="result-actions">
+        <button id="restartBtn" class="btn btn-primary" type="button">
+          🔄 Chơi lại phần này
+        </button>
+        <button id="homeBtn" class="btn btn-outline" type="button">
+          🏠 Chọn phần khác
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const QUESTIONS = [
+      // ==================== PART A - I: PHONETICS (11) ====================
+      {
+        id: "p1",
+        category: "phonetics",
+        type: "mcq",
+        sectionLabel: "Phần A-I: Ngữ âm",
+        instruction: "Find the word which has a different sound in the part underlined.",
+        prompt: "Chọn từ có phần gạch chân phát âm khác với các từ còn lại:",
+        options: [
+          "h<u class='ul-part'>i</u>storic",
+          "exc<u class='ul-part'>i</u>ting",
+          "<u class='ul-part'>i</u>sland",
+          "f<u class='ul-part'>i</u>rework"
+        ],
+        answerIndex: 0,
+        explanation: "<b>historic</b> /hɪˈstɒrɪk/ có phần gạch chân phát âm là <b>/ɪ/</b>; các từ còn lại (exciting /ɪkˈsaɪtɪŋ/, island /ˈaɪlənd/, firework /ˈfaɪəwɜːk/) phát âm là <b>/aɪ/</b>."
+      },
+      {
+        id: "p2",
+        category: "phonetics",
+        type: "mcq",
+        sectionLabel: "Phần A-I: Ngữ âm",
+        instruction: "Find the word which has a different sound in the part underlined.",
+        prompt: "Chọn từ có phần gạch chân phát âm khác với các từ còn lại:",
+        options: [
+          "<u class='ul-part'>c</u>alendar",
+          "<u class='ul-part'>c</u>elebrate",
+          "de<u class='ul-part'>c</u>orate",
+          "s<u class='ul-part'>ch</u>ool"
+        ],
+        answerIndex: 1,
+        explanation: "<b>celebrate</b> /ˈselɪbreɪt/ có phần gạch chân phát âm là <b>/s/</b>; các từ còn lại (calendar /ˈkæləndə/, decorate /ˈdekəreɪt/, school /skuːl/) phát âm là <b>/k/</b>."
+      },
+      {
+        id: "p3",
+        category: "phonetics",
+        type: "mcq",
+        sectionLabel: "Phần A-I: Ngữ âm",
+        instruction: "Find the word which has a different sound in the part underlined.",
+        prompt: "Chọn từ có phần gạch chân phát âm khác với các từ còn lại:",
+        options: [
+          "w<u class='ul-part'>o</u>nder",
+          "c<u class='ul-part'>o</u>mpass",
+          "br<u class='ul-part'>o</u>ther",
+          "f<u class='ul-part'>o</u>rest"
+        ],
+        answerIndex: 3,
+        explanation: "<b>forest</b> /ˈfɒrɪst/ có phần gạch chân phát âm là <b>/ɒ/</b>; các từ còn lại (wonder /ˈwʌndə/, compass /ˈkʌmpəs/, brother /ˈbrʌðə/) đều phát âm là <b>/ʌ/</b>."
+      },
+      {
+        id: "p4",
+        category: "phonetics",
+        type: "mcq",
+        sectionLabel: "Phần A-I: Ngữ âm",
+        instruction: "Find the word which has a different sound in the part underlined.",
+        prompt: "Chọn từ có phần gạch chân phát âm khác với các từ còn lại:",
+        options: [
+          "b<u class='ul-part'>ea</u>ch",
+          "t<u class='ul-part'>ea</u>ch",
+          "f<u class='ul-part'>ea</u>ther",
+          "p<u class='ul-part'>ea</u>ceful"
+        ],
+        answerIndex: 2,
+        explanation: "<b>feather</b> /ˈfeðə/ có phần gạch chân phát âm là <b>/e/</b>; các từ còn lại (beach /biːtʃ/, teach /tiːtʃ/, peaceful /ˈpiːsfl/) phát âm là <b>/iː/</b>."
+      },
+      {
+        id: "p5",
+        category: "phonetics",
+        type: "mcq",
+        sectionLabel: "Phần A-I: Ngữ âm",
+        instruction: "Find the word which has a different sound in the part underlined.",
+        prompt: "Chọn từ có phần gạch chân phát âm khác với các từ còn lại:",
+        options: [
+          "clothe<u class='ul-part'>s</u>",
+          "firework<u class='ul-part'>s</u>",
+          "scissor<u class='ul-part'>s</u>",
+          "mountain<u class='ul-part'>s</u>"
+        ],
+        answerIndex: 1,
+        explanation: "<b>fireworks</b> /ˈfaɪəwɜːks/ có đuôi <i>-s</i> đứng sau âm vô thanh /k/ nên phát âm là <b>/s/</b>; các từ còn lại (clothes, scissors, mountains) phát âm là <b>/z/</b>."
+      },
+      {
+        id: "p6",
+        category: "phonetics",
+        type: "mcq",
+        sectionLabel: "Phần A-I: Ngữ âm",
+        instruction: "Find the word which has a different sound in the part underlined.",
+        prompt: "Chọn từ có phần gạch chân phát âm khác với các từ còn lại:",
+        options: [
+          "ten<u class='ul-part'>s</u>ion",
+          "<u class='ul-part'>s</u>ound",
+          "na<u class='ul-part'>t</u>ion",
+          "poten<u class='ul-part'>t</u>ial"
+        ],
+        answerIndex: 1,
+        explanation: "<b>sound</b> /saʊnd/ có phần gạch chân phát âm là <b>/s/</b>; các từ còn lại (tension /ˈtenʃn/, nation /ˈneɪʃn/, potential /pəˈtenʃl/) đều phát âm là <b>/ʃ/</b>."
+      },
+      {
+        id: "p8",
+        category: "phonetics",
+        type: "mcq",
+        sectionLabel: "Phần A-I: Ngữ âm",
+        instruction: "Find the word which has a different sound in the part underlined.",
+        prompt: "Chọn từ có phần gạch chân phát âm khác với các từ còn lại:",
+        options: [
+          "b<u class='ul-part'>i</u>g",
+          "w<u class='ul-part'>i</u>sh",
+          "f<u class='ul-part'>i</u>sh",
+          "h<u class='ul-part'>i</u>gh"
+        ],
+        answerIndex: 3,
+        explanation: "<b>high</b> /haɪ/ có phần gạch chân phát âm là <b>/aɪ/</b>; các từ còn lại (big /bɪɡ/, wish /wɪʃ/, fish /fɪʃ/) phát âm là <b>/ɪ/</b>."
+      },
+      {
+        id: "p9",
+        category: "phonetics",
+        type: "mcq",
+        sectionLabel: "Phần A-I: Ngữ âm",
+        instruction: "Find the word which has a different sound in the part underlined.",
+        prompt: "Chọn từ có phần gạch chân phát âm khác với các từ còn lại:",
+        options: [
+          "pag<u class='ul-part'>o</u>da",
+          "t<u class='ul-part'>o</u>rch",
+          "<u class='ul-part'>o</u>verseas",
+          "s<u class='ul-part'>o</u>fa"
+        ],
+        answerIndex: 1,
+        explanation: "<b>torch</b> /tɔːtʃ/ có phần gạch chân phát âm là <b>/ɔː/</b>; các từ còn lại (pagoda /pəˈɡəʊdə/, overseas /ˌəʊvəˈsiːz/, sofa /ˈsəʊfə/) phát âm là <b>/əʊ/</b>."
+      },
+      {
+        id: "p10",
+        category: "phonetics",
+        type: "mcq",
+        sectionLabel: "Phần A-I: Ngữ âm",
+        instruction: "Find the word which has a different sound in the part underlined.",
+        prompt: "Chọn từ có phần gạch chân phát âm khác với các từ còn lại:",
+        options: [
+          "t<u class='ul-part'>e</u>mple",
+          "m<u class='ul-part'>e</u>ssy",
+          "d<u class='ul-part'>e</u>corate",
+          "d<u class='ul-part'>e</u>partment"
+        ],
+        answerIndex: 3,
+        explanation: "<b>department</b> /dɪˈpɑːtmənt/ có chữ <i>e</i> không nhấn trọng âm phát âm là <b>/ɪ/</b>; các từ còn lại (temple /ˈtempl/, messy /ˈmesi/, decorate /ˈdekəreɪt/) phát âm là <b>/e/</b>."
+      },
+      {
+        id: "p11",
+        category: "phonetics",
+        type: "mcq",
+        sectionLabel: "Phần A-I: Ngữ âm",
+        instruction: "Find the word which has a different sound in the part underlined.",
+        prompt: "Chọn từ có phần gạch chân phát âm khác với các từ còn lại:",
+        options: [
+          "mu<u class='ul-part'>s</u>eum",
+          "wind<u class='ul-part'>s</u>urfing",
+          "<u class='ul-part'>s</u>urround",
+          "diver<u class='ul-part'>s</u>e"
+        ],
+        answerIndex: 0,
+        explanation: "<b>museum</b> /mjuˈziːəm/ có phần gạch chân phát âm là <b>/z/</b>; các từ còn lại (windsurfing, surround, diverse) phát âm là <b>/s/</b>."
+      },
+      {
+        id: "p12",
+        category: "phonetics",
+        type: "mcq",
+        sectionLabel: "Phần A-I: Ngữ âm",
+        instruction: "Find the word which has a different sound in the part underlined.",
+        prompt: "Chọn từ có phần gạch chân phát âm khác với các từ còn lại:",
+        options: [
+          "<u class='ul-part'>th</u>rilling",
+          "<u class='ul-part'>th</u>en",
+          "<u class='ul-part'>th</u>rough",
+          "<u class='ul-part'>th</u>read"
+        ],
+        answerIndex: 1,
+        explanation: "<b>then</b> /ðen/ có <i>th</i> là âm hữu thanh <b>/ð/</b>; các từ còn lại (thrilling /ˈθrɪlɪŋ/, through /θruː/, thread /θred/) phát âm là âm vô thanh <b>/θ/</b>."
+      },
+
+      // ==================== PART A - II: ODD ONE OUT (5) ====================
+      {
+        id: "o1",
+        category: "odd",
+        type: "mcq",
+        sectionLabel: "Phần A-II: Tìm từ khác loại",
+        instruction: "Odd one out.",
+        prompt: "Chọn từ khác loại so với 3 từ còn lại:",
+        options: ["pagoda", "valley", "desert", "cave"],
+        answerIndex: 0,
+        explanation: "<b>pagoda</b> (ngôi chùa) là công trình nhân tạo; <b>valley</b> (thung lũng), <b>desert</b> (sa mạc) và <b>cave</b> (hang động) đều là địa hình/kỳ quan thiên nhiên."
+      },
+      {
+        id: "o2",
+        category: "odd",
+        type: "mcq",
+        sectionLabel: "Phần A-II: Tìm từ khác loại",
+        instruction: "Odd one out.",
+        prompt: "Chọn từ khác loại so với 3 từ còn lại:",
+        options: ["compass", "backpack", "peach", "rubber"],
+        answerIndex: 2,
+        explanation: "<b>peach</b> (quả đào / hoa đào) thuộc nhóm thực vật/hoa quả; <b>compass</b> (la bàn), <b>backpack</b> (ba lô) và <b>rubber</b> (cục tẩy) đều là đồ vật/đồ dùng."
+      },
+      {
+        id: "o3",
+        category: "odd",
+        type: "mcq",
+        sectionLabel: "Phần A-II: Tìm từ khác loại",
+        instruction: "Odd one out.",
+        prompt: "Chọn từ khác loại so với 3 từ còn lại:",
+        options: ["holiday", "decorate", "spring", "gathering"],
+        answerIndex: 1,
+        explanation: "<b>decorate</b> (trang trí) là <b>động từ</b>; <b>holiday</b> (kỳ nghỉ), <b>spring</b> (mùa xuân) và <b>gathering</b> (cuộc tụ họp) đều là <b>danh từ</b>."
+      },
+      {
+        id: "o4",
+        category: "odd",
+        type: "mcq",
+        sectionLabel: "Phần A-II: Tìm từ khác loại",
+        instruction: "Odd one out.",
+        prompt: "Chọn từ khác loại so với 3 từ còn lại:",
+        options: ["long", "deep", "high", "cheap"],
+        answerIndex: 3,
+        explanation: "<b>cheap</b> (rẻ) dùng để nói về giá cả; <b>long</b> (dài), <b>deep</b> (sâu) và <b>high</b> (cao) đều là tính từ chỉ kích thước/chiều đo."
+      },
+      {
+        id: "o5",
+        category: "odd",
+        type: "mcq",
+        sectionLabel: "Phần A-II: Tìm từ khác loại",
+        instruction: "Odd one out.",
+        prompt: "Chọn từ khác loại so với 3 từ còn lại:",
+        options: ["visit", "clean", "slim", "plant"],
+        answerIndex: 2,
+        explanation: "<b>slim</b> (mảnh khảnh) là <b>tính từ</b>; <b>visit</b> (thăm), <b>clean</b> (dọn dẹp) và <b>plant</b> (trồng cây) đều là <b>động từ</b>."
+      },
+
+      // ==================== PART B - I: VOCABULARY & GRAMMAR (25) ====================
+      {
+        id: "g1",
+        category: "grammar",
+        type: "mcq",
+        sectionLabel: "Phần B-I: Từ vựng & Ngữ pháp",
+        instruction: "Choose the best answer A, B, C or D to complete the sentence.",
+        prompt: "People often clean and decorate their houses _______ Tet.",
+        options: ["during", "after", "before", "on"],
+        answerIndex: 2,
+        explanation: "Theo phong tục, mọi người dọn dẹp và trang trí nhà cửa <b>trước</b> Tết → dùng <b>before Tet</b>."
+      },
+      {
+        id: "g2",
+        category: "grammar",
+        type: "mcq",
+        sectionLabel: "Phần B-I: Từ vựng & Ngữ pháp",
+        instruction: "Choose the best answer A, B, C or D to complete the sentence.",
+        prompt: "Turn left at the first traffic lights, and you’ll see the supermarket straight _______.",
+        options: ["away", "ahead", "aside", "again"],
+        answerIndex: 1,
+        explanation: "Cụm từ chỉ đường cố định <b>straight ahead</b> nghĩa là <i>ngay phía trước</i>."
+      },
+      {
+        id: "g3",
+        category: "grammar",
+        type: "mcq",
+        sectionLabel: "Phần B-I: Từ vựng & Ngữ pháp",
+        instruction: "Choose the best answer A, B, C or D to complete the sentence.",
+        prompt: "You _______ speak during the exam. It’s forbidden.",
+        options: ["mustn’t", "shouldn’t", "must", "should"],
+        answerIndex: 0,
+        explanation: "Vế sau có <i>It’s forbidden</i> (Điều đó bị cấm) → dùng <b>mustn’t</b> (không được phép) để diễn tả sự cấm đoán."
+      },
+      {
+        id: "g4",
+        category: "grammar",
+        type: "mcq",
+        sectionLabel: "Phần B-I: Từ vựng & Ngữ pháp",
+        instruction: "Choose the best answer A, B, C or D to complete the sentence.",
+        prompt: "Some of her paintings are displayed at the local _______.",
+        options: ["art gallery", "museum", "stadium", "hospital"],
+        answerIndex: 0,
+        explanation: "Tranh vẽ (<i>paintings</i>) thường được trưng bày tại phòng trưng bày nghệ thuật → <b>art gallery</b>."
+      },
+      {
+        id: "g5",
+        category: "grammar",
+        type: "mcq",
+        sectionLabel: "Phần B-I: Từ vựng & Ngữ pháp",
+        instruction: "Choose the best answer A, B, C or D to complete the sentence.",
+        prompt: "In some countries in the world, they _______ Tet at different times each year.",
+        options: ["decorate", "watch", "celebrate", "welcome"],
+        answerIndex: 2,
+        explanation: "Cụm động từ chuẩn là <b>celebrate Tet</b> (ăn mừng / tổ chức đón Tết)."
+      },
+      {
+        id: "g6",
+        category: "grammar",
+        type: "mcq",
+        sectionLabel: "Phần B-I: Từ vựng & Ngữ pháp",
+        instruction: "Choose the best answer A, B, C or D to complete the sentence.",
+        prompt: "_______ we go out for dinner tonight? – Great!",
+        options: ["Must", "Can", "Will", "Shall"],
+        answerIndex: 3,
+        explanation: "Cấu trúc <b>Shall we + V (nguyên thể)?</b> dùng để đưa ra lời rủ rê, đề nghị lịch sự (<i>Chúng ta đi ăn tối nhé?</i>)."
+      },
+      {
+        id: "g7",
+        category: "grammar",
+        type: "mcq",
+        sectionLabel: "Phần B-I: Từ vựng & Ngữ pháp",
+        instruction: "Choose the best answer A, B, C or D to complete the sentence.",
+        prompt: "_______ does Tet last? – About 10 days.",
+        options: ["When", "How long", "What time", "How often"],
+        answerIndex: 1,
+        explanation: "Câu trả lời <i>About 10 days</i> chỉ khoảng thời gian kéo dài → dùng từ để hỏi <b>How long</b> (bao lâu)."
+      },
+      {
+        id: "g8",
+        category: "grammar",
+        type: "mcq",
+        sectionLabel: "Phần B-I: Từ vựng & Ngữ pháp",
+        instruction: "Choose the best answer A, B, C or D to complete the sentence.",
+        prompt: "Life in the countryside is _______. There aren’t many things to do there.",
+        options: ["interesting", "convenient", "boring", "noisy"],
+        answerIndex: 2,
+        explanation: "Vế sau nói <i>không có nhiều việc để làm</i> nên tính từ hợp nghĩa nhất là <b>boring</b> (nhàm chán)."
+      },
+      {
+        id: "g9",
+        category: "grammar",
+        type: "mcq",
+        sectionLabel: "Phần B-I: Từ vựng & Ngữ pháp",
+        instruction: "Choose the best answer A, B, C or D to complete the sentence.",
+        prompt: "“Can you tell me the way to Tan Ky House, please?” – “_______ Go straight, then turn right.”",
+        options: ["Certainly", "Let’s go", "Good idea", "My pleasure"],
+        answerIndex: 0,
+        explanation: "Khi đồng ý giúp ai đó chỉ đường, ta đáp lại lịch sự bằng <b>Certainly</b> (Chắc chắn rồi)."
+      },
+      {
+        id: "g10",
+        category: "grammar",
+        type: "mcq",
+        sectionLabel: "Phần B-I: Từ vựng & Ngữ pháp",
+        instruction: "Choose the best answer A, B, C or D to complete the sentence.",
+        prompt: "Our school _______ by green fields.",
+        options: ["is surrounded", "is surround", "surrounds", "surround"],
+        answerIndex: 0,
+        explanation: "Cấu trúc bị động <b>be surrounded by sth</b> nghĩa là <i>được bao quanh bởi cái gì</i>."
+      },
+      {
+        id: "g11",
+        category: "grammar",
+        type: "mcq",
+        sectionLabel: "Phần B-I: Từ vựng & Ngữ pháp",
+        instruction: "Choose the best answer A, B, C or D to complete the sentence.",
+        prompt: "My friends want to study in a/an _______ school because they want to learn English with English speaking teachers there.",
+        options: ["national", "international", "creative", "boarding"],
+        answerIndex: 1,
+        explanation: "Học tiếng Anh với giáo viên nói tiếng Anh là đặc trưng của trường quốc tế → <b>international school</b>."
+      },
+      {
+        id: "g12",
+        category: "grammar",
+        type: "mcq",
+        sectionLabel: "Phần B-I: Từ vựng & Ngữ pháp",
+        instruction: "Choose the best answer A, B, C or D to complete the sentence.",
+        prompt: "They are healthy. They do _______ every day.",
+        options: ["football", "physics", "judo", "breakfast"],
+        answerIndex: 2,
+        explanation: "Động từ <b>do</b> kết hợp với môn võ → <b>do judo</b> (<i>football</i> đi với <i>play</i>, <i>breakfast</i> đi với <i>have</i>)."
+      },
+      {
+        id: "g13",
+        category: "grammar",
+        type: "mcq",
+        sectionLabel: "Phần B-I: Từ vựng & Ngữ pháp",
+        instruction: "Choose the best answer A, B, C or D to complete the sentence.",
+        prompt: "_______ Lan often _______ homework after school?",
+        options: ["Does – do", "Is – do", "Does – doing", "Is – does"],
+        answerIndex: 0,
+        explanation: "Câu hỏi thì hiện tại đơn với động từ thường <i>do</i> và chủ ngữ số ít <i>Lan</i>: <b>Does + S + V (nguyên thể)?</b> → <b>Does – do</b>."
+      },
+      {
+        id: "g14",
+        category: "grammar",
+        type: "mcq",
+        sectionLabel: "Phần B-I: Từ vựng & Ngữ pháp",
+        instruction: "Choose the best answer A, B, C or D to complete the sentence.",
+        prompt: "Hanh is usually early _______ school because she gets up early.",
+        options: ["on", "for", "at", "to"],
+        answerIndex: 1,
+        explanation: "Cụm giới từ cố định: <b>be early / late for sth</b> (sớm / muộn cho việc gì)."
+      },
+      {
+        id: "g15",
+        category: "grammar",
+        type: "mcq",
+        sectionLabel: "Phần B-I: Từ vựng & Ngữ pháp",
+        instruction: "Choose the best answer A, B, C or D to complete the sentence.",
+        prompt: "“Would you like to come to my house for lunch?” – “_______”",
+        options: ["Yes, sure", "No, I don’t", "I’m sorry. I can’t", "Yes, I would"],
+        answerIndex: 0,
+        explanation: "Đáp lại lời mời <i>Would you like to...?</i> một cách tự nhiên và đồng ý là <b>Yes, sure</b> (Vâng, chắc chắn rồi)."
+      },
+      {
+        id: "g16",
+        category: "grammar",
+        type: "mcq",
+        sectionLabel: "Phần B-I: Từ vựng & Ngữ pháp",
+        instruction: "Choose the best answer A, B, C or D to complete the sentence.",
+        prompt: "Can you _______ the biscuits for me, please?",
+        options: ["play", "pass", "do", "have"],
+        answerIndex: 1,
+        explanation: "Động từ <b>pass</b> nghĩa là <i>đưa, chuyền cho ai cái gì</i> (<i>Can you pass the biscuits for me?</i>)."
+      },
+      {
+        id: "g17",
+        category: "grammar",
+        type: "mcq",
+        sectionLabel: "Phần B-I: Từ vựng & Ngữ pháp",
+        instruction: "Choose the best answer A, B, C or D to complete the sentence.",
+        prompt: "Lan has _______ hair.",
+        options: ["long black curly", "long curly black", "black long curly", "curly long black"],
+        answerIndex: 1,
+        explanation: "Theo trật tự tính từ <b>OSASCOMP</b>: Kích thước (<b>long</b>) → Hình dáng (<b>curly</b>) → Màu sắc (<b>black</b>) → <b>long curly black hair</b>."
+      },
+      {
+        id: "g18",
+        category: "grammar",
+        type: "mcq",
+        sectionLabel: "Phần B-I: Từ vựng & Ngữ pháp",
+        instruction: "Choose the best answer A, B, C or D to complete the sentence.",
+        prompt: "Lan often _______ her bike to visit her hometown.",
+        options: ["drives", "flies", "rides", "goes"],
+        answerIndex: 2,
+        explanation: "Đạp xe đạp dùng cụm động từ <b>ride a bike</b>; chủ ngữ <i>Lan</i> (số ít) ở thì hiện tại đơn chia là <b>rides</b>."
+      },
+      {
+        id: "g19",
+        category: "grammar",
+        type: "mcq",
+        sectionLabel: "Phần B-I: Từ vựng & Ngữ pháp",
+        instruction: "Choose the best answer A, B, C or D to complete the sentence.",
+        prompt: "“What would you like to drink now?” – “_______”",
+        options: ["No, thank you", "Yes, please", "I like to do nothing", "Apple juice, please."],
+        answerIndex: 3,
+        explanation: "Câu hỏi có từ để hỏi <i>What</i> (Bạn muốn uống gì?) nên cần trả lời cụ thể tên đồ uống → <b>Apple juice, please.</b>"
+      },
+      {
+        id: "g20",
+        category: "grammar",
+        type: "mcq",
+        sectionLabel: "Phần B-I: Từ vựng & Ngữ pháp",
+        instruction: "Choose the best answer A, B, C or D to complete the sentence.",
+        prompt: "If you read more, your vocabulary will be _______ every day.",
+        options: ["good", "better", "well", "best"],
+        answerIndex: 1,
+        explanation: "Ngữ cảnh <i>nếu đọc nhiều hơn thì vốn từ sẽ tốt hơn mỗi ngày</i> → dùng so sánh hơn của <i>good</i> là <b>better</b>."
+      },
+      {
+        id: "g21",
+        category: "grammar",
+        type: "mcq",
+        sectionLabel: "Phần B-I: Từ vựng & Ngữ pháp",
+        instruction: "Choose the best answer A, B, C or D to complete the sentence.",
+        prompt: "It is wrong of you to do this. This _______ never happen again.",
+        options: ["does", "would", "will", "must"],
+        answerIndex: 3,
+        explanation: "Cấu trúc <b>must never + V</b> nhấn mạnh sự cấm đoán mạnh mẽ (<i>Chuyện này tuyệt đối không bao giờ được xảy ra nữa</i>)."
+      },
+      {
+        id: "g22",
+        category: "grammar",
+        type: "mcq",
+        sectionLabel: "Phần B-I: Từ vựng & Ngữ pháp",
+        instruction: "Choose the best answer A, B, C or D to complete the sentence.",
+        prompt: "“_______” – “He is of medium height, with black hair and dark skin.”",
+        options: [
+          "What is your new friend like?",
+          "What does your new friend look like?",
+          "How is your new friend?",
+          "What does your new friend like?"
+        ],
+        answerIndex: 1,
+        explanation: "Câu trả lời miêu tả ngoại hình (<i>chiều cao trung bình, tóc đen, da ngăm</i>) → dùng câu hỏi ngoại hình <b>What does + S + look like?</b>"
+      },
+      {
+        id: "g23",
+        category: "grammar",
+        type: "mcq",
+        sectionLabel: "Phần B-I: Từ vựng & Ngữ pháp",
+        instruction: "Choose the best answer A, B, C or D to complete the sentence.",
+        prompt: "“_______ do you play table tennis?” – “Once a week.”",
+        options: ["How much", "How long", "How for", "How often"],
+        answerIndex: 3,
+        explanation: "Câu trả lời <i>Once a week</i> (một lần một tuần) chỉ tần suất → dùng từ để hỏi <b>How often</b>."
+      },
+      {
+        id: "g24",
+        category: "grammar",
+        type: "mcq",
+        sectionLabel: "Phần B-I: Từ vựng & Ngữ pháp",
+        instruction: "Choose the best answer A, B, C or D to complete the sentence.",
+        prompt: "There are too many buildings _______ this city.",
+        options: ["in", "at", "with", "on"],
+        answerIndex: 0,
+        explanation: "Trước danh từ chỉ không gian rộng như thành phố, quốc gia ta dùng giới từ <b>in</b> (<b>in this city</b>)."
+      },
+      {
+        id: "g25",
+        category: "grammar",
+        type: "mcq",
+        sectionLabel: "Phần B-I: Từ vựng & Ngữ pháp",
+        instruction: "Choose the best answer A, B, C or D to complete the sentence.",
+        prompt: "“Excuse me. I’m looking for a telephone box.” – “There is one _______.”",
+        options: ["straight", "at the corner of the street", "Turn right", "going left"],
+        answerIndex: 1,
+        explanation: "Sau <i>There is one...</i> cần một cụm giới từ chỉ vị trí → <b>at the corner of the street</b> (ở góc phố)."
+      },
+
+      // ==================== PART B - II: ERROR IDENTIFICATION (6) ====================
+      {
+        id: "e1",
+        category: "error",
+        type: "error",
+        sectionLabel: "Phần B-II: Tìm lỗi sai",
+        instruction: "There is one mistake in the sentence. Type ONLY the mistaken word/phrase.",
+        prompt: "In New Year’s Eve, each family kills a rooster.",
+        mistakeDisplay: "In",
+        accept: ["in"],
+        correction: "On",
+        explanation: "Trước các ngày lễ cụ thể hoặc đêm giao thừa (<i>New Year’s Eve</i>) ta phải dùng giới từ <b>On</b>, không dùng <i>In</i>."
+      },
+      {
+        id: "e2",
+        category: "error",
+        type: "error",
+        sectionLabel: "Phần B-II: Tìm lỗi sai",
+        instruction: "There is one mistake in the sentence. Type ONLY the mistaken word/phrase.",
+        prompt: "Big cities are much more better than the countryside.",
+        mistakeDisplay: "more",
+        accept: ["more", "more better"],
+        correction: "bỏ 'more' (chỉ dùng 'much better')",
+        explanation: "<b>better</b> đã là dạng so sánh hơn bất quy tắc của <i>good</i> nên tuyệt đối không thêm <i>more</i> phía trước."
+      },
+      {
+        id: "e3",
+        category: "error",
+        type: "error",
+        sectionLabel: "Phần B-II: Tìm lỗi sai",
+        instruction: "There is one mistake in the sentence. Type ONLY the mistaken word/phrase.",
+        prompt: "I must to go to the bank and get some money.",
+        mistakeDisplay: "to go",
+        accept: ["to go", "to"],
+        correction: "go",
+        explanation: "Sau động từ khuyết thiếu <b>must</b> phải dùng động từ nguyên thể không <i>to</i> (<b>must + V</b> → <i>must go</i>)."
+      },
+      {
+        id: "e4",
+        category: "error",
+        type: "error",
+        sectionLabel: "Phần B-II: Tìm lỗi sai",
+        instruction: "There is one mistake in the sentence. Type ONLY the mistaken word/phrase.",
+        prompt: "They believe that the first footer decides the family’s lucky.",
+        mistakeDisplay: "lucky",
+        accept: ["lucky", "lucky."],
+        correction: "luck",
+        explanation: "Sau sở hữu cách (<i>the family’s</i>) cần một <b>danh từ</b> → đổi tính từ <i>lucky</i> thành danh từ <b>luck</b> (sự may mắn)."
+      },
+      {
+        id: "e5",
+        category: "error",
+        type: "error",
+        sectionLabel: "Phần B-II: Tìm lỗi sai",
+        instruction: "There is one mistake in the sentence. Type ONLY the mistaken word/phrase.",
+        prompt: "Would you like me turn off your computer?",
+        mistakeDisplay: "turn off",
+        accept: ["turn off", "turn"],
+        correction: "to turn off",
+        explanation: "Cấu trúc <b>Would you like + sb + to V?</b> (Bạn có muốn ai làm gì không?) → phải sửa <i>turn off</i> thành <b>to turn off</b>."
+      },
+      {
+        id: "e6",
+        category: "error",
+        type: "error",
+        sectionLabel: "Phần B-II: Tìm lỗi sai",
+        instruction: "There is one mistake in the sentence. Type ONLY the mistaken word/phrase.",
+        prompt: "My parents always say that I take things without asking.",
+        mistakeDisplay: "take",
+        accept: ["take"],
+        correction: "shouldn’t take (hoặc mustn’t take)",
+        explanation: "Về nghĩa lời khuyên/nhắc nhở của bố mẹ, cần dùng động từ khuyết thiếu phủ định <b>shouldn’t take</b> (không nên lấy đồ khi chưa xin phép) hoặc <b>mustn’t take</b>."
+      }
+    ];
+
+    // Game State
+    let selectedMode = "all";
+    let state = "start"; // start | question | feedback | review_intro | result
+    let activePool = [];
+    let mainQueue = [];
+    let currentIndex = 0;
+    let firstRoundScore = 0;
+    let wrongItems = [];
+    let initialWrongItems = [];
+    let isReviewMode = false;
+    let currentItem = null;
+    let audioCtx = null;
+
+    // DOM Elements
+    const startScreen = document.getElementById("startScreen");
+    const quizScreen = document.getElementById("quizScreen");
+    const reviewIntroScreen = document.getElementById("reviewIntroScreen");
+    const resultScreen = document.getElementById("resultScreen");
+
+    const statusPill = document.getElementById("statusPill");
+    const progressFill = document.getElementById("progressFill");
+    const modeSelector = document.getElementById("modeSelector");
+
+    const sectionTag = document.getElementById("sectionTag");
+    const reviewTag = document.getElementById("reviewTag");
+    const questionInstruction = document.getElementById("questionInstruction");
+    const questionText = document.getElementById("questionText");
+
+    const mcqArea = document.getElementById("mcqArea");
+    const errorArea = document.getElementById("errorArea");
+    const errorInput = document.getElementById("errorInput");
+    const checkErrorBtn = document.getElementById("checkErrorBtn");
+    const enterTip = document.getElementById("enterTip");
+
+    const feedbackPanel = document.getElementById("feedbackPanel");
+    const feedbackStatus = document.getElementById("feedbackStatus");
+    const correctionBox = document.getElementById("correctionBox");
+    const explanationText = document.getElementById("explanationText");
+    const nextBtn = document.getElementById("nextBtn");
+
+    const startBtn = document.getElementById("startBtn");
+    const startReviewBtn = document.getElementById("startReviewBtn");
+    const reviewIntroText = document.getElementById("reviewIntroText");
+    const restartBtn = document.getElementById("restartBtn");
+    const homeBtn = document.getElementById("homeBtn");
+
+    const rawScoreDisplay = document.getElementById("rawScoreDisplay");
+    const tenScoreDisplay = document.getElementById("tenScoreDisplay");
+    const missedSection = document.getElementById("missedSection");
+    const missedContainer = document.getElementById("missedContainer");
+
+    // Fisher-Yates Shuffle
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function normalize(str) {
+      return str.trim().toLowerCase().replace(/\s+/g, " ");
+    }
+
+    // Web Audio API Sound Effects
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    }
+
+    function playSound(type) {
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        if (type === "correct") {
+          [523.25, 659.25, 783.99].forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(freq, now + idx * 0.075);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.075);
+            gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.075 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.075 + 0.22);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + idx * 0.075);
+            osc.stop(now + idx * 0.075 + 0.24);
+          });
+        } else {
+          [280, 210].forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.11);
+            gain.gain.exponentialRampToValueAtTime(0.12, now + idx * 0.11 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.2);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + idx * 0.11);
+            osc.stop(now + idx * 0.11 + 0.22);
+          });
+        }
+      } catch (e) {}
+    }
+
+    function launchFireworks() {
+      if (typeof confetti !== "function") return;
+      const duration = 2200;
+      const end = Date.now() + duration;
+      (function frame() {
+        confetti({
+          particleCount: 5,
+          angle: 60,
+          spread: 58,
+          origin: { x: 0, y: 0.65 },
+          colors: ["#6366f1", "#ec4899", "#10b981", "#f59e0b", "#38bdf8"]
+        });
+        confetti({
+          particleCount: 5,
+          angle: 120,
+          spread: 58,
+          origin: { x: 1, y: 0.65 },
+          colors: ["#6366f1", "#ec4899", "#10b981", "#f59e0b", "#38bdf8"]
+        });
+        if (Date.now() < end) requestAnimationFrame(frame);
+      })();
+    }
+
+    function showSection(sectionEl) {
+      [startScreen, quizScreen, reviewIntroScreen, resultScreen].forEach(el => {
+        el.classList.add("hidden");
+      });
+      sectionEl.classList.remove("hidden");
+    }
+
+    // Mode Selection
+    modeSelector.addEventListener("click", (e) => {
+      const btn = e.target.closest(".mode-pill");
+      if (!btn) return;
+      selectedMode = btn.dataset.mode;
+      modeSelector.querySelectorAll(".mode-pill").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const count = selectedMode === "all"
+        ? QUESTIONS.length
+        : QUESTIONS.filter(q => q.category === selectedMode).length;
+      statusPill.textContent = `Sẵn sàng • ${count} câu`;
+    });
+
+    function startGame() {
+      initAudio();
+      activePool = selectedMode === "all"
+        ? [...QUESTIONS]
+        : QUESTIONS.filter(q => q.category === selectedMode);
+
+      mainQueue = shuffleArray(activePool);
+      currentIndex = 0;
+      firstRoundScore = 0;
+      wrongItems = [];
+      initialWrongItems = [];
+      isReviewMode = false;
+
+      showSection(quizScreen);
+      renderQuestion();
+    }
+
+    function goHome() {
+      state = "start";
+      statusPill.classList.remove("review-mode");
+      progressFill.classList.remove("review-fill");
+      progressFill.style.width = "0%";
+      const count = selectedMode === "all"
+        ? QUESTIONS.length
+        : QUESTIONS.filter(q => q.category === selectedMode).length;
+      statusPill.textContent = `Sẵn sàng • ${count} câu`;
+      showSection(startScreen);
+    }
+
+    function applySectionTagStyle(category) {
+      sectionTag.className = "tag";
+      if (category === "phonetics") sectionTag.classList.add("tag-phonetics");
+      else if (category === "odd") sectionTag.classList.add("tag-odd");
+      else if (category === "grammar") sectionTag.classList.add("tag-grammar");
+      else sectionTag.classList.add("tag-error");
+    }
+
+    function renderQuestion() {
+      state = "question";
+
+      if (!isReviewMode) {
+        currentItem = mainQueue[currentIndex];
+        statusPill.classList.remove("review-mode");
+        progressFill.classList.remove("review-fill");
+        reviewTag.classList.add("hidden");
+        statusPill.textContent = `Câu ${currentIndex + 1} / ${activePool.length}`;
+        progressFill.style.width = `${(currentIndex / activePool.length) * 100}%`;
+      } else {
+        currentItem = wrongItems[0];
+        statusPill.classList.add("review-mode");
+        progressFill.classList.add("review-fill");
+        reviewTag.classList.remove("hidden");
+        statusPill.textContent = `🔁 Ôn lại câu sai • Còn ${wrongItems.length} câu`;
+        const done = initialWrongItems.length - wrongItems.length;
+        progressFill.style.width = `${(done / initialWrongItems.length) * 100}%`;
+      }
+
+      sectionTag.textContent = currentItem.sectionLabel;
+      applySectionTagStyle(currentItem.category);
+      questionInstruction.textContent = currentItem.instruction;
+      questionText.innerHTML = currentItem.prompt;
+
+      feedbackPanel.classList.add("hidden");
+      feedbackPanel.classList.remove("correct", "wrong");
+      correctionBox.classList.add("hidden");
+
+      if (currentItem.type === "mcq") {
+        errorArea.classList.add("hidden");
+        mcqArea.classList.remove("hidden");
+        mcqArea.innerHTML = "";
+        const letters = ["A", "B", "C", "D"];
+        currentItem.options.forEach((optHtml, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-btn";
+          btn.dataset.index = String(idx);
+          btn.innerHTML = `<span class="option-letter">${letters[idx]}</span><span>${optHtml}</span>`;
+          btn.addEventListener("click", () => handleMcqChoice(idx));
+          mcqArea.appendChild(btn);
+        });
+      } else {
+        mcqArea.classList.add("hidden");
+        errorArea.classList.remove("hidden");
+        errorInput.value = "";
+        errorInput.disabled = false;
+        errorInput.classList.remove("is-correct", "is-wrong");
+        checkErrorBtn.disabled = false;
+        checkErrorBtn.classList.remove("hidden");
+        enterTip.classList.remove("hidden");
+        setTimeout(() => errorInput.focus(), 30);
+      }
+    }
+
+    function recordOutcome(isCorrect) {
+      if (isCorrect) {
+        playSound("correct");
+        if (!isReviewMode) {
+          firstRoundScore++;
+        } else {
+          wrongItems.shift();
+        }
+      } else {
+        playSound("wrong");
+        if (!isReviewMode) {
+          wrongItems.push(currentItem);
+          initialWrongItems.push(currentItem);
+        } else {
+          const failed = wrongItems.shift();
+          wrongItems.push(failed);
+        }
+      }
+    }
+
+    function updateNextButtonLabel() {
+      if (!isReviewMode && currentIndex === activePool.length - 1) {
+        nextBtn.textContent = wrongItems.length > 0
+          ? "Chuyển sang Ôn lại câu sai (Enter) →"
+          : "Xem kết quả (Enter) →";
+      } else if (isReviewMode && wrongItems.length === 0) {
+        nextBtn.textContent = "Xem kết quả (Enter) →";
+      } else {
+        nextBtn.textContent = "Câu tiếp theo (Enter) →";
+      }
+    }
+
+    function handleMcqChoice(chosenIdx) {
+      if (state !== "question") return;
+      state = "feedback";
+
+      const isCorrect = chosenIdx === currentItem.answerIndex;
+      const buttons = mcqArea.querySelectorAll(".option-btn");
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === currentItem.answerIndex) {
+          btn.classList.add("is-correct");
+        } else if (idx === chosenIdx && !isCorrect) {
+          btn.classList.add("is-wrong");
+        }
+      });
+
+      recordOutcome(isCorrect);
+
+      feedbackPanel.classList.add(isCorrect ? "correct" : "wrong");
+      feedbackStatus.textContent = isCorrect
+        ? "✅ Chính xác! Làm tốt lắm!"
+        : `❌ Chưa chính xác! Đáp án đúng là ${["A", "B", "C", "D"][currentItem.answerIndex]}.`;
+      explanationText.innerHTML = currentItem.explanation;
+      correctionBox.classList.add("hidden");
+      feedbackPanel.classList.remove("hidden");
+      updateNextButtonLabel();
+    }
+
+    function handleErrorSubmit() {
+      if (state !== "question") return;
+      state = "feedback";
+
+      const rawText = errorInput.value;
+      const userNorm = normalize(rawText);
+      const isCorrect = currentItem.accept.map(normalize).includes(userNorm);
+
+      errorInput.disabled = true;
+      errorInput.blur();
+      checkErrorBtn.disabled = true;
+      checkErrorBtn.classList.add("hidden");
+      enterTip.classList.add("hidden");
+
+      errorInput.classList.add(isCorrect ? "is-correct" : "is-wrong");
+      recordOutcome(isCorrect);
+
+      feedbackPanel.classList.add(isCorrect ? "correct" : "wrong");
+      feedbackStatus.textContent = isCorrect
+        ? "✅ Chính xác! Bạn đã tìm đúng lỗi sai!"
+        : (rawText.trim() === ""
+            ? "❌ Bạn chưa nhập lỗi sai! Hãy xem đáp án bên dưới:"
+            : "❌ Chưa chính xác! Hãy xem lỗi sai và cách sửa bên dưới:");
+
+      correctionBox.innerHTML = `🔧 Lỗi sai &amp; Cách sửa: <span class="wrong-word">${currentItem.mistakeDisplay}</span> → <span class="right-word">${currentItem.correction}</span>`;
+      correctionBox.classList.remove("hidden");
+      explanationText.innerHTML = currentItem.explanation;
+      feedbackPanel.classList.remove("hidden");
+      updateNextButtonLabel();
+    }
+
+    function nextStep() {
+      if (state !== "feedback") return;
+
+      if (!isReviewMode) {
+        currentIndex++;
+        if (currentIndex < activePool.length) {
+          renderQuestion();
+        } else if (wrongItems.length > 0) {
+          state = "review_intro";
+          progressFill.style.width = "100%";
+          reviewIntroText.innerHTML = `Bạn đã hoàn thành lượt chính thức. Còn <strong>${wrongItems.length} câu</strong> làm sai — hãy làm lại cho đến khi đúng hết (không cộng thêm điểm) để ghi nhớ chắc kiến thức nhé!`;
+          showSection(reviewIntroScreen);
+        } else {
+          showResults();
+        }
+      } else {
+        if (wrongItems.length > 0) {
+          renderQuestion();
+        } else {
+          showResults();
+        }
+      }
+    }
+
+    function startReview() {
+      isReviewMode = true;
+      wrongItems = shuffleArray(wrongItems);
+      showSection(quizScreen);
+      renderQuestion();
+    }
+
+    function stripHtml(html) {
+      const tmp = document.createElement("div");
+      tmp.innerHTML = html;
+      return tmp.textContent || tmp.innerText || "";
+    }
+
+    function showResults() {
+      state = "result";
+      statusPill.classList.remove("review-mode");
+      progressFill.classList.remove("review-fill");
+      statusPill.textContent = "🎉 Đã hoàn thành";
+      progressFill.style.width = "100%";
+
+      const total = activePool.length;
+      const tenScale = ((firstRoundScore / total) * 10).toFixed(1);
+      rawScoreDisplay.textContent = `${firstRoundScore} / ${total}`;
+      tenScoreDisplay.textContent = `${tenScale} / 10`;
+
+      if (initialWrongItems.length > 0) {
+        missedContainer.innerHTML = "";
+        initialWrongItems.forEach((item, idx) => {
+          const div = document.createElement("div");
+          div.className = "missed-item";
+          if (item.type === "mcq") {
+            const ansText = stripHtml(item.options[item.answerIndex]);
+            div.innerHTML = `<strong>${idx + 1}. [${item.sectionLabel}]</strong> ${item.prompt}<br/>👉 Đáp án: <strong>${ansText}</strong> — ${item.explanation}`;
+          } else {
+            div.innerHTML = `<strong>${idx + 1}. [${item.sectionLabel}]</strong> ${item.prompt}<br/>👉 Sửa lỗi: <strong>${item.mistakeDisplay} → ${item.correction}</strong> — ${item.explanation}`;
+          }
+          missedContainer.appendChild(div);
+        });
+        missedSection.classList.remove("hidden");
+      } else {
+        missedSection.classList.add("hidden");
+      }
+
+      showSection(resultScreen);
+      launchFireworks();
+    }
+
+    // Button Events
+    startBtn.addEventListener("click", startGame);
+    checkErrorBtn.addEventListener("click", handleErrorSubmit);
+    nextBtn.addEventListener("click", nextStep);
+    startReviewBtn.addEventListener("click", startReview);
+    restartBtn.addEventListener("click", startGame);
+    homeBtn.addEventListener("click", goHome);
+
+    // Global Keyboard Handler (Enter + A/B/C/D for MCQ)
+    window.addEventListener("keydown", (e) => {
+      if (e.repeat) return;
+
+      if (e.key === "Enter") {
+        if (state === "result") return;
+        e.preventDefault();
+        if (state === "start") startGame();
+        else if (state === "question" && currentItem && currentItem.type === "error") handleErrorSubmit();
+        else if (state === "feedback") nextStep();
+        else if (state === "review_intro") startReview();
+        return;
+      }
+
+      // Quick A/B/C/D selection for MCQ questions
+      if (state === "question" && currentItem && currentItem.type === "mcq") {
+        const keyMap = { a: 0, b: 1, c: 2, d: 3, "1": 0, "2": 1, "3": 2, "4": 3 };
+        const idx = keyMap[e.key.toLowerCase()];
+        if (idx !== undefined) {
+          e.preventDefault();
+          handleMcqChoice(idx);
+        }
+      }
+    });
+  </script>
+</body>
+</html>
