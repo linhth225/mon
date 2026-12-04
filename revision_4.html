@@ -1,0 +1,1912 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Revision 4 – Interactive English Practice</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Nunito & Be Vietnam Pro -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Be Vietnam Pro', 'sans-serif'],
+            display: ['Nunito', 'sans-serif'],
+          },
+          colors: {
+            cream: {
+              50: '#FDFBF7',
+              100: '#F7F3EA',
+              200: '#EFE8D8',
+            },
+            mint: {
+              50: '#F1F8F5',
+              100: '#DDF0E7',
+              200: '#BCE2D0',
+              500: '#499877',
+              600: '#387D60',
+              700: '#2A614A',
+            },
+            lavender: {
+              50: '#F5F4FA',
+              100: '#E8E5F5',
+              200: '#D2CCF0',
+              500: '#6C60A8',
+              600: '#564B8E',
+              700: '#423970',
+            },
+            blush: {
+              50: '#FDF4F6',
+              100: '#FCE6EB',
+              200: '#F8CDD7',
+              500: '#D6657E',
+              600: '#B84A63',
+            },
+            honey: {
+              50: '#FEF9EE',
+              100: '#FDEFD3',
+              200: '#FADEA6',
+              500: '#D99330',
+              700: '#9B6318',
+            },
+            ink: {
+              700: '#3B4252',
+              800: '#2A303C',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #FDFBF7;
+      background-image:
+        radial-gradient(at 8% 12%, rgba(73, 152, 119, 0.09) 0px, transparent 50%),
+        radial-gradient(at 92% 15%, rgba(108, 96, 168, 0.08) 0px, transparent 50%),
+        radial-gradient(at 50% 92%, rgba(214, 101, 126, 0.07) 0px, transparent 50%);
+      color: #2A303C;
+      min-height: 100vh;
+    }
+
+    /* Gạch chân rõ nét cho từ vựng & ngữ âm */
+    .underlined-word u {
+      text-decoration: none;
+      border-bottom: 2.5px solid #D6657E;
+      padding-bottom: 1px;
+      font-weight: 800;
+      color: #B84A63;
+    }
+
+    /* Hiệu ứng rung nhẹ khi trả lời sai */
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: gentleShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    /* Hiệu ứng trượt lên mượt mà */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.35s ease-out forwards;
+    }
+
+    /* Canvas pháo hoa phủ toàn màn hình không cản click */
+    #fireworks-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-mint-200 selection:text-mint-700">
+
+  <!-- Canvas hiển thị hiệu ứng pháo hoa -->
+  <canvas id="fireworks-canvas"></canvas>
+
+  <!-- Thanh điều hướng & trạng thái trên cùng -->
+  <header class="sticky top-0 z-30 bg-cream-50/90 backdrop-blur-md border-b border-cream-200 shadow-xs">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Logo & Tiêu đề -->
+      <div class="flex items-center gap-3">
+        <button type="button" onclick="returnToStartScreen()" class="w-10 h-10 rounded-2xl bg-gradient-to-br from-mint-500 to-lavender-500 text-white flex items-center justify-center shadow-sm font-display font-extrabold text-base hover:opacity-95 transition" title="Về màn hình chọn chế độ">
+          R4
+        </button>
+        <div>
+          <h1 class="font-display font-extrabold text-base sm:text-lg text-ink-800 leading-tight">
+            REVISION 4 – INTERACTIVE PRACTICE
+          </h1>
+          <div id="round-badge" class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-mint-100 text-mint-700 mt-0.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-mint-500 animate-pulse"></span>
+            <span>Sẵn sàng luyện tập • 51 câu hỏi</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bảng điểm Lượt 1 & Nút điều khiển -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Hiển thị điểm Lượt 1 -->
+        <div id="header-score-pill" class="hidden items-center gap-2 bg-white border border-cream-200 px-3.5 py-1.5 rounded-2xl shadow-xs" title="Điểm số chính thức được khóa ở Lượt 1">
+          <svg class="w-4 h-4 text-honey-500" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+          </svg>
+          <span class="text-xs font-semibold text-stone-500 hidden sm:inline">Điểm Lượt 1:</span>
+          <span id="score-display" class="font-display font-extrabold text-sm sm:text-base text-mint-700">0 / 51</span>
+        </div>
+
+        <!-- Nút bật/tắt âm thanh -->
+        <button id="sound-toggle" type="button" onclick="toggleSound()" class="p-2.5 rounded-2xl bg-white border border-cream-200 text-ink-700 hover:bg-cream-100 transition shadow-xs" title="Bật / Tắt âm thanh">
+          <svg id="sound-icon-on" class="w-5 h-5 text-mint-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+          </svg>
+          <svg id="sound-icon-off" class="w-5 h-5 text-stone-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+          </svg>
+        </button>
+
+        <!-- Nút về trang chọn chế độ / trộn đề mới -->
+        <button id="home-btn" type="button" onclick="confirmResetGame()" class="hidden p-2.5 rounded-2xl bg-white border border-cream-200 text-ink-700 hover:bg-cream-100 transition shadow-xs" title="Chọn lại phần thi / Trộn đề mới">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Nội dung chính -->
+  <main class="max-w-3xl mx-auto px-4 py-6 sm:py-8">
+
+    <!-- ==================== 1. MÀN HÌNH BẮT ĐẦU (START SCREEN) ==================== -->
+    <section id="start-screen" class="bg-white rounded-3xl border border-cream-200 shadow-xl shadow-stone-200/40 p-6 sm:p-10 animate-fade-up">
+      <div class="text-center max-w-xl mx-auto mb-8">
+        <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-lavender-100 text-lavender-700 text-xs font-bold uppercase tracking-wider mb-3">
+          ✨ Luyện Tập Tiếng Anh THCS
+        </span>
+        <h2 class="font-display font-extrabold text-2xl sm:text-4xl text-ink-800 mb-3">
+          REVISION 4 – INTERACTIVE PRACTICE
+        </h2>
+        <p class="text-stone-600 text-sm sm:text-base leading-relaxed">
+          Chọn chế độ luyện tập bên dưới. Mỗi lượt chơi đều được <strong>xáo trộn thứ tự ngẫu nhiên</strong>, có giải thích chi tiết từng câu và vòng ôn tập riêng cho các câu làm sai.
+        </p>
+      </div>
+
+      <!-- Lưới chọn 4 chế độ luyện tập -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+        <!-- Chế độ 1: Tất cả 51 câu -->
+        <button type="button" onclick="startGame('ALL')" class="group text-left p-5 rounded-2xl border-2 border-mint-200 bg-mint-50/70 hover:bg-mint-100/70 hover:border-mint-500 transition-all duration-200 shadow-xs active:scale-[0.99]">
+          <div class="flex items-center justify-between mb-2">
+            <span class="px-2.5 py-1 rounded-xl bg-mint-500 text-white text-xs font-extrabold">ĐỀ TỔNG HỢP</span>
+            <span class="font-display font-extrabold text-mint-700 text-sm">51 câu</span>
+          </div>
+          <h3 class="font-display font-extrabold text-lg text-ink-800 group-hover:text-mint-700 transition">
+            Tất cả (Full Test)
+          </h3>
+          <p class="text-xs sm:text-sm text-stone-600 mt-1">
+            Chinh phục trọn vẹn cả 3 phần Ngữ âm, Ngữ pháp & Đọc hiểu.
+          </p>
+        </button>
+
+        <!-- Chế độ 2: Part A - Ngữ âm -->
+        <button type="button" onclick="startGame('PHONETICS')" class="group text-left p-5 rounded-2xl border-2 border-blush-200 bg-blush-50/70 hover:bg-blush-100/70 hover:border-blush-500 transition-all duration-200 shadow-xs active:scale-[0.99]">
+          <div class="flex items-center justify-between mb-2">
+            <span class="px-2.5 py-1 rounded-xl bg-blush-500 text-white text-xs font-extrabold">PART A</span>
+            <span class="font-display font-extrabold text-blush-600 text-sm">5 câu</span>
+          </div>
+          <h3 class="font-display font-extrabold text-lg text-ink-800 group-hover:text-blush-600 transition">
+            Part A: Ngữ âm (Phonetics)
+          </h3>
+          <p class="text-xs sm:text-sm text-stone-600 mt-1">
+            Phân biệt cách phát âm đuôi -s và nguyên âm trong từ.
+          </p>
+        </button>
+
+        <!-- Chế độ 3: Part B - Ngữ pháp & Từ vựng -->
+        <button type="button" onclick="startGame('GRAMMAR')" class="group text-left p-5 rounded-2xl border-2 border-lavender-200 bg-lavender-50/70 hover:bg-lavender-100/70 hover:border-lavender-500 transition-all duration-200 shadow-xs active:scale-[0.99]">
+          <div class="flex items-center justify-between mb-2">
+            <span class="px-2.5 py-1 rounded-xl bg-lavender-500 text-white text-xs font-extrabold">PART B</span>
+            <span class="font-display font-extrabold text-lavender-700 text-sm">40 câu</span>
+          </div>
+          <h3 class="font-display font-extrabold text-lg text-ink-800 group-hover:text-lavender-700 transition">
+            Part B: Ngữ pháp & Từ vựng
+          </h3>
+          <p class="text-xs sm:text-sm text-stone-600 mt-1">
+            Trắc nghiệm thì động từ, so sánh, giới từ, giao tiếp & từ vựng.
+          </p>
+        </button>
+
+        <!-- Chế độ 4: Part C - Đọc hiểu Oak City -->
+        <button type="button" onclick="startGame('READING')" class="group text-left p-5 rounded-2xl border-2 border-honey-200 bg-honey-50/70 hover:bg-honey-100/70 hover:border-honey-500 transition-all duration-200 shadow-xs active:scale-[0.99]">
+          <div class="flex items-center justify-between mb-2">
+            <span class="px-2.5 py-1 rounded-xl bg-honey-500 text-white text-xs font-extrabold">PART C</span>
+            <span class="font-display font-extrabold text-honey-700 text-sm">6 câu</span>
+          </div>
+          <h3 class="font-display font-extrabold text-lg text-ink-800 group-hover:text-honey-700 transition">
+            Part C: Đọc hiểu – Oak City
+          </h3>
+          <p class="text-xs sm:text-sm text-stone-600 mt-1">
+            Đọc đoạn văn mô tả thành phố Oak City và chọn từ điền vào chỗ trống.
+          </p>
+        </button>
+      </div>
+
+      <!-- Thanh tùy chọn nhanh & Luật chơi -->
+      <div class="bg-cream-100/80 rounded-2xl p-4 sm:p-5 border border-cream-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="text-xs sm:text-sm text-stone-600 space-y-1">
+          <div class="font-bold text-ink-800">📌 Quy tắc tính điểm & luyện tập:</div>
+          <p>• Điểm số chỉ ghi nhận ở <strong>Lượt 1</strong>. Các câu sai sẽ lặp lại ở vòng sau cho đến khi đúng hết 100%.</p>
+          <p>• Hỗ trợ phím tắt <kbd class="px-1.5 py-0.5 bg-white border border-stone-300 rounded font-mono text-xs">1-4</kbd> hoặc <kbd class="px-1.5 py-0.5 bg-white border border-stone-300 rounded font-mono text-xs">A-D</kbd> để chọn, <kbd class="px-1.5 py-0.5 bg-white border border-stone-300 rounded font-mono text-xs">Enter</kbd> để tiếp tục.</p>
+        </div>
+        <button type="button" onclick="toggleSound()" class="shrink-0 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-cream-200 text-sm font-bold text-ink-700 hover:bg-cream-50 transition shadow-xs">
+          <span>🔊 Âm thanh:</span>
+          <span id="start-sound-label" class="text-mint-600">Đang Bật</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 2. MÀN HÌNH CHƠI CHÍNH (QUIZ SCREEN) ==================== -->
+    <section id="quiz-screen" class="hidden bg-white rounded-3xl border border-cream-200 shadow-xl shadow-stone-200/40 overflow-hidden transition-all">
+      <!-- Thanh tiến trình -->
+      <div class="bg-cream-100/90 px-6 py-4 border-b border-cream-200">
+        <div class="flex items-center justify-between text-xs sm:text-sm font-bold text-ink-700 mb-2">
+          <span id="section-tag" class="px-3 py-1 rounded-xl bg-lavender-100 text-lavender-700">
+            PART A • PHONETICS
+          </span>
+          <span id="progress-text">Câu 1 / 51</span>
+        </div>
+        <div class="w-full h-2.5 bg-cream-200 rounded-full overflow-hidden">
+          <div id="progress-bar" class="h-full bg-gradient-to-r from-mint-500 to-lavender-500 rounded-full transition-all duration-500 ease-out" style="width: 2%"></div>
+        </div>
+      </div>
+
+      <!-- Thân câu hỏi -->
+      <div class="p-6 sm:p-8">
+        <!-- Khung đoạn văn Reading (Chỉ hiển thị khi làm câu thuộc Part C: Oak City) -->
+        <div id="reading-passage-box" class="hidden mb-6 p-5 sm:p-6 rounded-2xl bg-cream-50 border-2 border-honey-200 shadow-inner animate-fade-up">
+          <div class="flex items-center justify-between mb-3">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-honey-100 text-honey-700 text-xs font-extrabold uppercase tracking-wider">
+              📖 Bài đọc hiểu • Reading Passage
+            </span>
+            <button type="button" onclick="speakPassage()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-honey-200 hover:bg-honey-50 text-honey-700 text-xs font-bold transition" title="Nghe đọc cả đoạn văn">
+              <span>🔊 Nghe đoạn văn</span>
+            </button>
+          </div>
+          <h3 class="font-display font-extrabold text-center text-lg text-ink-800 tracking-wide mb-2">
+            OAK CITY
+          </h3>
+          <div id="reading-passage-content" class="text-sm sm:text-base leading-relaxed text-ink-800 space-y-2.5">
+            <!-- Nội dung đoạn văn sẽ được render và highlight đúng vị trí chỗ trống (1)-(6) -->
+          </div>
+        </div>
+
+        <!-- Dòng hướng dẫn & Nút nghe câu hỏi -->
+        <div class="flex items-start justify-between gap-3 mb-3">
+          <p id="instruction-text" class="text-xs sm:text-sm font-semibold text-stone-500 italic">
+            Choose the word that has the underlined part pronounced differently from the rest.
+          </p>
+          <button id="speak-btn" type="button" onclick="speakCurrentQuestion()" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-lavender-50 hover:bg-lavender-100 text-lavender-700 text-xs font-bold transition" title="Nghe phát âm tiếng Anh">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M11 5L6 9H2v6h4l5 4V5z"/>
+            </svg>
+            <span>Nghe</span>
+          </button>
+        </div>
+
+        <!-- Nội dung câu hỏi -->
+        <h2 id="question-prompt" class="underlined-word font-display font-extrabold text-xl sm:text-2xl text-ink-800 leading-relaxed mb-6">
+          Đang tải câu hỏi...
+        </h2>
+
+        <!-- Lưới 4 phương án A, B, C, D -->
+        <div id="mcq-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <!-- Các nút đáp án sẽ được render động -->
+        </div>
+
+        <!-- Hộp giải thích Đúng / Sai sau khi chọn đáp án -->
+        <div id="feedback-box" class="hidden mt-6 p-5 rounded-2xl border-2 animate-fade-up">
+          <div class="flex items-start gap-3.5">
+            <div id="feedback-icon" class="w-8 h-8 rounded-full flex items-center justify-center shrink-0 mt-0.5 font-bold text-white shadow-xs">
+              ✓
+            </div>
+            <div class="flex-1">
+              <h3 id="feedback-title" class="font-display font-extrabold text-base sm:text-lg mb-1.5">
+                Chính xác!
+              </h3>
+              <p id="feedback-explanation" class="text-sm sm:text-base leading-relaxed text-ink-800">
+                Giải thích chi tiết...
+              </p>
+            </div>
+          </div>
+
+          <!-- Nút chuyển sang câu tiếp theo -->
+          <div class="mt-5 flex justify-end">
+            <button id="next-btn" type="button" onclick="nextQuestion()" class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-ink-800 hover:bg-lavender-700 text-white font-display font-bold text-sm sm:text-base shadow-md transition active:scale-95">
+              <span id="next-btn-text">Câu tiếp theo</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. MÀN HÌNH CHUYỂN TIẾP SỬA CÂU SAI ==================== -->
+    <section id="retry-transition-screen" class="hidden bg-white rounded-3xl border-2 border-honey-200 shadow-xl p-6 sm:p-10 text-center animate-fade-up">
+      <div class="w-16 h-16 rounded-3xl bg-honey-100 text-honey-700 flex items-center justify-center mx-auto mb-5 text-3xl shadow-xs">
+        🎯
+      </div>
+      <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-ink-800 mb-3">
+        Hoàn Thành Vòng Chơi!
+      </h2>
+      <p id="round-summary-text" class="text-stone-600 text-base sm:text-lg max-w-lg mx-auto mb-6 leading-relaxed">
+        Điểm số Lượt 1 của bạn đã được ghi nhận. Hãy cùng luyện lại những câu làm chưa đúng cho đến khi thành thạo 100% nhé!
+      </p>
+
+      <div class="inline-flex flex-wrap justify-center gap-5 bg-cream-100 px-6 py-4 rounded-2xl border border-cream-200 mb-8">
+        <div class="text-center px-3">
+          <div class="text-xs font-bold text-stone-500 uppercase tracking-wider">Điểm Lượt 1 (Đã khóa)</div>
+          <div id="transition-score" class="font-display font-extrabold text-2xl text-mint-600 mt-0.5">0 / 51</div>
+        </div>
+        <div class="w-px bg-stone-300 hidden sm:block"></div>
+        <div class="text-center px-3">
+          <div class="text-xs font-bold text-stone-500 uppercase tracking-wider">Số câu cần sửa lại</div>
+          <div id="transition-wrong-count" class="font-display font-extrabold text-2xl text-blush-600 mt-0.5">0 câu</div>
+        </div>
+      </div>
+
+      <div>
+        <button type="button" onclick="startRetryRound()" class="inline-flex items-center gap-2.5 px-8 py-4 rounded-2xl bg-honey-500 hover:bg-honey-700 text-white font-display font-extrabold text-base sm:text-lg shadow-lg shadow-honey-500/25 transition active:scale-95">
+          <span>Bắt đầu sửa các câu sai (Không tính điểm)</span>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 4. MÀN HÌNH TỔNG KẾT CHIẾN THẮNG ==================== -->
+    <section id="victory-screen" class="hidden bg-white rounded-3xl border-2 border-mint-200 shadow-xl p-6 sm:p-10 text-center animate-fade-up">
+      <div class="w-20 h-20 rounded-full bg-mint-100 text-mint-600 flex items-center justify-center mx-auto mb-5 text-4xl shadow-inner">
+        🏆
+      </div>
+      <span class="inline-block px-3.5 py-1 rounded-full bg-mint-100 text-mint-700 text-xs font-extrabold uppercase tracking-wider mb-2">
+        Xuất sắc • Hoàn thành 100%
+      </span>
+      <h2 class="font-display font-extrabold text-2xl sm:text-4xl text-ink-800 mb-3">
+        Chúc Mừng Bạn Đã Hoàn Thành Revision 4!
+      </h2>
+      <p class="text-stone-600 text-base max-w-lg mx-auto mb-8">
+        Tất cả các câu hỏi đều đã được trả lời chính xác. Dưới đây là kết quả chính thức được ghi nhận ở lượt làm bài đầu tiên của bạn:
+      </p>
+
+      <!-- Thẻ thống kê kết quả -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-xl mx-auto mb-8">
+        <div class="bg-mint-50 border border-mint-200 rounded-2xl p-4">
+          <div class="text-xs font-bold text-mint-700 uppercase">Số Câu Đúng Lượt 1</div>
+          <div id="final-score" class="font-display font-extrabold text-3xl text-mint-600 mt-1">51 / 51</div>
+        </div>
+        <div class="bg-lavender-50 border border-lavender-200 rounded-2xl p-4">
+          <div class="text-xs font-bold text-lavender-700 uppercase">Điểm Thang 10</div>
+          <div id="final-grade10" class="font-display font-extrabold text-3xl text-lavender-700 mt-1">10.0</div>
+        </div>
+        <div class="bg-honey-50 border border-honey-200 rounded-2xl p-4">
+          <div class="text-xs font-bold text-honey-700 uppercase">Số Vòng Luyện Tập</div>
+          <div id="final-rounds" class="font-display font-extrabold text-3xl text-honey-700 mt-1">1 vòng</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap justify-center gap-3">
+        <button type="button" onclick="launchGrandFireworks()" class="px-6 py-3.5 rounded-2xl bg-cream-100 hover:bg-cream-200 text-ink-800 font-display font-bold text-base border border-cream-200 transition">
+          🎆 Bắn pháo hoa ăn mừng
+        </button>
+        <button type="button" onclick="startGame(currentCategory)" class="px-7 py-3.5 rounded-2xl bg-mint-600 hover:bg-mint-700 text-white font-display font-bold text-base shadow-lg shadow-mint-600/25 transition active:scale-95">
+          🔄 Chơi lại phần này (Đề mới)
+        </button>
+        <button type="button" onclick="returnToStartScreen()" class="px-6 py-3.5 rounded-2xl bg-lavender-600 hover:bg-lavender-700 text-white font-display font-bold text-base shadow-md transition active:scale-95">
+          🏠 Chọn phần khác
+        </button>
+      </div>
+    </section>
+
+    <!-- Hộp thoại xác nhận làm lại (Thay thế confirm() mặc định) -->
+    <div id="reset-modal" class="hidden fixed inset-0 z-40 bg-ink-800/40 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-cream-200 animate-fade-up">
+        <h3 class="font-display font-extrabold text-xl text-ink-800 mb-2">Bắt đầu lượt chơi mới?</h3>
+        <p class="text-sm text-stone-600 mb-6 leading-relaxed">
+          Bạn muốn quay về màn hình chọn phần thi và trộn ngẫu nhiên lại thứ tự câu hỏi chứ?
+        </p>
+        <div class="flex justify-end gap-2.5">
+          <button type="button" onclick="closeResetModal()" class="px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-sm transition">
+            Tiếp tục làm bài
+          </button>
+          <button type="button" onclick="confirmResetAccepted()" class="px-5 py-2.5 rounded-xl bg-mint-600 hover:bg-mint-700 text-white font-bold text-sm transition">
+            Đồng ý
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. DỮ LIỆU ĐẦY ĐỦ 51 CÂU HỎI REVISION 4 (PART A, PART B, PART C)
+     * =========================================================================
+     */
+    const QUESTION_BANK = [
+      // ---------------- PART A: PHONETICS (5 CÂU) ----------------
+      {
+        id: 'A1',
+        category: 'PHONETICS',
+        sectionTitle: 'PART A • PHONETICS (NGỮ ÂM)',
+        instruction: 'Choose the word that has the underlined part pronounced differently from the rest.',
+        prompt: 'Chọn từ có phần gạch chân phát âm khác với các từ còn lại:',
+        speakText: 'loves, friends, stars, sleeps',
+        options: [
+          { key: 'A', html: 'love<u>s</u>' },
+          { key: 'B', html: 'friend<u>s</u>' },
+          { key: 'C', html: 'star<u>s</u>' },
+          { key: 'D', html: 'sleep<u>s</u>' }
+        ],
+        answer: 'D',
+        explanation: 'Đáp án đúng là <strong>D. sleeps</strong>. Quy tắc phát âm đuôi <strong>-s/-es</strong>: <em>sleeps</em> kết thúc bằng âm vô thanh <strong>/p/</strong> nên đuôi <strong>-s</strong> phát âm là <strong>/s/</strong>. Các từ <em>loves</em>, <em>friends</em>, <em>stars</em> kết thúc bằng âm hữu thanh nên đuôi <strong>-s</strong> phát âm là <strong>/z/</strong>.'
+      },
+      {
+        id: 'A2',
+        category: 'PHONETICS',
+        sectionTitle: 'PART A • PHONETICS (NGỮ ÂM)',
+        instruction: 'Choose the word that has the underlined part pronounced differently from the rest.',
+        prompt: 'Chọn từ có phần gạch chân phát âm khác với các từ còn lại:',
+        speakText: 'kind, activity, confident, boring',
+        options: [
+          { key: 'A', html: 'k<u>i</u>nd' },
+          { key: 'B', html: 'act<u>i</u>vity' },
+          { key: 'C', html: 'conf<u>i</u>dent' },
+          { key: 'D', html: 'bor<u>i</u>ng' }
+        ],
+        answer: 'A',
+        explanation: 'Đáp án đúng là <strong>A. kind</strong>. Chữ <strong>"i"</strong> trong <em>kind</em> (/kaɪnd/) phát âm là nguyên âm đôi <strong>/aɪ/</strong>, trong khi ở <em>activity</em> (/ækˈtɪvəti/), <em>confident</em> (/ˈkɒnfɪdənt/), <em>boring</em> (/ˈbɔːrɪŋ/) đều phát âm là <strong>/ɪ/</strong>.'
+      },
+      {
+        id: 'A3',
+        category: 'PHONETICS',
+        sectionTitle: 'PART A • PHONETICS (NGỮ ÂM)',
+        instruction: 'Choose the word that has the underlined part pronounced differently from the rest.',
+        prompt: 'Chọn từ có phần gạch chân phát âm khác với các từ còn lại:',
+        speakText: 'cat, bag, dark, hat',
+        options: [
+          { key: 'A', html: 'c<u>a</u>t' },
+          { key: 'B', html: 'b<u>a</u>g' },
+          { key: 'C', html: 'd<u>a</u>rk' },
+          { key: 'D', html: 'h<u>a</u>t' }
+        ],
+        answer: 'C',
+        explanation: 'Đáp án đúng là <strong>C. dark</strong>. Chữ <strong>"a"</strong> trong <em>dark</em> (/dɑːk/) phát âm là nguyên âm dài <strong>/ɑː/</strong>, còn trong <em>cat</em> (/kæt/), <em>bag</em> (/bæɡ/), <em>hat</em> (/hæt/) đều phát âm là <strong>/æ/</strong>.'
+      },
+      {
+        id: 'A4',
+        category: 'PHONETICS',
+        sectionTitle: 'PART A • PHONETICS (NGỮ ÂM)',
+        instruction: 'Choose the word that has the underlined part pronounced differently from the rest.',
+        prompt: 'Chọn từ có phần gạch chân phát âm khác với các từ còn lại:',
+        speakText: 'bride, bridge, wise, idea',
+        options: [
+          { key: 'A', html: 'br<u>i</u>de' },
+          { key: 'B', html: 'br<u>i</u>dge' },
+          { key: 'C', html: 'w<u>i</u>se' },
+          { key: 'D', html: '<u>i</u>dea' }
+        ],
+        answer: 'B',
+        explanation: 'Đáp án đúng là <strong>B. bridge</strong>. Chữ <strong>"i"</strong> trong <em>bridge</em> (/brɪdʒ/) phát âm ngắn là <strong>/ɪ/</strong>, trong khi ở <em>bride</em> (/braɪd/), <em>wise</em> (/waɪz/), <em>idea</em> (/aɪˈdɪə/) đều phát âm là <strong>/aɪ/</strong>.'
+      },
+      {
+        id: 'A5',
+        category: 'PHONETICS',
+        sectionTitle: 'PART A • PHONETICS (NGỮ ÂM)',
+        instruction: 'Choose the word that has the underlined part pronounced differently from the rest.',
+        prompt: 'Chọn từ có phần gạch chân phát âm khác với các từ còn lại:',
+        speakText: 'laughs, thinks, runs, stops',
+        options: [
+          { key: 'A', html: 'laugh<u>s</u>' },
+          { key: 'B', html: 'think<u>s</u>' },
+          { key: 'C', html: 'run<u>s</u>' },
+          { key: 'D', html: 'stop<u>s</u>' }
+        ],
+        answer: 'C',
+        explanation: 'Đáp án đúng là <strong>C. runs</strong>. Từ <em>runs</em> (/rʌnz/) kết thúc bằng âm hữu thanh <strong>/n/</strong> nên đuôi <strong>-s</strong> phát âm là <strong>/z/</strong>. Các từ <em>laughs</em> (/f/), <em>thinks</em> (/k/), <em>stops</em> (/p/) kết thúc bằng âm vô thanh nên đuôi <strong>-s</strong> phát âm là <strong>/s/</strong>.'
+      },
+
+      // -------- PART B: VOCABULARY AND GRAMMAR (40 CÂU) --------
+      {
+        id: 'B1',
+        category: 'GRAMMAR',
+        sectionTitle: 'PART B • VOCABULARY & GRAMMAR',
+        instruction: 'Choose the best answer to complete the sentences.',
+        prompt: 'This kitchen has everything. __________ a convenient kitchen!',
+        speakText: 'This kitchen has everything. What a convenient kitchen!',
+        options: [
+          { key: 'A', html: 'How' },
+          { key: 'B', html: 'Which' },
+          { key: 'C', html: 'What' },
+          { key: 'D', html: 'That' }
+        ],
+        answer: 'C',
+        explanation: 'Đáp án đúng là <strong>C. What</strong>. Cấu trúc câu cảm thán với danh từ đếm được số ít: <strong>What + a/an + tính từ + danh từ đếm được số ít!</strong> (<em>How + adj/adv + S + V!</em> không đi trực tiếp với cụm danh từ <em>a convenient kitchen</em>).'
+      },
+      {
+        id: 'B2',
+        category: 'GRAMMAR',
+        sectionTitle: 'PART B • VOCABULARY & GRAMMAR',
+        instruction: 'Choose the best answer to complete the sentences.',
+        prompt: 'Can you tell me what he looks like? Can you __________ him?',
+        speakText: 'Can you tell me what he looks like? Can you describe him?',
+        options: [
+          { key: 'A', html: 'describe' },
+          { key: 'B', html: 'get to' },
+          { key: 'C', html: 'talk to' },
+          { key: 'D', html: 'imitate' }
+        ],
+        answer: 'A',
+        explanation: 'Đáp án đúng là <strong>A. describe</strong> (miêu tả), phù hợp với câu hỏi ngoại hình <em>"what he looks like"</em>. Các từ khác: <em>get to</em> (đến), <em>talk to</em> (nói chuyện với), <em>imitate</em> (bắt chước).'
+      },
+      {
+        id: 'B3',
+        category: 'GRAMMAR',
+        sectionTitle: 'PART B • VOCABULARY & GRAMMAR',
+        instruction: 'Choose the best answer to complete the sentences.',
+        prompt: 'Don’t trust Bill. He’s a kind of person who doesn’t do what he says. He’s so __________.',
+        speakText: 'Do not trust Bill. He is a kind of person who does not do what he says. He is so unreliable.',
+        options: [
+          { key: 'A', html: 'reliable' },
+          { key: 'B', html: 'unreliable' },
+          { key: 'C', html: 'easy-going' },
+          { key: 'D', html: 'sociable' }
+        ],
+        answer: 'B',
+        explanation: 'Đáp án đúng là <strong>B. unreliable</strong>. Bill không làm những gì anh ấy nói (<em>doesn’t do what he says</em>) nên anh ấy <strong>không đáng tin cậy</strong> (<em>unreliable</em>). <em>Reliable</em> (đáng tin cậy), <em>easy-going</em> (dễ tính), <em>sociable</em> (hòa đồng) đều trái nghĩa với ngữ cảnh.'
+      },
+      {
+        id: 'B4',
+        category: 'GRAMMAR',
+        sectionTitle: 'PART B • VOCABULARY & GRAMMAR',
+        instruction: 'Choose the best answer to complete the sentences.',
+        prompt: 'Please __________ the radio. It’s too noisy.',
+        speakText: 'Please turn down the radio. It is too noisy.',
+        options: [
+          { key: 'A', html: 'slow down' },
+          { key: 'B', html: 'let down' },
+          { key: 'C', html: 'put down' },
+          { key: 'D', html: 'turn down' }
+        ],
+        answer: 'D',
+        explanation: 'Đáp án đúng là <strong>D. turn down</strong> nghĩa là <strong>vặn nhỏ âm lượng</strong> (phù hợp với lý do <em>It’s too noisy</em> – ồn quá). <em>Slow down</em> (chậm lại), <em>let down</em> (làm thất vọng), <em>put down</em> (đặt xuống).'
+      },
+      {
+        id: 'B5',
+        category: 'GRAMMAR',
+        sectionTitle: 'PART B • VOCABULARY & GRAMMAR',
+        instruction: 'Choose the best answer to complete the sentences.',
+        prompt: 'Someone __________. Shall I answer it?',
+        speakText: 'Someone is knocking. Shall I answer it?',
+        options: [
+          { key: 'A', html: 'knock' },
+          { key: 'B', html: 'knocks' },
+          { key: 'C', html: 'is knocking' },
+          { key: 'D', html: 'knocking' }
+        ],
+        answer: 'C',
+        explanation: 'Đáp án đúng là <strong>C. is knocking</strong>. Hành động gõ cửa đang diễn ra ngay tại thời điểm nói (<em>"Shall I answer it?"</em> – Để tôi ra mở cửa nhé?) nên chia thì <strong>Hiện tại tiếp diễn</strong> (chủ ngữ <em>Someone</em> chia số ít với <em>is</em>).'
+      },
+      {
+        id: 'B6',
+        category: 'GRAMMAR',
+        sectionTitle: 'PART B • VOCABULARY & GRAMMAR',
+        instruction: 'Choose the best answer to complete the sentences.',
+        prompt: 'Hoa is very interested __________ sport.',
+        speakText: 'Hoa is very interested in sport.',
+        options: [
+          { key: 'A', html: 'in' },
+          { key: 'B', html: 'on' },
+          { key: 'C', html: 'at' },
+          { key: 'D', html: 'of' }
+        ],
+        answer: 'A',
+        explanation: 'Đáp án đúng là <strong>A. in</strong>. Cụm tính từ đi với giới từ cố định: <strong>be interested in + N/V-ing</strong> (quan tâm, yêu thích điều gì).'
+      },
+      {
+        id: 'B7',
+        category: 'GRAMMAR',
+        sectionTitle: 'PART B • VOCABULARY & GRAMMAR',
+        instruction: 'Choose the best answer to complete the sentences.',
+        prompt: 'Could you talk __________?',
+        speakText: 'Could you talk more quietly?',
+        options: [
+          { key: 'A', html: 'more quiet' },
+          { key: 'B', html: 'quieter' },
+          { key: 'C', html: 'quietlier' },
+          { key: 'D', html: 'more quietly' }
+        ],
+        answer: 'D',
+        explanation: 'Đáp án đúng là <strong>D. more quietly</strong>. Bổ nghĩa cho động từ thường <em>talk</em> phải dùng trạng từ <em>quietly</em>. Dạng so sánh hơn của trạng từ dài <em>quietly</em> là <strong>more quietly</strong> (nói nhỏ nhẹ/yên lặng hơn).'
+      },
+      {
+        id: 'B8',
+        category: 'GRAMMAR',
+        sectionTitle: 'PART B • VOCABULARY & GRAMMAR',
+        instruction: 'Choose the best answer to complete the sentences.',
+        prompt: 'Hue is __________ city than Ha Noi in Viet Nam.',
+        speakText: 'Hue is an older city than Ha Noi in Viet Nam.',
+        options: [
+          { key: 'A', html: 'old' },
+          { key: 'B', html: 'an older' },
+          { key: 'C', html: 'oldest' },
+          { key: 'D', html: 'older than' }
+        ],
+        answer: 'B',
+        explanation: 'Đáp án đúng là <strong>B. an older</strong>. Có <em>than</em> nên dùng so sánh hơn, và phía sau có danh từ đếm được số ít <em>city</em> nên cần mạo từ <strong>an</strong> đứng trước tính từ <em>older</em> → <strong>an older city than...</strong> (loại D vì thừa <em>than</em>).'
+      },
+      {
+        id: 'B9',
+        category: 'GRAMMAR',
+        sectionTitle: 'PART B • VOCABULARY & GRAMMAR',
+        instruction: 'Choose the best answer to complete the sentences.',
+        prompt: '__________ is Ha Long Bay? – It is in Quang Ninh province.',
+        speakText: 'Where is Ha Long Bay? It is in Quang Ninh province.',
+        options: [
+          { key: 'A', html: 'Where' },
+          { key: 'B', html: 'How' },
+          { key: 'C', html: 'Why' },
+          { key: 'D', html: 'What' }
+        ],
+        answer: 'A',
+        explanation: 'Đáp án đúng là <strong>A. Where</strong>. Câu trả lời chỉ địa điểm (<em>It is in Quang Ninh province</em>) nên từ để hỏi vị trí phải là <strong>Where</strong> (Ở đâu).'
+      },
+      {
+        id: 'B10',
+        category: 'GRAMMAR',
+        sectionTitle: 'PART B • VOCABULARY & GRAMMAR',
+        instruction: 'Choose the best answer to complete the sentences.',
+        prompt: 'Can you __________ me the way to the post office?',
+        speakText: 'Can you tell me the way to the post office?',
+        options: [
+          { key: 'A', html: 'speak' },
+          { key: 'B', html: 'say' },
+          { key: 'C', html: 'told' },
+          { key: 'D', html: 'tell' }
+        ],
+        answer: 'D',
+        explanation: 'Đáp án đúng là <strong>D. tell</strong>. Sau động từ khuyết thiếu <em>Can</em> dùng động từ nguyên thể; cụm từ chỉ đường cố định là <strong>tell somebody the way to...</strong> (chỉ cho ai đường tới...).'
+      },
+      {
+        id: 'B11',
+        category: 'GRAMMAR',
+        sectionTitle: 'PART B • VOCABULARY & GRAMMAR',
+        instruction: 'Choose the best answer to complete the sentences.',
+        prompt: 'Children __________ pick flowers in the school garden.',
+        speakText: 'Children must not pick flowers in the school garden.',
+        options: [
+          { key: 'A', html: 'must' },
+          { key: 'B', html: 'mustn’t' },
+          { key: 'C', html: 'must to' },
+          { key: 'D', html: 'mustn’t to' }
+        ],
+        answer: 'B',
+        explanation: 'Đáp án đúng là <strong>B. mustn’t</strong>. Cấu trúc <strong>mustn’t + V(nguyên thể)</strong> diễn tả sự cấm đoán (Trẻ em không được phép hái hoa trong vườn trường). Không dùng <em>to</em> sau <em>must/mustn’t</em>.'
+      },
+      {
+        id: 'B12',
+        category: 'GRAMMAR',
+        sectionTitle: 'PART B • VOCABULARY & GRAMMAR',
+        instruction: 'Choose the best answer to complete the sentences.',
+        prompt: 'My head hurts. I need to take a __________.',
+        speakText: 'My head hurts. I need to take a painkiller.',
+        options: [
+          { key: 'A', html: 'sun cream' },
+          { key: 'B', html: 'backpack' },
+          { key: 'C', html: 'walking boots' },
+          { key: 'D', html: 'painkiller' }
+        ],
+        answer: 'D',
+        explanation: 'Đáp án đúng là <strong>D. painkiller</strong> (thuốc giảm đau), phù hợp với câu <em>My head hurts</em> (Tôi bị đau đầu). <em>Sun cream</em> (kem chống nắng), <em>backpack</em> (ba lô), <em>walking boots</em> (giày đi bộ).'
+      },
+      {
+        id: 'B13',
+        category: 'GRAMMAR',
+        sectionTitle: 'PART B • VOCABULARY & GRAMMAR',
+        instruction: 'Choose the best answer to complete the sentences.',
+        prompt: 'Look! The boys __________ marbles in the playground.',
+        speakText: 'Look! The boys are playing marbles in the playground.',
+        options: [
+          { key: 'A', html: 'are playing' },
+          { key: 'B', html: 'play' },
+          { key: 'C', html: 'to play' },
+          { key: 'D', html: 'plays' }
+        ],
+        answer: 'A',
+        explanation: 'Đáp án đúng là <strong>A. are playing</strong>. Dấu hiệu <em>Look!</em> (Nhìn kìa!) báo hiệu hành động đang xảy ra ngay lúc nói → chia thì <strong>Hiện tại tiếp diễn</strong> (chủ ngữ <em>The boys</em> số nhiều đi với <em>are playing</em>).'
+      },
+      {
+        id: 'B14',
+        category: 'GRAMMAR',
+        sectionTitle: 'PART B • VOCABULARY & GRAMMAR',
+        instruction: 'Choose the best answer to complete the sentences.',
+        prompt: 'The clock is __________ the wall, __________ the two pictures.',
+        speakText: 'The clock is on the wall, between the two pictures.',
+        options: [
+          { key: 'A', html: 'on – in' },
+          { key: 'B', html: 'in – between' },
+          { key: 'C', html: 'on – between' },
+          { key: 'D', html: 'under – between' }
+        ],
+        answer: 'C',
+        explanation: 'Đáp án đúng là <strong>C. on – between</strong>. Đồng hồ treo trên bề mặt tường dùng giới từ <strong>on</strong> (<em>on the wall</em>), nằm ở giữa hai bức tranh dùng giới từ <strong>between</strong> (<em>between the two pictures</em>).'
+      },
+      {
+        id: 'B15',
+        category: 'GRAMMAR',
+        sectionTitle: 'PART B • VOCABULARY & GRAMMAR',
+        instruction: 'Choose the best answer to complete the sentences.',
+        prompt: 'She is always __________ at school. She spends most of the time studying.',
+        speakText: 'She is always hard-working at school. She spends most of the time studying.',
+        options: [
+          { key: 'A', html: 'hard-working' },
+          { key: 'B', html: 'careful' },
+          { key: 'C', html: 'lazy' },
+          { key: 'D', html: 'funny' }
+        ],
+        answer: 'A',
+        explanation: 'Đáp án đúng là <strong>A. hard-working</strong> (chăm chỉ), vì vế sau giải thích cô ấy dành phần lớn thời gian để học tập (<em>spends most of the time studying</em>).'
+      },
+      {
+        id: 'B16',
+        category: 'GRAMMAR',
+        sectionTitle: 'PART B • VOCABULARY & GRAMMAR',
+        instruction: 'Choose the best answer to complete the sentences.',
+        prompt: '“__________.” – “She’s tall, with long black hair and white teeth.”',
+        speakText: 'What does your sister look like? She is tall, with long black hair and white teeth.',
+        options: [
+          { key: 'A', html: 'What is your sister like?' },
+          { key: 'B', html: 'What does your sister look like?' },
+          { key: 'C', html: 'How is your sister?' },
+          { key: 'D', html: 'What does your sister like?' }
+        ],
+        answer: 'B',
+        explanation: 'Đáp án đúng là <strong>B. What does your sister look like?</strong> vì câu trả lời miêu tả ngoại hình (cao, tóc đen dài, răng trắng). Lưu ý: <em>What is ... like?</em> hỏi tính cách; <em>What does ... like?</em> hỏi sở thích.'
+      },
+      {
+        id: 'B17',
+        category: 'GRAMMAR',
+        sectionTitle: 'PART B • VOCABULARY & GRAMMAR',
+        instruction: 'Choose the word that is closest in meaning to the underlined part.',
+        prompt: 'I <u>have to</u> leave to pick up the kids at school.',
+        speakText: 'I have to leave to pick up the kids at school.',
+        options: [
+          { key: 'A', html: 'must' },
+          { key: 'B', html: 'should' },
+          { key: 'C', html: 'ought to' },
+          { key: 'D', html: 'need to' }
+        ],
+        answer: 'A',
+        explanation: 'Đáp án đúng là <strong>A. must</strong>. Động từ khuyết thiếu <strong>have to</strong> (phải làm gì) đồng nghĩa gần nhất với <strong>must</strong> (phải). <em>Should / ought to</em> nghĩa là "nên".'
+      },
+      {
+        id: 'B18',
+        category: 'GRAMMAR',
+        sectionTitle: 'PART B • VOCABULARY & GRAMMAR',
+        instruction: 'Choose the best answer to complete the sentences.',
+        prompt: 'I am going to __________ the Citadel.',
+        speakText: 'I am going to visit the Citadel.',
+        options: [
+          { key: 'A', html: 'come' },
+          { key: 'B', html: 'stay' },
+          { key: 'C', html: 'look' },
+          { key: 'D', html: 'visit' }
+        ],
+        answer: 'D',
+        explanation: 'Đáp án đúng là <strong>D. visit</strong>. <em>Visit the Citadel</em> nghĩa là đi thăm Hoàng thành/Kinh thành. Các động từ khác đều cần giới từ đi kèm (<em>come to, stay at/in, look at</em>).'
+      },
+      {
+        id: 'B19',
+        category: 'GRAMMAR',
+        sectionTitle: 'PART B • VOCABULARY & GRAMMAR',
+        instruction: 'Choose the best answer to complete the sentences.',
+        prompt: 'How many __________ are there in a week?',
+        speakText: 'How many days are there in a week?',
+        options: [
+          { key: 'A', html: 'hour' },
+          { key: 'B', html: 'weeks' },
+          { key: 'C', html: 'days' },
+          { key: 'D', html: 'years' }
+        ],
+        answer: 'C',
+        explanation: 'Đáp án đúng là <strong>C. days</strong>. Cấu trúc <strong>How many + danh từ đếm được số nhiều</strong> hỏi về số lượng: "Có bao nhiêu ngày (<em>days</em>) trong một tuần?".'
+      },
+      {
+        id: 'B20',
+        category: 'GRAMMAR',
+        sectionTitle: 'PART B • VOCABULARY & GRAMMAR',
+        instruction: 'Choose the best answer to complete the sentences.',
+        prompt: 'What __________ she like? – She’d like a glass of milk.',
+        speakText: 'What would she like? She would like a glass of milk.',
+        options: [
+          { key: 'A', html: 'is' },
+          { key: 'B', html: 'would' },
+          { key: 'C', html: 'do' },
+          { key: 'D', html: 'does' }
+        ],
+        answer: 'B',
+        explanation: 'Đáp án đúng là <strong>B. would</strong>. Câu trả lời dùng <em>She’d like...</em> (viết tắt của <em>She would like...</em>) nên câu hỏi lịch sự về mong muốn phải mượn trợ động từ <strong>would</strong>: <em>What would she like?</em>.'
+      },
+      {
+        id: 'B21',
+        category: 'GRAMMAR',
+        sectionTitle: 'PART B • VOCABULARY & GRAMMAR',
+        instruction: 'Choose the best answer to complete the sentences.',
+        prompt: 'My sister doesn’t like fish. She __________ fruit, chocolate and vegetables.',
+        speakText: 'My sister does not like fish. She likes fruit, chocolate and vegetables.',
+        options: [
+          { key: 'A', html: 'like' },
+          { key: 'B', html: 'is like' },
+          { key: 'C', html: 'would' },
+          { key: 'D', html: 'likes' }
+        ],
+        answer: 'D',
+        explanation: 'Đáp án đúng là <strong>D. likes</strong>. Thì Hiện tại đơn diễn tả sở thích, chủ ngữ <em>She</em> là ngôi thứ 3 số ít nên động từ <em>like</em> thêm <strong>-s</strong> thành <strong>likes</strong>.'
+      },
+      {
+        id: 'B22',
+        category: 'GRAMMAR',
+        sectionTitle: 'PART B • VOCABULARY & GRAMMAR',
+        instruction: 'Choose the best answer to complete the sentences.',
+        prompt: 'Is there anything to drink? I’m __________.',
+        speakText: 'Is there anything to drink? I am thirsty.',
+        options: [
+          { key: 'A', html: 'hungry' },
+          { key: 'B', html: 'tired' },
+          { key: 'C', html: 'thirsty' },
+          { key: 'D', html: 'cold' }
+        ],
+        answer: 'C',
+        explanation: 'Đáp án đúng là <strong>C. thirsty</strong> (khát nước), phù hợp với câu hỏi <em>"Is there anything to drink?"</em> (Có gì để uống không?). <em>Hungry</em> (đói), <em>tired</em> (mệt), <em>cold</em> (lạnh).'
+      },
+      {
+        id: 'B23',
+        category: 'GRAMMAR',
+        sectionTitle: 'PART B • VOCABULARY & GRAMMAR',
+        instruction: 'Choose the best answer to complete the sentences.',
+        prompt: 'Take the second __________ on your left. It’s on your right.',
+        speakText: 'Take the second turning on your left. It is on your right.',
+        options: [
+          { key: 'A', html: 'turning' },
+          { key: 'B', html: 'turn' },
+          { key: 'C', html: 'turns' },
+          { key: 'D', html: 'turnings' }
+        ],
+        answer: 'A',
+        explanation: 'Đáp án đúng là <strong>A. turning</strong>. Cụm từ chỉ đường cố định trong tiếng Anh: <strong>take the first/second turning on the left/right</strong> (rẽ ở ngã rẽ thứ nhất/thứ hai bên trái/phải).'
+      },
+      {
+        id: 'B24',
+        category: 'GRAMMAR',
+        sectionTitle: 'PART B • VOCABULARY & GRAMMAR',
+        instruction: 'Choose the best answer to complete the sentences.',
+        prompt: 'We would like some vegetables __________ dinner.',
+        speakText: 'We would like some vegetables for dinner.',
+        options: [
+          { key: 'A', html: 'in' },
+          { key: 'B', html: 'at' },
+          { key: 'C', html: 'for' },
+          { key: 'D', html: 'of' }
+        ],
+        answer: 'C',
+        explanation: 'Đáp án đúng là <strong>C. for</strong>. Giới từ đi với các bữa ăn trong ngày luôn là <strong>for</strong>: <em>for breakfast / lunch / dinner</em> (cho bữa sáng / trưa / tối).'
+      },
+      {
+        id: 'B25',
+        category: 'GRAMMAR',
+        sectionTitle: 'PART B • VOCABULARY & GRAMMAR',
+        instruction: 'Choose the best answer to complete the sentences.',
+        prompt: 'She is thirsty. She’d like __________ milk.',
+        speakText: 'She is thirsty. She would like some milk.',
+        options: [
+          { key: 'A', html: 'any' },
+          { key: 'B', html: 'some' },
+          { key: 'C', html: 'an' },
+          { key: 'D', html: 'a' }
+        ],
+        answer: 'B',
+        explanation: 'Đáp án đúng là <strong>B. some</strong>. <em>Milk</em> là danh từ không đếm được nên loại <em>a/an</em>. Trong câu mời hoặc câu diễn đạt mong muốn (<em>would like</em>), ta dùng <strong>some</strong> thay cho <em>any</em>.'
+      },
+      {
+        id: 'B26',
+        category: 'GRAMMAR',
+        sectionTitle: 'PART B • VOCABULARY & GRAMMAR',
+        instruction: 'Choose the best answer to complete the sentences.',
+        prompt: 'Tokyo is __________ than Mexico City.',
+        speakText: 'Tokyo is smaller than Mexico City.',
+        options: [
+          { key: 'A', html: 'small' },
+          { key: 'B', html: 'the smallest' },
+          { key: 'C', html: 'smaller' },
+          { key: 'D', html: 'very small' }
+        ],
+        answer: 'C',
+        explanation: 'Đáp án đúng là <strong>C. smaller</strong>. Có từ <em>than</em> là dấu hiệu của câu so sánh hơn; tính từ ngắn <em>small</em> thêm đuôi <strong>-er</strong> thành <strong>smaller</strong>.'
+      },
+      {
+        id: 'B27',
+        category: 'GRAMMAR',
+        sectionTitle: 'PART B • VOCABULARY & GRAMMAR',
+        instruction: 'Choose the best answer to complete the sentences.',
+        prompt: 'HCM City is __________ city than Ha Noi in Viet Nam.',
+        speakText: 'Ho Chi Minh City is a noisier city than Ha Noi in Viet Nam.',
+        options: [
+          { key: 'A', html: 'noise' },
+          { key: 'B', html: 'noisy' },
+          { key: 'C', html: 'noisiest' },
+          { key: 'D', html: 'a noisier' }
+        ],
+        answer: 'D',
+        explanation: 'Đáp án đúng là <strong>D. a noisier</strong>. Tính từ 2 âm tiết tận cùng bằng <em>-y</em> (<em>noisy</em>) được coi như tính từ ngắn khi chia so sánh hơn → <em>noisier</em>. Vì có danh từ đếm được số ít <em>city</em> phía sau nên cần mạo từ <strong>a</strong> → <strong>a noisier city than...</strong>.'
+      },
+      {
+        id: 'B28',
+        category: 'GRAMMAR',
+        sectionTitle: 'PART B • VOCABULARY & GRAMMAR',
+        instruction: 'Choose the best answer to complete the sentences.',
+        prompt: 'I’m going __________ the Ngoc Son Temple tomorrow.',
+        speakText: 'I am going to see the Ngoc Son Temple tomorrow.',
+        options: [
+          { key: 'A', html: 'to see' },
+          { key: 'B', html: 'see' },
+          { key: 'C', html: 'sees' },
+          { key: 'D', html: 'seeing' }
+        ],
+        answer: 'A',
+        explanation: 'Đáp án đúng là <strong>A. to see</strong>. Cấu trúc thì Tương lai gần diễn tả dự định: <strong>be going to + V(nguyên thể)</strong> → <em>I’m going to see</em>.'
+      },
+      {
+        id: 'B29',
+        category: 'GRAMMAR',
+        sectionTitle: 'PART B • VOCABULARY & GRAMMAR',
+        instruction: 'Choose the best answer to complete the sentences.',
+        prompt: 'We have __________ lakes in the countryside.',
+        speakText: 'We have lots of lakes in the countryside.',
+        options: [
+          { key: 'A', html: 'any' },
+          { key: 'B', html: 'a lot' },
+          { key: 'C', html: 'lots of' },
+          { key: 'D', html: 'much' }
+        ],
+        answer: 'C',
+        explanation: 'Đáp án đúng là <strong>C. lots of</strong> (= <em>a lot of</em>) dùng được cho danh từ đếm được số nhiều <em>lakes</em> trong câu khẳng định. <em>Any</em> dùng cho phủ định/nghi vấn; <em>much</em> đi với danh từ không đếm được; <em>a lot</em> thiếu <em>of</em>.'
+      },
+      {
+        id: 'B30',
+        category: 'GRAMMAR',
+        sectionTitle: 'PART B • VOCABULARY & GRAMMAR',
+        instruction: 'Choose the best answer to complete the sentences.',
+        prompt: 'He must __________ harder.',
+        speakText: 'He must study harder.',
+        options: [
+          { key: 'A', html: 'study' },
+          { key: 'B', html: 'studying' },
+          { key: 'C', html: 'to study' },
+          { key: 'D', html: 'studies' }
+        ],
+        answer: 'A',
+        explanation: 'Đáp án đúng là <strong>A. study</strong>. Sau động từ khuyết thiếu <strong>must</strong> luôn là động từ nguyên thể không <em>to</em>.'
+      },
+      {
+        id: 'B31',
+        category: 'GRAMMAR',
+        sectionTitle: 'PART B • VOCABULARY & GRAMMAR',
+        instruction: 'Choose the best answer to complete the sentences.',
+        prompt: 'They are __________ tennis.',
+        speakText: 'They are playing tennis.',
+        options: [
+          { key: 'A', html: 'play' },
+          { key: 'B', html: 'plays' },
+          { key: 'C', html: 'playing' },
+          { key: 'D', html: 'to playing' }
+        ],
+        answer: 'C',
+        explanation: 'Đáp án đúng là <strong>C. playing</strong>. Sau động từ tobe <em>are</em> dùng dạng <strong>V-ing</strong> để tạo thành thì Hiện tại tiếp diễn: <em>are playing</em>.'
+      },
+      {
+        id: 'B32',
+        category: 'GRAMMAR',
+        sectionTitle: 'PART B • VOCABULARY & GRAMMAR',
+        instruction: 'Choose the best answer to complete the sentences.',
+        prompt: 'What do you do __________ your free time?',
+        speakText: 'What do you do in your free time?',
+        options: [
+          { key: 'A', html: 'in' },
+          { key: 'B', html: 'at' },
+          { key: 'C', html: 'to' },
+          { key: 'D', html: 'on' }
+        ],
+        answer: 'A',
+        explanation: 'Đáp án đúng là <strong>A. in</strong>. Cụm giới từ cố định: <strong>in one’s free time</strong> (vào thời gian rảnh rỗi).'
+      },
+      {
+        id: 'B33',
+        category: 'GRAMMAR',
+        sectionTitle: 'PART B • VOCABULARY & GRAMMAR',
+        instruction: 'Choose the best answer to complete the sentences.',
+        prompt: 'How __________ does she read?',
+        speakText: 'How often does she read?',
+        options: [
+          { key: 'A', html: 'many' },
+          { key: 'B', html: 'often' },
+          { key: 'C', html: 'long' },
+          { key: 'D', html: 'far' }
+        ],
+        answer: 'B',
+        explanation: 'Đáp án đúng là <strong>B. often</strong>. Cụm từ để hỏi <strong>How often</strong> dùng để hỏi tần suất thực hiện hành động ("Cô ấy đọc sách thường xuyên như thế nào?").'
+      },
+      {
+        id: 'B34',
+        category: 'GRAMMAR',
+        sectionTitle: 'PART B • VOCABULARY & GRAMMAR',
+        instruction: 'Choose the best answer to complete the sentences.',
+        prompt: 'We go to the zoo __________ a month.',
+        speakText: 'We go to the zoo once a month.',
+        options: [
+          { key: 'A', html: 'one' },
+          { key: 'B', html: 'one time' },
+          { key: 'C', html: 'once' },
+          { key: 'D', html: 'once time' }
+        ],
+        answer: 'C',
+        explanation: 'Đáp án đúng là <strong>C. once</strong>. Để chỉ tần suất "một lần một tháng", tiếng Anh dùng trạng từ <strong>once a month</strong> (không dùng <em>one time</em> hay <em>once time</em>).'
+      },
+      {
+        id: 'B35',
+        category: 'GRAMMAR',
+        sectionTitle: 'PART B • VOCABULARY & GRAMMAR',
+        instruction: 'Choose the best answer to complete the sentences.',
+        prompt: 'My mother __________ jogging every morning.',
+        speakText: 'My mother goes jogging every morning.',
+        options: [
+          { key: 'A', html: 'does' },
+          { key: 'B', html: 'is' },
+          { key: 'C', html: 'goes' },
+          { key: 'D', html: 'plays' }
+        ],
+        answer: 'C',
+        explanation: 'Đáp án đúng là <strong>C. goes</strong>. Các hoạt động thể thao kết thúc bằng đuôi <em>-ing</em> (<em>jogging, swimming, fishing...</em>) đi với động từ <strong>go</strong> → <strong>goes jogging</strong> (chia ngôi thứ 3 số ít ở thì Hiện tại đơn).'
+      },
+      {
+        id: 'B36',
+        category: 'GRAMMAR',
+        sectionTitle: 'PART B • VOCABULARY & GRAMMAR',
+        instruction: 'Choose the best answer to complete the sentences.',
+        prompt: '__________ he like sports?',
+        speakText: 'Does he like sports?',
+        options: [
+          { key: 'A', html: 'Does' },
+          { key: 'B', html: 'Do' },
+          { key: 'C', html: 'Is' },
+          { key: 'D', html: 'Why' }
+        ],
+        answer: 'A',
+        explanation: 'Đáp án đúng là <strong>A. Does</strong>. Câu hỏi Yes/No ở thì Hiện tại đơn với động từ thường <em>like</em> và chủ ngữ số ít <em>he</em> phải mượn trợ động từ <strong>Does</strong>.'
+      },
+      {
+        id: 'B37',
+        category: 'GRAMMAR',
+        sectionTitle: 'PART B • VOCABULARY & GRAMMAR',
+        instruction: 'Choose the best answer to complete the sentences.',
+        prompt: 'What about __________ by bike?',
+        speakText: 'What about going by bike?',
+        options: [
+          { key: 'A', html: 'go' },
+          { key: 'B', html: 'to go' },
+          { key: 'C', html: 'to going' },
+          { key: 'D', html: 'going' }
+        ],
+        answer: 'D',
+        explanation: 'Đáp án đúng là <strong>D. going</strong>. Cấu trúc đưa ra lời gợi ý: <strong>What about / How about + V-ing?</strong> → <em>What about going by bike?</em>.'
+      },
+      {
+        id: 'B38',
+        category: 'GRAMMAR',
+        sectionTitle: 'PART B • VOCABULARY & GRAMMAR',
+        instruction: 'Choose the best answer to complete the sentences.',
+        prompt: '__________ are you going to do tonight?',
+        speakText: 'What are you going to do tonight?',
+        options: [
+          { key: 'A', html: 'What' },
+          { key: 'B', html: 'Who' },
+          { key: 'C', html: 'Which' },
+          { key: 'D', html: 'When' }
+        ],
+        answer: 'A',
+        explanation: 'Đáp án đúng là <strong>A. What</strong>. Hỏi về hoạt động sẽ làm tối nay ("Bạn định làm gì tối nay?") nên dùng từ để hỏi <strong>What</strong>.'
+      },
+      {
+        id: 'B39',
+        category: 'GRAMMAR',
+        sectionTitle: 'PART B • VOCABULARY & GRAMMAR',
+        instruction: 'Choose the best answer to complete the sentences.',
+        prompt: 'Mai __________ cool weather.',
+        speakText: 'Mai likes cool weather.',
+        options: [
+          { key: 'A', html: 'like' },
+          { key: 'B', html: 'likes' },
+          { key: 'C', html: 'liking' },
+          { key: 'D', html: 'to like' }
+        ],
+        answer: 'B',
+        explanation: 'Đáp án đúng là <strong>B. likes</strong>. Thì Hiện tại đơn diễn tả sở thích, chủ ngữ <em>Mai</em> là tên riêng số ít nên động từ <em>like</em> thêm <strong>-s</strong> thành <strong>likes</strong>.'
+      },
+      {
+        id: 'B40',
+        category: 'GRAMMAR',
+        sectionTitle: 'PART B • VOCABULARY & GRAMMAR',
+        instruction: 'Choose the best answer to complete the sentences.',
+        prompt: 'Which sports does he play?',
+        speakText: 'Which sports does he play? He plays table tennis.',
+        options: [
+          { key: 'A', html: 'He plays table tennis.' },
+          { key: 'B', html: 'He is playing table tennis.' },
+          { key: 'C', html: 'He is going to play table tennis.' },
+          { key: 'D', html: 'Yes, he does.' }
+        ],
+        answer: 'A',
+        explanation: 'Đáp án đúng là <strong>A. He plays table tennis.</strong> Câu hỏi dùng thì Hiện tại đơn (<em>does he play</em>) với từ để hỏi <em>Which sports</em> (những môn thể thao nào), nên câu trả lời phải nêu tên môn thể thao ở thì Hiện tại đơn (loại D vì đây không phải câu hỏi Yes/No).'
+      },
+
+      // -------- PART C: READING - OAK CITY (6 CÂU) --------
+      {
+        id: 'C1',
+        category: 'READING',
+        sectionTitle: 'PART C • READING (OAK CITY)',
+        instruction: 'Choose the correct answer A, B, C, or D for gap (1) to complete the text.',
+        gapNumber: 1,
+        prompt: 'Chỗ trống (1): There’s so (1) __________ to do!',
+        speakText: 'There is so much to do!',
+        options: [
+          { key: 'A', html: 'much' },
+          { key: 'B', html: 'many' },
+          { key: 'C', html: 'some' },
+          { key: 'D', html: 'any' }
+        ],
+        answer: 'A',
+        explanation: 'Đáp án đúng là <strong>A. much</strong>. Động từ tobe chia số ít <em>There’s</em> (= <em>There is</em>) đi với đại từ không đếm được <strong>much</strong> (<em>so much to do</em> = có rất nhiều thứ để làm). <em>Many</em> dùng cho danh từ đếm được số nhiều.'
+      },
+      {
+        id: 'C2',
+        category: 'READING',
+        sectionTitle: 'PART C • READING (OAK CITY)',
+        instruction: 'Choose the correct answer A, B, C, or D for gap (2) to complete the text.',
+        gapNumber: 2,
+        prompt: 'Chỗ trống (2): It’s got some great clothes and music shops (2) __________.',
+        speakText: 'It has got some great clothes and music shops too.',
+        options: [
+          { key: 'A', html: 'neither' },
+          { key: 'B', html: 'either' },
+          { key: 'C', html: 'too' },
+          { key: 'D', html: 'so' }
+        ],
+        answer: 'C',
+        explanation: 'Đáp án đúng là <strong>C. too</strong>. Từ <strong>too</strong> đứng ở cuối câu khẳng định mang nghĩa "cũng vậy" (Nó cũng có một vài cửa hàng quần áo và âm nhạc tuyệt vời). <em>Either</em> dùng ở cuối câu phủ định.'
+      },
+      {
+        id: 'C3',
+        category: 'READING',
+        sectionTitle: 'PART C • READING (OAK CITY)',
+        instruction: 'Choose the correct answer A, B, C, or D for gap (3) to complete the text.',
+        gapNumber: 3,
+        prompt: 'Chỗ trống (3): There aren’t any (3) __________ buildings...',
+        speakText: 'There are not any ugly buildings.',
+        options: [
+          { key: 'A', html: 'beautiful' },
+          { key: 'B', html: 'ugly' },
+          { key: 'C', html: 'pretty' },
+          { key: 'D', html: 'unpleasant' }
+        ],
+        answer: 'B',
+        explanation: 'Đáp án đúng là <strong>B. ugly</strong>. Câu trước nói thành phố rất hiện đại và xinh đẹp (<em>very modern and beautiful</em>), nên câu tiếp theo phủ định: <em>There aren’t any ugly buildings</em> (Không có bất kỳ tòa nhà xấu xí nào).'
+      },
+      {
+        id: 'C4',
+        category: 'READING',
+        sectionTitle: 'PART C • READING (OAK CITY)',
+        instruction: 'Choose the correct answer A, B, C, or D for gap (4) to complete the text.',
+        gapNumber: 4,
+        prompt: 'Chỗ trống (4): ...and there’s some beautiful (4) __________ around the city.',
+        speakText: 'And there is some beautiful scenery around the city.',
+        options: [
+          { key: 'A', html: 'scenery' },
+          { key: 'B', html: 'scene' },
+          { key: 'C', html: 'view' },
+          { key: 'D', html: 'sight' }
+        ],
+        answer: 'A',
+        explanation: 'Đáp án đúng là <strong>A. scenery</strong>. Phía trước có <em>there’s some</em> (dùng cho danh từ không đếm được). Trong 4 đáp án, chỉ có <strong>scenery</strong> (phong cảnh thiên nhiên nói chung) là danh từ không đếm được; <em>scene, view, sight</em> đều là danh từ đếm được số ít.'
+      },
+      {
+        id: 'C5',
+        category: 'READING',
+        sectionTitle: 'PART C • READING (OAK CITY)',
+        instruction: 'Choose the correct answer A, B, C, or D for gap (5) to complete the text.',
+        gapNumber: 5,
+        prompt: 'Chỗ trống (5): There isn’t much pollution (5) __________ there isn’t much traffic.',
+        speakText: 'There is not much pollution because there is not much traffic.',
+        options: [
+          { key: 'A', html: 'so' },
+          { key: 'B', html: 'because' },
+          { key: 'C', html: 'although' },
+          { key: 'D', html: 'if' }
+        ],
+        answer: 'B',
+        explanation: 'Đáp án đúng là <strong>B. because</strong>. Mệnh đề sau giải thích nguyên nhân cho mệnh đề trước: Không có nhiều ô nhiễm BỞI VÌ (<em>because</em>) không có nhiều xe cộ giao thông.'
+      },
+      {
+        id: 'C6',
+        category: 'READING',
+        sectionTitle: 'PART C • READING (OAK CITY)',
+        instruction: 'Choose the correct answer A, B, C, or D for gap (6) to complete the text.',
+        gapNumber: 6,
+        prompt: 'Chỗ trống (6): Everyone travels (6) __________ bike and walks...',
+        speakText: 'Everyone travels by bike and walks.',
+        options: [
+          { key: 'A', html: 'on' },
+          { key: 'B', html: 'in' },
+          { key: 'C', html: 'with' },
+          { key: 'D', html: 'by' }
+        ],
+        answer: 'D',
+        explanation: 'Đáp án đúng là <strong>D. by</strong>. Giới từ chỉ phương tiện đi lại nói chung (khi không có mạo từ hay tính từ sở hữu đứng trước phương tiện) luôn là <strong>by</strong>: <em>by bike</em> (bằng xe đạp).'
+      }
+    ];
+
+    /**
+     * Văn bản đọc hiểu đầy đủ của Oak City (dùng cho TTS và render highlight chỗ trống)
+     */
+    const OAK_CITY_FULL_TEXT = "Oak City is a great city. There is so much to do! There are cinemas, parks and discos. It has got some great clothes and music shops too. Oak City is very modern and beautiful. There are not any ugly buildings and there is some beautiful scenery around the city. Is there any pollution in Oak City? There is not much pollution because there is not much traffic. Everyone travels by bike and walks, so there are not many accidents. No one works, so everyone has got a lot of free time. Are there any unfriendly people in Oak City? No, so come and spend a little time here!";
+
+    function renderOakCityPassage(activeGap) {
+      const gapSpan = (num) => {
+        if (num === activeGap) {
+          return `<span class="inline-block px-2.5 py-0.5 mx-0.5 rounded-lg bg-honey-500 text-white font-display font-extrabold shadow-xs animate-pulse">(${num}) ________</span>`;
+        }
+        return `<span class="font-semibold text-stone-500">(${num}) ____</span>`;
+      };
+
+      return `
+        <p>
+          Oak City is a great city. There’s so ${gapSpan(1)} to do! There are cinemas, parks and discos. It’s got some great clothes and music shops ${gapSpan(2)}. Oak City is very modern and beautiful. There aren’t any ${gapSpan(3)} buildings and there’s some beautiful ${gapSpan(4)} around the city.
+        </p>
+        <p>
+          Is there any pollution in Oak City? There isn’t much pollution ${gapSpan(5)} there isn’t much traffic. Everyone travels ${gapSpan(6)} bike and walks, so there aren’t many accidents.
+        </p>
+        <p>
+          No one works, so everyone has got a lot of free time. Are there any unfriendly people in Oak City? No – so come and spend a little time here!
+        </p>
+      `;
+    }
+
+    /**
+     * =========================================================================
+     * 2. QUẢN LÝ TRẠNG THÁI TRÒ CHƠI (GAME STATE)
+     * =========================================================================
+     */
+    let currentCategory = 'ALL';
+    let activeQuestions = [];      // Danh sách câu hỏi trong vòng hiện tại (đã xáo trộn)
+    let currentIndex = 0;          // Vị trí câu hỏi hiện tại
+    let roundNumber = 1;           // Vòng 1 tính điểm chính thức; Vòng >= 2 là sửa câu sai
+    let round1Score = 0;           // Điểm số khóa cố định ở Lượt 1
+    let round1Total = 51;          // Tổng số câu của Lượt 1
+    let wrongQuestionsQueue = [];  // Danh sách câu làm sai trong vòng hiện tại
+    let isAnswered = false;        // Chống bấm đúp sau khi đã chọn đáp án
+    let soundEnabled = true;       // Bật/tắt âm thanh
+
+    /**
+     * Thuật toán xáo trộn ngẫu nhiên Fisher-Yates
+     */
+    function shuffleArray(array) {
+      const cloned = [...array];
+      for (let i = cloned.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [cloned[i], cloned[j]] = [cloned[j], cloned[i]];
+      }
+      return cloned;
+    }
+
+    /**
+     * Quay về màn hình bắt đầu (chọn chế độ)
+     */
+    function returnToStartScreen() {
+      window.speechSynthesis && window.speechSynthesis.cancel();
+      document.getElementById('start-screen').classList.remove('hidden');
+      document.getElementById('quiz-screen').classList.add('hidden');
+      document.getElementById('retry-transition-screen').classList.add('hidden');
+      document.getElementById('victory-screen').classList.add('hidden');
+
+      document.getElementById('header-score-pill').classList.add('hidden');
+      document.getElementById('header-score-pill').classList.remove('flex');
+      document.getElementById('home-btn').classList.add('hidden');
+
+      const badge = document.getElementById('round-badge');
+      badge.className = 'inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-mint-100 text-mint-700 mt-0.5';
+      badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-mint-500 animate-pulse"></span><span>Sẵn sàng luyện tập • 51 câu hỏi</span>`;
+    }
+
+    /**
+     * Bắt đầu lượt chơi mới với chuyên đề được chọn
+     */
+    function startGame(category = 'ALL') {
+      currentCategory = category;
+
+      const filtered = category === 'ALL'
+        ? QUESTION_BANK
+        : QUESTION_BANK.filter(q => q.category === category);
+
+      activeQuestions = shuffleArray(filtered);
+      currentIndex = 0;
+      roundNumber = 1;
+      round1Score = 0;
+      round1Total = activeQuestions.length;
+      wrongQuestionsQueue = [];
+      isAnswered = false;
+
+      // Hiện thanh điểm và nút reset trên header
+      const scorePill = document.getElementById('header-score-pill');
+      scorePill.classList.remove('hidden');
+      scorePill.classList.add('flex');
+      document.getElementById('home-btn').classList.remove('hidden');
+
+      updateHeaderStatus();
+
+      document.getElementById('start-screen').classList.add('hidden');
+      document.getElementById('retry-transition-screen').classList.add('hidden');
+      document.getElementById('victory-screen').classList.add('hidden');
+      document.getElementById('quiz-screen').classList.remove('hidden');
+
+      renderQuestion();
+    }
+
+    /**
+     * Cập nhật huy hiệu vòng chơi & điểm số Lượt 1
+     */
+    function updateHeaderStatus() {
+      const badge = document.getElementById('round-badge');
+      const scoreDisplay = document.getElementById('score-display');
+
+      scoreDisplay.textContent = `${round1Score} / ${round1Total}`;
+
+      if (roundNumber === 1) {
+        badge.className = 'inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-mint-100 text-mint-700 mt-0.5';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-mint-500 animate-pulse"></span><span>Lượt 1 • Tính điểm chính thức</span>`;
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-honey-100 text-honey-700 mt-0.5';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-honey-500 animate-pulse"></span><span>Vòng ${roundNumber} • Sửa câu sai (Không tính điểm)</span>`;
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 3. HIỂN THỊ CÂU HỎI & XỬ LÝ ĐÁP ÁN
+     * =========================================================================
+     */
+    function renderQuestion() {
+      isAnswered = false;
+      const q = activeQuestions[currentIndex];
+
+      // Cập nhật thanh tiến trình
+      const sectionTag = document.getElementById('section-tag');
+      sectionTag.textContent = q.sectionTitle;
+
+      // Đổi màu thẻ chuyên đề nhẹ nhàng theo từng Part
+      if (q.category === 'PHONETICS') {
+        sectionTag.className = 'px-3 py-1 rounded-xl bg-blush-100 text-blush-600';
+      } else if (q.category === 'READING') {
+        sectionTag.className = 'px-3 py-1 rounded-xl bg-honey-100 text-honey-700';
+      } else {
+        sectionTag.className = 'px-3 py-1 rounded-xl bg-lavender-100 text-lavender-700';
+      }
+
+      document.getElementById('progress-text').textContent = `Câu ${currentIndex + 1} / ${activeQuestions.length}`;
+      const percent = ((currentIndex + 1) / activeQuestions.length) * 100;
+      document.getElementById('progress-bar').style.width = `${percent}%`;
+
+      // Hiển thị hoặc ẩn đoạn văn Reading (Oak City)
+      const passageBox = document.getElementById('reading-passage-box');
+      if (q.category === 'READING') {
+        passageBox.classList.remove('hidden');
+        document.getElementById('reading-passage-content').innerHTML = renderOakCityPassage(q.gapNumber);
+      } else {
+        passageBox.classList.add('hidden');
+      }
+
+      // Cập nhật yêu cầu và nội dung câu hỏi
+      document.getElementById('instruction-text').textContent = q.instruction;
+      document.getElementById('question-prompt').innerHTML = q.prompt;
+
+      // Ẩn hộp giải thích
+      document.getElementById('feedback-box').classList.add('hidden');
+
+      // Render 4 phương án A, B, C, D
+      const mcqContainer = document.getElementById('mcq-options');
+      mcqContainer.innerHTML = '';
+
+      q.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.key = opt.key;
+        btn.onclick = () => handleSelectOption(opt.key);
+        btn.className = 'option-btn group flex items-center gap-3.5 p-4 rounded-2xl border-2 border-cream-200 bg-cream-50/70 hover:bg-mint-50 hover:border-mint-500 text-left transition-all duration-200 active:scale-[0.99]';
+
+        const underlineClass = q.category === 'PHONETICS' ? 'underlined-word' : '';
+
+        btn.innerHTML = `
+          <span class="opt-letter w-9 h-9 rounded-xl bg-white border border-cream-200 group-hover:border-mint-500 group-hover:bg-mint-500 group-hover:text-white flex items-center justify-center font-display font-extrabold text-sm text-ink-700 transition shrink-0">
+            ${opt.key}
+          </span>
+          <span class="font-display font-bold text-base sm:text-lg text-ink-800 ${underlineClass}">
+            ${opt.html}
+          </span>
+        `;
+        mcqContainer.appendChild(btn);
+      });
+    }
+
+    /**
+     * Xử lý khi học sinh chọn đáp án A, B, C hoặc D
+     */
+    function handleSelectOption(selectedKey) {
+      if (isAnswered) return;
+      isAnswered = true;
+
+      const q = activeQuestions[currentIndex];
+      const isCorrect = selectedKey === q.answer;
+
+      // Tô màu trạng thái Đúng / Sai cho các nút
+      document.querySelectorAll('.option-btn').forEach(btn => {
+        const key = btn.dataset.key;
+        const letterSpan = btn.querySelector('.opt-letter');
+        btn.disabled = true;
+
+        if (key === q.answer) {
+          btn.className = 'option-btn flex items-center gap-3.5 p-4 rounded-2xl border-2 border-mint-500 bg-mint-50 text-left shadow-xs';
+          letterSpan.className = 'opt-letter w-9 h-9 rounded-xl bg-mint-500 text-white flex items-center justify-center font-display font-extrabold text-sm shrink-0';
+        } else if (key === selectedKey && !isCorrect) {
+          btn.className = 'option-btn flex items-center gap-3.5 p-4 rounded-2xl border-2 border-blush-500 bg-blush-50 text-left animate-shake';
+          letterSpan.className = 'opt-letter w-9 h-9 rounded-xl bg-blush-500 text-white flex items-center justify-center font-display font-extrabold text-sm shrink-0';
+        } else {
+          btn.className = 'option-btn flex items-center gap-3.5 p-4 rounded-2xl border-2 border-stone-100 bg-stone-50/60 opacity-60 text-left';
+        }
+      });
+
+      // Cập nhật điểm Lượt 1, âm thanh & pháo hoa
+      if (isCorrect) {
+        if (roundNumber === 1) {
+          round1Score++;
+          updateHeaderStatus();
+        }
+        playCorrectSound();
+        launchMiniFireworks();
+      } else {
+        wrongQuestionsQueue.push(q);
+        playWrongSound();
+      }
+
+      // Hiển thị hộp giải thích chi tiết
+      const feedbackBox = document.getElementById('feedback-box');
+      const feedbackIcon = document.getElementById('feedback-icon');
+      const feedbackTitle = document.getElementById('feedback-title');
+      const feedbackExplanation = document.getElementById('feedback-explanation');
+      const nextBtnText = document.getElementById('next-btn-text');
+
+      feedbackBox.classList.remove('hidden', 'bg-mint-50', 'border-mint-200', 'bg-blush-50', 'border-blush-200');
+
+      if (isCorrect) {
+        feedbackBox.classList.add('bg-mint-50', 'border-mint-200');
+        feedbackIcon.className = 'w-8 h-8 rounded-full bg-mint-500 text-white flex items-center justify-center shrink-0 mt-0.5 font-bold shadow-xs';
+        feedbackIcon.textContent = '✓';
+        feedbackTitle.className = 'font-display font-extrabold text-base sm:text-lg text-mint-700 mb-1.5';
+        feedbackTitle.textContent = roundNumber === 1
+          ? 'Chính xác! (+1 điểm)'
+          : 'Chính xác! Bạn đã sửa đúng câu này.';
+      } else {
+        feedbackBox.classList.add('bg-blush-50', 'border-blush-200');
+        feedbackIcon.className = 'w-8 h-8 rounded-full bg-blush-500 text-white flex items-center justify-center shrink-0 mt-0.5 font-bold shadow-xs';
+        feedbackIcon.textContent = '✕';
+        feedbackTitle.className = 'font-display font-extrabold text-base sm:text-lg text-blush-600 mb-1.5';
+        feedbackTitle.textContent = 'Chưa chính xác! Câu này sẽ được luyện lại ở cuối vòng.';
+      }
+
+      feedbackExplanation.innerHTML = q.explanation;
+
+      if (currentIndex === activeQuestions.length - 1) {
+        nextBtnText.textContent = 'Xem kết quả vòng này';
+      } else {
+        nextBtnText.textContent = 'Câu tiếp theo';
+      }
+    }
+
+    /**
+     * Chuyển câu tiếp theo hoặc kết thúc vòng chơi
+     */
+    function nextQuestion() {
+      if (currentIndex < activeQuestions.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        finishCurrentRound();
+      }
+    }
+
+    /**
+     * Xử lý khi hoàn thành tất cả câu hỏi trong vòng hiện tại
+     */
+    function finishCurrentRound() {
+      document.getElementById('quiz-screen').classList.add('hidden');
+
+      if (wrongQuestionsQueue.length > 0) {
+        // Vẫn còn câu sai -> Chuyển sang màn hình chuyển tiếp sửa lỗi
+        const transitionScreen = document.getElementById('retry-transition-screen');
+        transitionScreen.classList.remove('hidden');
+
+        document.getElementById('transition-score').textContent = `${round1Score} / ${round1Total}`;
+        document.getElementById('transition-wrong-count').textContent = `${wrongQuestionsQueue.length} câu`;
+
+        const summaryText = document.getElementById('round-summary-text');
+        if (roundNumber === 1) {
+          summaryText.textContent = `Bạn đã hoàn thành Lượt 1 với ${round1Score}/${round1Total} câu đúng. Bây giờ hãy làm lại ${wrongQuestionsQueue.length} câu chưa đúng cho đến khi nắm chắc 100% nhé!`;
+        } else {
+          summaryText.textContent = `Vẫn còn ${wrongQuestionsQueue.length} câu chưa chính xác ở Vòng ${roundNumber}. Cùng thử lại thêm một lượt nữa để đúng hết nhé!`;
+        }
+      } else {
+        // Đã trả lời đúng hết 100% -> Màn hình chiến thắng
+        showVictoryScreen();
+      }
+    }
+
+    /**
+     * Bắt đầu vòng luyện lại các câu đã làm sai (Xáo trộn ngẫu nhiên lại)
+     */
+    function startRetryRound() {
+      roundNumber++;
+      activeQuestions = shuffleArray(wrongQuestionsQueue);
+      wrongQuestionsQueue = [];
+      currentIndex = 0;
+
+      updateHeaderStatus();
+      document.getElementById('retry-transition-screen').classList.add('hidden');
+      document.getElementById('quiz-screen').classList.remove('hidden');
+
+      renderQuestion();
+    }
+
+    /**
+     * Hiển thị màn hình tổng kết chiến thắng
+     */
+    function showVictoryScreen() {
+      const victoryScreen = document.getElementById('victory-screen');
+      victoryScreen.classList.remove('hidden');
+
+      const grade10 = ((round1Score / round1Total) * 10).toFixed(1);
+      document.getElementById('final-score').textContent = `${round1Score} / ${round1Total}`;
+      document.getElementById('final-grade10').textContent = `${grade10} điểm`;
+      document.getElementById('final-rounds').textContent = `${roundNumber} vòng`;
+
+      playVictoryFanfare();
+      launchGrandFireworks();
+    }
+
+    /**
+     * Modal xác nhận chơi lại
+     */
+    function confirmResetGame() {
+      document.getElementById('reset-modal').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      document.getElementById('reset-modal').classList.add('hidden');
+    }
+
+    function confirmResetAccepted() {
+      closeResetModal();
+      returnToStartScreen();
+    }
+
+    /**
+     * =========================================================================
+     * 4. HỆ THỐNG ÂM THANH (WEB AUDIO API + TEXT-TO-SPEECH)
+     * =========================================================================
+     */
+    let audioCtx = null;
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-icon-on').classList.toggle('hidden', !soundEnabled);
+      document.getElementById('sound-icon-off').classList.toggle('hidden', soundEnabled);
+
+      const startLabel = document.getElementById('start-sound-label');
+      if (startLabel) {
+        startLabel.textContent = soundEnabled ? 'Đang Bật' : 'Đang Tắt';
+        startLabel.className = soundEnabled ? 'text-mint-600' : 'text-stone-400';
+      }
+    }
+
+    // Hợp âm chuông vui tươi khi trả lời ĐÚNG
+    function playCorrectSound() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+        const notes = [523.25, 659.25, 783.99, 1046.50]; // C5 - E5 - G5 - C6
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.075);
+
+          gain.gain.setValueAtTime(0.001, now + idx * 0.075);
+          gain.gain.exponentialRampToValueAtTime(0.15, now + idx * 0.075 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.075 + 0.35);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.075);
+          osc.stop(now + idx * 0.075 + 0.38);
+        });
+      } catch (e) {}
+    }
+
+    // Âm thanh trầm nhẹ nhàng khi trả lời SAI
+    function playWrongSound() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+        const freqs = [245, 190];
+        freqs.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+
+          gain.gain.setValueAtTime(0.001, now + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.16, now + idx * 0.14 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.25);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.14);
+          osc.stop(now + idx * 0.14 + 0.28);
+        });
+      } catch (e) {}
+    }
+
+    // Nhạc chúc mừng chiến thắng
+    function playVictoryFanfare() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+        const melody = [
+          { f: 523.25, t: 0, d: 0.15 },
+          { f: 659.25, t: 0.15, d: 0.15 },
+          { f: 783.99, t: 0.30, d: 0.15 },
+          { f: 1046.50, t: 0.48, d: 0.45 },
+          { f: 783.99, t: 0.95, d: 0.15 },
+          { f: 1046.50, t: 1.15, d: 0.65 }
+        ];
+
+        melody.forEach(note => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(note.f, now + note.t);
+
+          gain.gain.setValueAtTime(0.001, now + note.t);
+          gain.gain.exponentialRampToValueAtTime(0.18, now + note.t + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + note.t + note.d);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + note.t);
+          osc.stop(now + note.t + note.d + 0.05);
+        });
+      } catch (e) {}
+    }
+
+    // Đọc phát âm tiếng Anh câu hỏi hiện tại
+    function speakCurrentQuestion() {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const q = activeQuestions[currentIndex];
+      const utterance = new SpeechSynthesisUtterance(q.speakText);
+      utterance.lang = 'en-US';
+      utterance.rate = 0.92;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    // Đọc cả đoạn văn Oak City
+    function speakPassage() {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(OAK_CITY_FULL_TEXT);
+      utterance.lang = 'en-US';
+      utterance.rate = 0.9;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    /**
+     * =========================================================================
+     * 5. HIỆU ỨNG PHÁO HOA CANVAS (FIREWORKS PARTICLE ENGINE)
+     * =========================================================================
+     */
+    const fwCanvas = document.getElementById('fireworks-canvas');
+    const fwCtx = fwCanvas.getContext('2d');
+    let particles = [];
+    let fireworksAnimating = false;
+
+    function resizeFireworksCanvas() {
+      fwCanvas.width = window.innerWidth;
+      fwCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeFireworksCanvas);
+    resizeFireworksCanvas();
+
+    const FIREWORK_COLORS = [
+      '#499877', // Mint green
+      '#6C60A8', // Soft lavender
+      '#D6657E', // Blush pink
+      '#E6A145', // Warm honey gold
+      '#48B89F', // Teal mint
+      '#F28482'  // Coral pastel
+    ];
+
+    function createFireworkBurst(x, y, count = 42, speedScale = 1) {
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+        const speed = (Math.random() * 4.5 + 2.2) * speedScale;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          decay: Math.random() * 0.018 + 0.014,
+          color: FIREWORK_COLORS[Math.floor(Math.random() * FIREWORK_COLORS.length)],
+          size: Math.random() * 3.5 + 2
+        });
+      }
+      if (!fireworksAnimating) {
+        fireworksAnimating = true;
+        requestAnimationFrame(animateFireworks);
+      }
+    }
+
+    function launchMiniFireworks() {
+      const cx = window.innerWidth * (0.3 + Math.random() * 0.4);
+      const cy = window.innerHeight * (0.25 + Math.random() * 0.25);
+      createFireworkBurst(cx, cy, 40, 0.95);
+    }
+
+    function launchGrandFireworks() {
+      for (let i = 0; i < 6; i++) {
+        setTimeout(() => {
+          const cx = window.innerWidth * (0.18 + Math.random() * 0.64);
+          const cy = window.innerHeight * (0.18 + Math.random() * 0.35);
+          createFireworkBurst(cx, cy, 65, 1.25);
+        }, i * 320);
+      }
+    }
+
+    function animateFireworks() {
+      fwCtx.clearRect(0, 0, fwCanvas.width, fwCanvas.height);
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.09;
+        p.vx *= 0.98;
+        p.alpha -= p.decay;
+
+        if (p.alpha <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+
+        fwCtx.save();
+        fwCtx.globalAlpha = p.alpha;
+        fwCtx.fillStyle = p.color;
+        fwCtx.beginPath();
+        fwCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        fwCtx.fill();
+        fwCtx.restore();
+      }
+
+      if (particles.length > 0) {
+        requestAnimationFrame(animateFireworks);
+      } else {
+        fireworksAnimating = false;
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 6. PHÍM TẮT BÀN PHÍM (1-4 HOẶC A-D ĐỂ CHỌN, ENTER ĐỂ TIẾP TỤC)
+     * =========================================================================
+     */
+    document.addEventListener('keydown', (e) => {
+      if (!document.getElementById('reset-modal').classList.contains('hidden')) return;
+      if (document.getElementById('quiz-screen').classList.contains('hidden')) return;
+
+      const q = activeQuestions[currentIndex];
+      if (!q) return;
+
+      if (e.key === 'Enter') {
+        if (isAnswered) {
+          e.preventDefault();
+          nextQuestion();
+        }
+        return;
+      }
+
+      if (!isAnswered) {
+        const keyMap = {
+          '1': 'A', 'a': 'A', 'A': 'A',
+          '2': 'B', 'b': 'B', 'B': 'B',
+          '3': 'C', 'c': 'C', 'C': 'C',
+          '4': 'D', 'd': 'D', 'D': 'D'
+        };
+        if (keyMap[e.key]) {
+          handleSelectOption(keyMap[e.key]);
+        }
+      }
+    });
+  </script>
+</body>
+</html>
