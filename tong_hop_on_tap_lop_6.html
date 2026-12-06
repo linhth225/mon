@@ -604,6 +604,306 @@
 
     const QUESTION_BANK = [
       // =======================================================================
+      // MỤC 1: WORD FORM (14 CÂU - CHIA DẠNG ĐÚNG CỦA TỪ TRONG NGOẶC)
+      // =======================================================================
+      {
+        id: 'WF01', topic: 'WORDFORM', type: 'text',
+        instruction: 'Give the correct form of the words in brackets.',
+        prompt: 'Tet is coming. It’s our New Year _______. <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(celebrate)</span>',
+        speakText: 'Tet is coming. It is our New Year celebration.',
+        acceptedAnswers: ['celebration'],
+        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">celebration</mark></strong>.<br>Sau tính từ sở hữu <em>"our"</em> và cụm danh từ <em>"New Year"</em> cần một danh từ chỉ sự kiện/lễ kỷ niệm.'
+      },
+      {
+        id: 'WF02', topic: 'WORDFORM', type: 'text',
+        instruction: 'Give the correct form of the words in brackets.',
+        prompt: 'Easter is one of the best times for a family _______. <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(gather)</span>',
+        speakText: 'Easter is one of the best times for a family gathering.',
+        acceptedAnswers: ['gathering'],
+        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">gathering</mark></strong>.<br>Cụm danh từ <strong>family gathering</strong> nghĩa là cuộc tụ họp, sum họp gia đình.'
+      },
+      {
+        id: 'WF03', topic: 'WORDFORM', type: 'text',
+        instruction: 'Give the correct form of the words in brackets.',
+        prompt: 'They wish each other good _______ for the New Year. <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(lucky)</span>',
+        speakText: 'They wish each other good luck for the New Year.',
+        acceptedAnswers: ['luck'],
+        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">luck</mark></strong>.<br>Sau tính từ <em>"good"</em> cần danh từ không đếm được <strong>luck</strong> (<em>good luck</em>: sự may mắn).'
+      },
+      {
+        id: 'WF04', topic: 'WORDFORM', type: 'text',
+        instruction: 'Give the correct form of the words in brackets.',
+        prompt: 'You should keep _______ by eating well and exercising regularly. <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(health)</span>',
+        speakText: 'You should keep healthy by eating well and exercising regularly.',
+        acceptedAnswers: ['healthy'],
+        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">healthy</mark></strong>.<br>Sau động từ <em>"keep"</em> (giữ trạng thái) cần một tính từ: <strong>keep healthy</strong> (giữ gìn sức khỏe).'
+      },
+      {
+        id: 'WF05', topic: 'WORDFORM', type: 'text',
+        instruction: 'Give the correct form of the words in brackets.',
+        prompt: 'Shrimps move backwards and you will not _______ in the New Year. <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(success)</span>',
+        speakText: 'Shrimps move backwards and you will not succeed in the New Year.',
+        acceptedAnswers: ['succeed'],
+        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">succeed</mark></strong>.<br>Sau trợ động từ <em>"will not"</em> cần động từ nguyên mẫu: <strong>succeed</strong> (thành công).'
+      },
+      {
+        id: 'WF06', topic: 'WORDFORM', type: 'text',
+        instruction: 'Give the correct form of the words in brackets.',
+        prompt: 'I will help my father with the house _______. <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(decorate)</span>',
+        speakText: 'I will help my father with the house decoration.',
+        acceptedAnswers: ['decoration'],
+        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">decoration</mark></strong>.<br>Sau cụm <em>"the house"</em> cần danh từ chỉ việc trang trí nhà cửa: <strong>house decoration</strong>.'
+      },
+      {
+        id: 'WF07', topic: 'WORDFORM', type: 'text',
+        instruction: 'Give the correct form of the words in brackets.',
+        prompt: 'Everybody around is cheering and singing _______. <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(happy)</span>',
+        speakText: 'Everybody around is cheering and singing happily.',
+        acceptedAnswers: ['happily'],
+        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">happily</mark></strong>.<br>Bổ nghĩa cho động từ <em>"cheering and singing"</em> cần trạng từ chỉ cách thức: <strong>happily</strong> (một cách vui vẻ).'
+      },
+      {
+        id: 'WF08', topic: 'WORDFORM', type: 'text',
+        instruction: 'Give the correct form of the words in brackets.',
+        prompt: 'Banh Chung is made of _______ rice, pork and mung bean. <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(stick)</span>',
+        speakText: 'Banh Chung is made of sticky rice, pork and mung bean.',
+        acceptedAnswers: ['sticky'],
+        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">sticky</mark></strong>.<br>Trước danh từ <em>"rice"</em> cần tính từ: <strong>sticky rice</strong> (gạo nếp).'
+      },
+      {
+        id: 'WF09', topic: 'WORDFORM', type: 'text',
+        instruction: 'Give the correct form of the words in brackets.',
+        prompt: 'Ella is very _______ and gets along well with everyone. <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(friend)</span>',
+        speakText: 'Ella is very friendly and gets along well with everyone.',
+        acceptedAnswers: ['friendly'],
+        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">friendly</mark></strong>.<br>Sau trạng từ chỉ mức độ <em>"very"</em> cần tính từ miêu tả tính cách: <strong>friendly</strong> (thân thiện).'
+      },
+      {
+        id: 'WF10', topic: 'WORDFORM', type: 'text',
+        instruction: 'Give the correct form of the words in brackets.',
+        prompt: 'Please be _______ with those vases. Don’t break them. <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(care)</span>',
+        speakText: 'Please be careful with those vases. Do not break them.',
+        acceptedAnswers: ['careful'],
+        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">careful</mark></strong>.<br>Sau động từ <em>"be"</em> cần tính từ: <strong>be careful</strong> (hãy cẩn thận).'
+      },
+      {
+        id: 'WF11', topic: 'WORDFORM', type: 'text',
+        instruction: 'Give the correct form of the words in brackets.',
+        prompt: 'Alisa is so _______. She talks too much in class. <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(talk)</span>',
+        speakText: 'Alisa is so talkative. She talks too much in class.',
+        acceptedAnswers: ['talkative'],
+        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">talkative</mark></strong>.<br>Sau <em>"is so"</em> cần tính từ miêu tả tính cách hay nói: <strong>talkative</strong>.'
+      },
+      {
+        id: 'WF12', topic: 'WORDFORM', type: 'text',
+        instruction: 'Give the correct form of the words in brackets.',
+        prompt: 'We had a lot of _______ at Sandra’s party. <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(funny)</span>',
+        speakText: 'We had a lot of fun at Sandra’s party.',
+        acceptedAnswers: ['fun'],
+        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">fun</mark></strong>.<br>Sau lượng từ <em>"a lot of"</em> cần danh từ không đếm được: <strong>fun</strong> (niềm vui).'
+      },
+      {
+        id: 'WF13', topic: 'WORDFORM', type: 'text',
+        instruction: 'Give the correct form of the words in brackets.',
+        prompt: 'Keep yourself _______ by eating well and exercising regularly. <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(health)</span>',
+        speakText: 'Keep yourself healthy by eating well and exercising regularly.',
+        acceptedAnswers: ['healthy'],
+        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">healthy</mark></strong>.<br>Cấu trúc <strong>keep + tân ngữ + tính từ</strong> (giữ cho bản thân khỏe mạnh): <strong>healthy</strong>.'
+      },
+      {
+        id: 'WF14', topic: 'WORDFORM', type: 'text',
+        instruction: 'Give the correct form of the words in brackets.',
+        prompt: 'We are going to Han River to watch fireworks _______. <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(compete)</span>',
+        speakText: 'We are going to Han River to watch fireworks competition.',
+        acceptedAnswers: ['competition'],
+        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">competition</mark></strong>.<br>Sau <em>"fireworks"</em> cần danh từ chỉ cuộc thi: <strong>fireworks competition</strong> (cuộc thi bắn pháo hoa).'
+      },
+
+      // =======================================================================
+      // MỤC 2: DANH TỪ ĐẾM ĐƯỢC & KHÔNG ĐẾM ĐƯỢC (20 CÂU)
+      // =======================================================================
+      {
+        id: 'CT01', topic: 'COUNTABLE', type: 'mcq',
+        instruction: 'Fill in the blank with a, an, some or any.',
+        prompt: 'There’s _______ egg in the basket.',
+        speakText: 'There is an egg in the basket.',
+        options: [{ key: 'A', html: 'a' }, { key: 'B', html: 'an' }, { key: 'C', html: 'some' }, { key: 'D', html: 'any' }],
+        answer: 'B',
+        explanation: 'Đáp án đúng là <strong>B. an</strong>. <em>"Egg"</em> là danh từ đếm được số ít và bắt đầu bằng nguyên âm /e/, nên dùng <strong>an</strong>.'
+      },
+      {
+        id: 'CT02', topic: 'COUNTABLE', type: 'mcq',
+        instruction: 'Fill in the blank with a, an, some or any.',
+        prompt: 'She never drinks _______ lemonade.',
+        speakText: 'She never drinks any lemonade.',
+        options: [{ key: 'A', html: 'a' }, { key: 'B', html: 'an' }, { key: 'C', html: 'some' }, { key: 'D', html: 'any' }],
+        answer: 'D',
+        explanation: 'Đáp án đúng là <strong>D. any</strong>. Trạng từ <em>"never"</em> mang nghĩa phủ định và <em>"lemonade"</em> là danh từ không đếm được nên dùng <strong>any</strong>.'
+      },
+      {
+        id: 'CT03', topic: 'COUNTABLE', type: 'mcq',
+        instruction: 'Fill in the blank with a, an, some or any.',
+        prompt: 'Can I have _______ orange, please?',
+        speakText: 'Can I have an orange, please?',
+        options: [{ key: 'A', html: 'a' }, { key: 'B', html: 'an' }, { key: 'C', html: 'some' }, { key: 'D', html: 'any' }],
+        answer: 'B',
+        explanation: 'Đáp án đúng là <strong>B. an</strong>. <em>"Orange"</em> là danh từ đếm được số ít bắt đầu bằng nguyên âm /ɒ/ nên dùng <strong>an</strong>.'
+      },
+      {
+        id: 'CT04', topic: 'COUNTABLE', type: 'mcq',
+        instruction: 'Fill in the blank with a, an, some or any.',
+        prompt: 'We’ve got _______ new furniture.',
+        speakText: 'We have got some new furniture.',
+        options: [{ key: 'A', html: 'a' }, { key: 'B', html: 'an' }, { key: 'C', html: 'some' }, { key: 'D', html: 'any' }],
+        answer: 'C',
+        explanation: 'Đáp án đúng là <strong>C. some</strong>. Câu khẳng định với danh từ không đếm được <em>"furniture"</em> (đồ nội thất) dùng <strong>some</strong>.'
+      },
+      {
+        id: 'CT05', topic: 'COUNTABLE', type: 'mcq',
+        instruction: 'Fill in the blank with a, an, some or any.',
+        prompt: 'I don’t have _______ problems with fish.',
+        speakText: 'I do not have any problems with fish.',
+        options: [{ key: 'A', html: 'a' }, { key: 'B', html: 'an' }, { key: 'C', html: 'some' }, { key: 'D', html: 'any' }],
+        answer: 'D',
+        explanation: 'Đáp án đúng là <strong>D. any</strong>. Câu phủ định (<em>"don’t have"</em>) với danh từ đếm được số nhiều <em>"problems"</em> dùng <strong>any</strong>.'
+      },
+      {
+        id: 'CT06', topic: 'COUNTABLE', type: 'mcq',
+        instruction: 'Fill in the blank with a, an, some or any.',
+        prompt: 'There are _______ girls in the room.',
+        speakText: 'There are some girls in the room.',
+        options: [{ key: 'A', html: 'a' }, { key: 'B', html: 'an' }, { key: 'C', html: 'some' }, { key: 'D', html: 'any' }],
+        answer: 'C',
+        explanation: 'Đáp án đúng là <strong>C. some</strong>. Câu khẳng định với danh từ đếm được số nhiều <em>"girls"</em> dùng <strong>some</strong>.'
+      },
+      {
+        id: 'CT07', topic: 'COUNTABLE', type: 'mcq',
+        instruction: 'Fill in the blank with a, an, some or any.',
+        prompt: 'There isn’t _______ cheese and butter.',
+        speakText: 'There is not any cheese and butter.',
+        options: [{ key: 'A', html: 'a' }, { key: 'B', html: 'an' }, { key: 'C', html: 'some' }, { key: 'D', html: 'any' }],
+        answer: 'D',
+        explanation: 'Đáp án đúng là <strong>D. any</strong>. Câu phủ định (<em>"isn’t"</em>) với danh từ không đếm được (<em>cheese and butter</em>) dùng <strong>any</strong>.'
+      },
+      {
+        id: 'CT08', topic: 'COUNTABLE', type: 'mcq',
+        instruction: 'Fill in the blank with a, an, some or any.',
+        prompt: 'Are there _______ students in the classroom?',
+        speakText: 'Are there any students in the classroom?',
+        options: [{ key: 'A', html: 'a' }, { key: 'B', html: 'an' }, { key: 'C', html: 'some' }, { key: 'D', html: 'any' }],
+        answer: 'D',
+        explanation: 'Đáp án đúng là <strong>D. any</strong>. Câu nghi vấn với danh từ đếm được số nhiều <em>"students"</em> dùng <strong>any</strong>.'
+      },
+      {
+        id: 'CT09', topic: 'COUNTABLE', type: 'mcq',
+        instruction: 'Fill in the blank with a, an, some or any.',
+        prompt: 'I’d like a cheese sandwich and _______ ice cream.',
+        speakText: 'I would like a cheese sandwich and an ice cream.',
+        options: [{ key: 'A', html: 'a' }, { key: 'B', html: 'an' }, { key: 'C', html: 'some' }, { key: 'D', html: 'any' }],
+        answer: 'B',
+        explanation: 'Đáp án đúng là <strong>B. an</strong>. <em>"An ice cream"</em> chỉ một que kem/một phần kem đếm được số ít, bắt đầu bằng nguyên âm /aɪ/.'
+      },
+      {
+        id: 'CT10', topic: 'COUNTABLE', type: 'mcq',
+        instruction: 'Fill in the blank with a, an, some or any.',
+        prompt: 'We haven’t got _______ animals in the house.',
+        speakText: 'We have not got any animals in the house.',
+        options: [{ key: 'A', html: 'a' }, { key: 'B', html: 'an' }, { key: 'C', html: 'some' }, { key: 'D', html: 'any' }],
+        answer: 'D',
+        explanation: 'Đáp án đúng là <strong>D. any</strong>. Câu phủ định (<em>"haven’t got"</em>) với danh từ đếm được số nhiều <em>"animals"</em> dùng <strong>any</strong>.'
+      },
+      {
+        id: 'CT11', topic: 'COUNTABLE', type: 'mcq',
+        instruction: 'Complete each sentence with many, much, a few or a little.',
+        prompt: 'Are you thirsty? I have _______ water left. There’s enough to share.',
+        speakText: 'Are you thirsty? I have a little water left. There is enough to share.',
+        options: [{ key: 'A', html: 'many' }, { key: 'B', html: 'much' }, { key: 'C', html: 'a few' }, { key: 'D', html: 'a little' }],
+        answer: 'D',
+        explanation: 'Đáp án đúng là <strong>D. a little</strong>. <em>"Water"</em> là danh từ không đếm được và <em>"enough to share"</em> cho thấy có một lượng nhỏ đủ dùng → dùng <strong>a little</strong>.'
+      },
+      {
+        id: 'CT12', topic: 'COUNTABLE', type: 'mcq',
+        instruction: 'Complete each sentence with many, much, a few or a little.',
+        prompt: 'How _______ eggs would you like?',
+        speakText: 'How many eggs would you like?',
+        options: [{ key: 'A', html: 'many' }, { key: 'B', html: 'much' }, { key: 'C', html: 'a few' }, { key: 'D', html: 'a little' }],
+        answer: 'A',
+        explanation: 'Đáp án đúng là <strong>A. many</strong>. <em>"Eggs"</em> là danh từ đếm được số nhiều nên dùng <strong>How many</strong> để hỏi số lượng.'
+      },
+      {
+        id: 'CT13', topic: 'COUNTABLE', type: 'mcq',
+        instruction: 'Complete each sentence with many, much, a few or a little.',
+        prompt: 'The teacher always gives us too _______ homework.',
+        speakText: 'The teacher always gives us too much homework.',
+        options: [{ key: 'A', html: 'many' }, { key: 'B', html: 'much' }, { key: 'C', html: 'a few' }, { key: 'D', html: 'a little' }],
+        answer: 'B',
+        explanation: 'Đáp án đúng là <strong>B. much</strong>. <em>"Homework"</em> là danh từ không đếm được nên đi với <strong>too much</strong>.'
+      },
+      {
+        id: 'CT14', topic: 'COUNTABLE', type: 'mcq',
+        instruction: 'Complete each sentence with many, much, a few or a little.',
+        prompt: 'How _______ meat should we eat per day?',
+        speakText: 'How much meat should we eat per day?',
+        options: [{ key: 'A', html: 'many' }, { key: 'B', html: 'much' }, { key: 'C', html: 'a few' }, { key: 'D', html: 'a little' }],
+        answer: 'B',
+        explanation: 'Đáp án đúng là <strong>B. much</strong>. <em>"Meat"</em> là danh từ không đếm được nên dùng <strong>How much</strong> để hỏi lượng.'
+      },
+      {
+        id: 'CT15', topic: 'COUNTABLE', type: 'mcq',
+        instruction: 'Complete each sentence with many, much, a few or a little.',
+        prompt: 'There are only _______ international students in this school.',
+        speakText: 'There are only a few international students in this school.',
+        options: [{ key: 'A', html: 'many' }, { key: 'B', html: 'much' }, { key: 'C', html: 'a few' }, { key: 'D', html: 'a little' }],
+        answer: 'C',
+        explanation: 'Đáp án đúng là <strong>C. a few</strong>. <em>"Students"</em> là danh từ đếm được số nhiều, đi kèm <em>"only"</em> (chỉ có một vài) → dùng <strong>a few</strong>.'
+      },
+      {
+        id: 'CT16', topic: 'COUNTABLE', type: 'mcq',
+        instruction: 'Complete each sentence with many, much, a few or a little.',
+        prompt: 'Please hurry up! We do not have _______ time left.',
+        speakText: 'Please hurry up! We do not have much time left.',
+        options: [{ key: 'A', html: 'many' }, { key: 'B', html: 'much' }, { key: 'C', html: 'a few' }, { key: 'D', html: 'a little' }],
+        answer: 'B',
+        explanation: 'Đáp án đúng là <strong>B. much</strong>. <em>"Time"</em> là danh từ không đếm được, dùng <strong>much</strong> trong câu phủ định.'
+      },
+      {
+        id: 'CT17', topic: 'COUNTABLE', type: 'mcq',
+        instruction: 'Complete each sentence with many, much, a few or a little.',
+        prompt: 'Today is Sunday, so there are _______ people in the supermarket.',
+        speakText: 'Today is Sunday, so there are many people in the supermarket.',
+        options: [{ key: 'A', html: 'many' }, { key: 'B', html: 'much' }, { key: 'C', html: 'a few' }, { key: 'D', html: 'a little' }],
+        answer: 'A',
+        explanation: 'Đáp án đúng là <strong>A. many</strong>. <em>"People"</em> là danh từ đếm được số nhiều, ngữ cảnh Chủ nhật đông người → dùng <strong>many</strong>.'
+      },
+      {
+        id: 'CT18', topic: 'COUNTABLE', type: 'mcq',
+        instruction: 'Complete each sentence with many, much, a few or a little.',
+        prompt: 'There is _______ money in my wallet, but it’s enough for the cake.',
+        speakText: 'There is a little money in my wallet, but it is enough for the cake.',
+        options: [{ key: 'A', html: 'many' }, { key: 'B', html: 'much' }, { key: 'C', html: 'a few' }, { key: 'D', html: 'a little' }],
+        answer: 'D',
+        explanation: 'Đáp án đúng là <strong>D. a little</strong>. <em>"Money"</em> là danh từ không đếm được và <em>"enough for the cake"</em> mang nghĩa có một ít đủ dùng → <strong>a little</strong>.'
+      },
+      {
+        id: 'CT19', topic: 'COUNTABLE', type: 'mcq',
+        instruction: 'Complete each sentence with many, much, a few or a little.',
+        prompt: 'I only have _______ books on English grammar.',
+        speakText: 'I only have a few books on English grammar.',
+        options: [{ key: 'A', html: 'many' }, { key: 'B', html: 'much' }, { key: 'C', html: 'a few' }, { key: 'D', html: 'a little' }],
+        answer: 'C',
+        explanation: 'Đáp án đúng là <strong>C. a few</strong>. <em>"Books"</em> là danh từ đếm được số nhiều, đi kèm <em>"only"</em> (chỉ có một vài quyển) → <strong>a few</strong>.'
+      },
+      {
+        id: 'CT20', topic: 'COUNTABLE', type: 'mcq',
+        instruction: 'Complete each sentence with many, much, a few or a little.',
+        prompt: 'There are _______ potatoes in the cupboard. We needn’t go to the grocer’s.',
+        speakText: 'There are many potatoes in the cupboard. We need not go to the grocer’s.',
+        options: [{ key: 'A', html: 'many' }, { key: 'B', html: 'much' }, { key: 'C', html: 'a few' }, { key: 'D', html: 'a little' }],
+        answer: 'A',
+        explanation: 'Đáp án đúng là <strong>A. many</strong>. <em>"Potatoes"</em> là danh từ đếm được số nhiều và ngữ cảnh không cần đi mua thêm → <strong>many</strong>.'
+      },
+
+      // =======================================================================
       // MỤC 3: VIẾT LẠI CÂU (34 CÂU - CHỈ GÕ PHẦN BÔI VÀNG CÒN THIẾU)
       // =======================================================================
       {
