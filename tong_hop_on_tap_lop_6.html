@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tổng Hợp Bài Tập Tiếng Anh – Interactive Mastery Game (198 Câu)</title>
+  <title>Tổng Hợp Bài Tập Tiếng Anh – Interactive Mastery Game (212 Câu)</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Be Vietnam Pro & Plus Jakarta Sans -->
@@ -141,7 +141,7 @@
           </h1>
           <div id="round-badge" class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-sage-100 text-sage-700 mt-0.5">
             <span class="w-1.5 h-1.5 rounded-full bg-sage-500 animate-pulse"></span>
-            <span>6 Chuyên đề • 198 Câu hỏi tương tác</span>
+            <span>6 Chuyên đề • 212 Câu hỏi tương tác</span>
           </div>
         </div>
       </div>
@@ -202,7 +202,7 @@
           <div class="shrink-0">
             <button type="button" onclick="startTopic('ALL')" class="w-full md:w-auto group flex flex-col items-center justify-center px-6 py-4 rounded-2xl bg-gradient-to-br from-sage-600 to-lavender-600 hover:from-sage-700 hover:to-lavender-700 text-white shadow-lg shadow-lavender-500/20 transition active:scale-[0.99]">
               <span class="text-xs font-bold uppercase tracking-wider text-sage-100 mb-0.5">Thử Thách Toàn Diện</span>
-              <span class="font-display font-extrabold text-lg">Luyện Tổng Hợp (198 câu)</span>
+              <span class="font-display font-extrabold text-lg">Luyện Tổng Hợp (212 câu)</span>
               <span id="progress-badge-ALL" class="mt-1.5 px-2.5 py-0.5 rounded-full bg-white/20 text-xs font-semibold">
                 Chưa hoàn thành
               </span>
@@ -221,7 +221,7 @@
                 01
               </span>
               <span class="px-2.5 py-1 rounded-xl bg-amber-50 text-amber-700 text-xs font-extrabold">
-                14 câu • Tự luận
+                28 câu • Tự luận
               </span>
             </div>
             <h3 class="font-display font-extrabold text-lg text-slate-800 group-hover:text-amber-700 transition">
@@ -377,7 +377,7 @@
           <span id="section-tag" class="px-3 py-1 rounded-xl bg-lavender-100 text-lavender-700">
             1. WORD FORM
           </span>
-          <span id="progress-text">Câu 1 / 14</span>
+          <span id="progress-text">Câu 1 / 28</span>
         </div>
         <div class="w-full h-2.5 bg-cream-200 rounded-full overflow-hidden">
           <div id="progress-bar" class="h-full bg-gradient-to-r from-sage-500 to-lavender-500 rounded-full transition-all duration-500 ease-out" style="width: 5%"></div>
@@ -593,7 +593,7 @@
      * =========================================================================
      */
     const TOPIC_META = {
-      ALL: { title: 'TỔNG HỢP 6 CHUYÊN ĐỀ (198 CÂU)', badgeClass: 'bg-sage-100 text-sage-700' },
+      ALL: { title: 'TỔNG HỢP 6 CHUYÊN ĐỀ (212 CÂU)', badgeClass: 'bg-sage-100 text-sage-700' },
       WORDFORM: { title: '1. WORD FORM (CHIA DẠNG TỪ)', badgeClass: 'bg-amber-100 text-amber-700' },
       COUNTABLE: { title: '2. DANH TỪ ĐẾM ĐƯỢC & KHÔNG ĐẾM ĐƯỢC', badgeClass: 'bg-sage-100 text-sage-700' },
       REWRITE: { title: '3. VIẾT LẠI CÂU (34 CÂU)', badgeClass: 'bg-lavender-100 text-lavender-700' },
@@ -604,119 +604,231 @@
 
     const QUESTION_BANK = [
       // =======================================================================
-      // MỤC 1: WORD FORM (14 CÂU - CHIA DẠNG ĐÚNG CỦA TỪ TRONG NGOẶC)
+      // MỤC 1: WORD FORM (28 CÂU - CHIA DẠNG ĐÚNG CỦA TỪ TRONG NGOẶC)
       // =======================================================================
       {
         id: 'WF01', topic: 'WORDFORM', type: 'text',
         instruction: 'Give the correct form of the words in brackets.',
-        prompt: 'Tet is coming. It’s our New Year _______. <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(celebrate)</span>',
-        speakText: 'Tet is coming. It is our New Year celebration.',
-        acceptedAnswers: ['celebration'],
-        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">celebration</mark></strong>.<br>Sau tính từ sở hữu <em>"our"</em> và cụm danh từ <em>"New Year"</em> cần một danh từ chỉ sự kiện/lễ kỷ niệm.'
+        prompt: 'Playing outdoor games is my favourite activity because it helps me stay _______ <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(health)</span> and make new friends.',
+        speakText: 'Playing outdoor games is my favourite activity because it helps me stay healthy and make new friends.',
+        acceptedAnswers: ['healthy'],
+        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">healthy</mark></strong>.<br>Sau động từ nối <em>"stay"</em> (giữ trạng thái) cần một tính từ: <strong>stay healthy</strong> (giữ gìn sức khỏe).'
       },
       {
         id: 'WF02', topic: 'WORDFORM', type: 'text',
         instruction: 'Give the correct form of the words in brackets.',
-        prompt: 'Easter is one of the best times for a family _______. <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(gather)</span>',
-        speakText: 'Easter is one of the best times for a family gathering.',
-        acceptedAnswers: ['gathering'],
-        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">gathering</mark></strong>.<br>Cụm danh từ <strong>family gathering</strong> nghĩa là cuộc tụ họp, sum họp gia đình.'
+        prompt: 'My cousin studies at a _______ <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(board)</span> school, where students live and study on campus during the school week.',
+        speakText: 'My cousin studies at a boarding school, where students live and study on campus during the school week.',
+        acceptedAnswers: ['boarding'],
+        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">boarding</mark></strong>.<br>Cụm danh từ cố định <strong>boarding school</strong> nghĩa là trường nội trú (nơi học sinh ăn ở và học tập trong khuôn viên trường).'
       },
       {
         id: 'WF03', topic: 'WORDFORM', type: 'text',
         instruction: 'Give the correct form of the words in brackets.',
-        prompt: 'They wish each other good _______ for the New Year. <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(lucky)</span>',
-        speakText: 'They wish each other good luck for the New Year.',
-        acceptedAnswers: ['luck'],
-        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">luck</mark></strong>.<br>Sau tính từ <em>"good"</em> cần danh từ không đếm được <strong>luck</strong> (<em>good luck</em>: sự may mắn).'
+        prompt: 'I always bring a _______ <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(calculate)</span> to maths lessons because it helps me solve difficult problems more quickly.',
+        speakText: 'I always bring a calculator to maths lessons because it helps me solve difficult problems more quickly.',
+        acceptedAnswers: ['calculator'],
+        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">calculator</mark></strong>.<br>Sau mạo từ <em>"a"</em> cần danh từ chỉ dụng cụ học tập dùng trong giờ Toán: <strong>calculator</strong> (máy tính bỏ túi).'
       },
       {
         id: 'WF04', topic: 'WORDFORM', type: 'text',
         instruction: 'Give the correct form of the words in brackets.',
-        prompt: 'You should keep _______ by eating well and exercising regularly. <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(health)</span>',
-        speakText: 'You should keep healthy by eating well and exercising regularly.',
-        acceptedAnswers: ['healthy'],
-        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">healthy</mark></strong>.<br>Sau động từ <em>"keep"</em> (giữ trạng thái) cần một tính từ: <strong>keep healthy</strong> (giữ gìn sức khỏe).'
+        prompt: 'One of my _______ <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(class)</span> helped me prepare for the English test by sharing her study notes.',
+        speakText: 'One of my classmates helped me prepare for the English test by sharing her study notes.',
+        acceptedAnswers: ['classmates'],
+        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">classmates</mark></strong>.<br>Sau cấu trúc <em>"One of my + danh từ số nhiều"</em> (một trong những bạn cùng lớp của tôi) cần dùng <strong>classmates</strong>.'
       },
       {
         id: 'WF05', topic: 'WORDFORM', type: 'text',
         instruction: 'Give the correct form of the words in brackets.',
-        prompt: 'Shrimps move backwards and you will not _______ in the New Year. <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(success)</span>',
-        speakText: 'Shrimps move backwards and you will not succeed in the New Year.',
-        acceptedAnswers: ['succeed'],
-        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">succeed</mark></strong>.<br>Sau trợ động từ <em>"will not"</em> cần động từ nguyên mẫu: <strong>succeed</strong> (thành công).'
+        prompt: 'Our school is organising an _______ <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(nation)</span> festival where students can learn about different cultures.',
+        speakText: 'Our school is organising an international festival where students can learn about different cultures.',
+        acceptedAnswers: ['international'],
+        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">international</mark></strong>.<br>Trước danh từ <em>"festival"</em> và sau mạo từ <em>"an"</em> cần tính từ bắt đầu bằng nguyên âm mang nghĩa "quốc tế": <strong>international</strong>.'
       },
       {
         id: 'WF06', topic: 'WORDFORM', type: 'text',
         instruction: 'Give the correct form of the words in brackets.',
-        prompt: 'I will help my father with the house _______. <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(decorate)</span>',
-        speakText: 'I will help my father with the house decoration.',
-        acceptedAnswers: ['decoration'],
-        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">decoration</mark></strong>.<br>Sau cụm <em>"the house"</em> cần danh từ chỉ việc trang trí nhà cửa: <strong>house decoration</strong>.'
+        prompt: 'My mother bought a new electric _______ <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(cook)</span> to make cooking dinner faster and easier.',
+        speakText: 'My mother bought a new electric cooker to make cooking dinner faster and easier.',
+        acceptedAnswers: ['cooker'],
+        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">cooker</mark></strong>.<br><strong>Electric cooker</strong> là danh từ chỉ thiết bị nhà bếp (nồi cơm điện / bếp điện), còn <em>cook</em> mới là đầu bếp.'
       },
       {
         id: 'WF07', topic: 'WORDFORM', type: 'text',
         instruction: 'Give the correct form of the words in brackets.',
-        prompt: 'Everybody around is cheering and singing _______. <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(happy)</span>',
-        speakText: 'Everybody around is cheering and singing happily.',
-        acceptedAnswers: ['happily'],
-        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">happily</mark></strong>.<br>Bổ nghĩa cho động từ <em>"cheering and singing"</em> cần trạng từ chỉ cách thức: <strong>happily</strong> (một cách vui vẻ).'
+        prompt: 'My younger brother is very _______ <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(act)</span> and enjoys playing football, swimming and cycling after school.',
+        speakText: 'My younger brother is very active and enjoys playing football, swimming and cycling after school.',
+        acceptedAnswers: ['active'],
+        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">active</mark></strong>.<br>Sau trạng từ <em>"very"</em> cần tính từ chỉ tính cách năng động, thích vận động: <strong>active</strong>.'
       },
       {
         id: 'WF08', topic: 'WORDFORM', type: 'text',
         instruction: 'Give the correct form of the words in brackets.',
-        prompt: 'Banh Chung is made of _______ rice, pork and mung bean. <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(stick)</span>',
-        speakText: 'Banh Chung is made of sticky rice, pork and mung bean.',
-        acceptedAnswers: ['sticky'],
-        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">sticky</mark></strong>.<br>Trước danh từ <em>"rice"</em> cần tính từ: <strong>sticky rice</strong> (gạo nếp).'
+        prompt: 'You should be _______ <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(care)</span> when crossing the road because there are many vehicles during rush hour.',
+        speakText: 'You should be careful when crossing the road because there are many vehicles during rush hour.',
+        acceptedAnswers: ['careful'],
+        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">careful</mark></strong>.<br>Sau động từ <em>"be"</em> cần tính từ mang nghĩa cẩn thận khi qua đường: <strong>careful</strong>.'
       },
       {
         id: 'WF09', topic: 'WORDFORM', type: 'text',
         instruction: 'Give the correct form of the words in brackets.',
-        prompt: 'Ella is very _______ and gets along well with everyone. <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(friend)</span>',
-        speakText: 'Ella is very friendly and gets along well with everyone.',
-        acceptedAnswers: ['friendly'],
-        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">friendly</mark></strong>.<br>Sau trạng từ chỉ mức độ <em>"very"</em> cần tính từ miêu tả tính cách: <strong>friendly</strong> (thân thiện).'
+        prompt: 'Tom was _______ <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(care)</span> when doing his homework, so he made several simple spelling mistakes.',
+        speakText: 'Tom was careless when doing his homework, so he made several simple spelling mistakes.',
+        acceptedAnswers: ['careless'],
+        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">careless</mark></strong>.<br>Vế sau cho biết Tom mắc nhiều lỗi chính tả đơn giản nên tính từ phù hợp là <strong>careless</strong> (bất cẩn, cẩu thả).'
       },
       {
         id: 'WF10', topic: 'WORDFORM', type: 'text',
         instruction: 'Give the correct form of the words in brackets.',
-        prompt: 'Please be _______ with those vases. Don’t break them. <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(care)</span>',
-        speakText: 'Please be careful with those vases. Do not break them.',
-        acceptedAnswers: ['careful'],
-        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">careful</mark></strong>.<br>Sau động từ <em>"be"</em> cần tính từ: <strong>be careful</strong> (hãy cẩn thận).'
+        prompt: 'She _______ <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(care)</span> checked her answers before handing in the English test.',
+        speakText: 'She carefully checked her answers before handing in the English test.',
+        acceptedAnswers: ['carefully'],
+        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">carefully</mark></strong>.<br>Đứng trước bổ nghĩa cho động từ thường <em>"checked"</em> cần trạng từ chỉ cách thức: <strong>carefully</strong> (một cách cẩn thận).'
       },
       {
         id: 'WF11', topic: 'WORDFORM', type: 'text',
         instruction: 'Give the correct form of the words in brackets.',
-        prompt: 'Alisa is so _______. She talks too much in class. <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(talk)</span>',
-        speakText: 'Alisa is so talkative. She talks too much in class.',
-        acceptedAnswers: ['talkative'],
-        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">talkative</mark></strong>.<br>Sau <em>"is so"</em> cần tính từ miêu tả tính cách hay nói: <strong>talkative</strong>.'
+        prompt: 'My grandmother is a _______ <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(care)</span> person who always looks after other family members when they are ill.',
+        speakText: 'My grandmother is a caring person who always looks after other family members when they are ill.',
+        acceptedAnswers: ['caring'],
+        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">caring</mark></strong>.<br>Trước danh từ <em>"person"</em> cần tính từ chỉ tính cách chu đáo, ân cần chăm sóc người khác: <strong>caring</strong>.'
       },
       {
         id: 'WF12', topic: 'WORDFORM', type: 'text',
         instruction: 'Give the correct form of the words in brackets.',
-        prompt: 'We had a lot of _______ at Sandra’s party. <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(funny)</span>',
-        speakText: 'We had a lot of fun at Sandra’s party.',
-        acceptedAnswers: ['fun'],
-        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">fun</mark></strong>.<br>Sau lượng từ <em>"a lot of"</em> cần danh từ không đếm được: <strong>fun</strong> (niềm vui).'
+        prompt: 'After practising her presentation several times, Mai felt _______ <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(confide)</span> about speaking in front of the whole class.',
+        speakText: 'After practising her presentation several times, Mai felt confident about speaking in front of the whole class.',
+        acceptedAnswers: ['confident'],
+        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">confident</mark></strong>.<br>Sau động từ chỉ cảm giác <em>"felt"</em> cần tính từ: <strong>confident (about)</strong> nghĩa là tự tin.'
       },
       {
         id: 'WF13', topic: 'WORDFORM', type: 'text',
         instruction: 'Give the correct form of the words in brackets.',
-        prompt: 'Keep yourself _______ by eating well and exercising regularly. <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(health)</span>',
-        speakText: 'Keep yourself healthy by eating well and exercising regularly.',
-        acceptedAnswers: ['healthy'],
-        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">healthy</mark></strong>.<br>Cấu trúc <strong>keep + tân ngữ + tính từ</strong> (giữ cho bản thân khỏe mạnh): <strong>healthy</strong>.'
+        prompt: 'Our teacher asked us to design a _______ <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(create)</span> poster to encourage people to protect the environment.',
+        speakText: 'Our teacher asked us to design a creative poster to encourage people to protect the environment.',
+        acceptedAnswers: ['creative'],
+        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">creative</mark></strong>.<br>Trước danh từ <em>"poster"</em> cần tính từ bổ nghĩa: <strong>creative</strong> (sáng tạo).'
       },
       {
         id: 'WF14', topic: 'WORDFORM', type: 'text',
         instruction: 'Give the correct form of the words in brackets.',
-        prompt: 'We are going to Han River to watch fireworks _______. <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(compete)</span>',
-        speakText: 'We are going to Han River to watch fireworks competition.',
-        acceptedAnswers: ['competition'],
-        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">competition</mark></strong>.<br>Sau <em>"fireworks"</em> cần danh từ chỉ cuộc thi: <strong>fireworks competition</strong> (cuộc thi bắn pháo hoa).'
+        prompt: 'Children can develop their _______ <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(creative)</span> by drawing pictures, making models and telling their own stories.',
+        speakText: 'Children can develop their creativity by drawing pictures, making models and telling their own stories.',
+        acceptedAnswers: ['creativity'],
+        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">creativity</mark></strong>.<br>Sau tính từ sở hữu <em>"their"</em> cần một danh từ: <strong>creativity</strong> (óc sáng tạo, sự sáng tạo).'
+      },
+      {
+        id: 'WF15', topic: 'WORDFORM', type: 'text',
+        instruction: 'Give the correct form of the words in brackets.',
+        prompt: 'The people in my new neighbourhood are very _______ <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(friend)</span> and always welcome new residents.',
+        speakText: 'The people in my new neighbourhood are very friendly and always welcome new residents.',
+        acceptedAnswers: ['friendly'],
+        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">friendly</mark></strong>.<br>Sau trạng từ <em>"very"</em> cần tính từ miêu tả tính cách hòa đồng, thân thiện: <strong>friendly</strong>.'
+      },
+      {
+        id: 'WF16', topic: 'WORDFORM', type: 'text',
+        instruction: 'Give the correct form of the words in brackets.',
+        prompt: 'My family lives in a _______ <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(suburb)</span> area, where there are fewer buildings and less traffic than in the city centre.',
+        speakText: 'My family lives in a suburban area, where there are fewer buildings and less traffic than in the city centre.',
+        acceptedAnswers: ['suburban'],
+        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">suburban</mark></strong>.<br>Trước danh từ <em>"area"</em> cần tính từ: <strong>suburban area</strong> (khu vực ngoại ô).'
+      },
+      {
+        id: 'WF17', topic: 'WORDFORM', type: 'text',
+        instruction: 'Give the correct form of the words in brackets.',
+        prompt: 'The Great Wall of China is a famous _______ <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(man)</span> structure that attracts millions of visitors every year.',
+        speakText: 'The Great Wall of China is a famous man-made structure that attracts millions of visitors every year.',
+        acceptedAnswers: ['man-made', 'manmade'],
+        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">man-made</mark></strong>.<br>Trước danh từ <em>"structure"</em> cần tính từ ghép mang nghĩa "nhân tạo" (do con người tạo nên): <strong>man-made</strong>.'
+      },
+      {
+        id: 'WF18', topic: 'WORDFORM', type: 'text',
+        instruction: 'Give the correct form of the words in brackets.',
+        prompt: 'Ha Long Bay is famous for its _______ <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(nature)</span> beauty, with impressive limestone islands and clear blue water.',
+        speakText: 'Ha Long Bay is famous for its natural beauty, with impressive limestone islands and clear blue water.',
+        acceptedAnswers: ['natural'],
+        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">natural</mark></strong>.<br>Trước danh từ <em>"beauty"</em> cần tính từ: <strong>natural beauty</strong> (vẻ đẹp thiên nhiên / vẻ đẹp tự nhiên).'
+      },
+      {
+        id: 'WF19', topic: 'WORDFORM', type: 'text',
+        instruction: 'Give the correct form of the words in brackets.',
+        prompt: 'Remember to put on _______ <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(sun)</span> before going to the beach to protect your skin from the strong sunlight.',
+        speakText: 'Remember to put on suncream before going to the beach to protect your skin from the strong sunlight.',
+        acceptedAnswers: ['suncream', 'sun cream', 'sunscreen'],
+        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">suncream</mark></strong>.<br>Sau cụm động từ <em>"put on"</em> (thoa, bôi lên da) cần danh từ chỉ kem chống nắng: <strong>suncream</strong>.'
+      },
+      {
+        id: 'WF20', topic: 'WORDFORM', type: 'text',
+        instruction: 'Give the correct form of the words in brackets.',
+        prompt: 'During our holiday in Da Nang, we visited a beautiful _______ <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(water)</span> and took lots of photographs.',
+        speakText: 'During our holiday in Da Nang, we visited a beautiful waterfall and took lots of photographs.',
+        acceptedAnswers: ['waterfall'],
+        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">waterfall</mark></strong>.<br>Sau mạo từ <em>"a"</em> và tính từ <em>"beautiful"</em> cần danh từ chỉ kỳ quan thiên nhiên: <strong>waterfall</strong> (thác nước).'
+      },
+      {
+        id: 'WF21', topic: 'WORDFORM', type: 'text',
+        instruction: 'Give the correct form of the words in brackets.',
+        prompt: 'The teacher praised Nam’s good _______ <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(behave)</span> because he always listened carefully and respected his classmates.',
+        speakText: 'The teacher praised Nam’s good behaviour because he always listened carefully and respected his classmates.',
+        acceptedAnswers: ['behaviour', 'behavior'],
+        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">behaviour / behavior</mark></strong>.<br>Sau tính từ <em>"good"</em> cần danh từ chỉ cách cư xử, hành vi tốt (chấp nhận cả Anh-Anh <em>behaviour</em> và Anh-Mỹ <em>behavior</em>).'
+      },
+      {
+        id: 'WF22', topic: 'WORDFORM', type: 'text',
+        instruction: 'Give the correct form of the words in brackets.',
+        prompt: 'Our school held a special _______ <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(celebrate)</span> to mark its 60th anniversary, with music, performances and exciting activities.',
+        speakText: 'Our school held a special celebration to mark its 60th anniversary, with music, performances and exciting activities.',
+        acceptedAnswers: ['celebration'],
+        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">celebration</mark></strong>.<br>Sau mạo từ <em>"a"</em> và tính từ <em>"special"</em> cần danh từ chỉ buổi lễ kỷ niệm: <strong>celebration</strong>.'
+      },
+      {
+        id: 'WF23', topic: 'WORDFORM', type: 'text',
+        instruction: 'Give the correct form of the words in brackets.',
+        prompt: 'Although she had a difficult day, Anna remained _______ <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(cheer)</span> and made everyone around her feel happy.',
+        speakText: 'Although she had a difficult day, Anna remained cheerful and made everyone around her feel happy.',
+        acceptedAnswers: ['cheerful'],
+        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">cheerful</mark></strong>.<br>Sau động từ nối <em>"remained"</em> (vẫn giữ trạng thái) cần một tính từ: <strong>cheerful</strong> (vui vẻ, tươi tỉnh).'
+      },
+      {
+        id: 'WF24', topic: 'WORDFORM', type: 'text',
+        instruction: 'Give the correct form of the words in brackets.',
+        prompt: 'We spent the whole afternoon preparing the _______ <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(decorate)</span> for our school’s New Year party.',
+        speakText: 'We spent the whole afternoon preparing the decorations for our school’s New Year party.',
+        acceptedAnswers: ['decorations'],
+        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">decorations</mark></strong>.<br>Sau mạo từ <em>"the"</em> cần danh từ số nhiều chỉ các đồ vật trang trí cho bữa tiệc: <strong>decorations</strong>.'
+      },
+      {
+        id: 'WF25', topic: 'WORDFORM', type: 'text',
+        instruction: 'Give the correct form of the words in brackets.',
+        prompt: 'My mother bought some _______ <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(decorate)</span> lights to make our living room look more attractive during Christmas.',
+        speakText: 'My mother bought some decorative lights to make our living room look more attractive during Christmas.',
+        acceptedAnswers: ['decorative'],
+        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">decorative</mark></strong>.<br>Trước danh từ <em>"lights"</em> cần tính từ: <strong>decorative lights</strong> (đèn trang trí).'
+      },
+      {
+        id: 'WF26', topic: 'WORDFORM', type: 'text',
+        instruction: 'Give the correct form of the words in brackets.',
+        prompt: 'We watched a beautiful _______ <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(fire)</span> display in the city centre to celebrate the New Year.',
+        speakText: 'We watched a beautiful firework display in the city centre to celebrate the New Year.',
+        acceptedAnswers: ['firework', 'fireworks'],
+        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">firework</mark></strong>.<br>Cụm danh từ cố định <strong>firework display</strong> nghĩa là màn trình diễn pháo hoa.'
+      },
+      {
+        id: 'WF27', topic: 'WORDFORM', type: 'text',
+        instruction: 'Give the correct form of the words in brackets.',
+        prompt: 'My family usually has a large _______ <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(gather)</span> at my grandparents’ house during the Lunar New Year holiday.',
+        speakText: 'My family usually has a large gathering at my grandparents’ house during the Lunar New Year holiday.',
+        acceptedAnswers: ['gathering'],
+        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">gathering</mark></strong>.<br>Sau mạo từ <em>"a"</em> và tính từ <em>"large"</em> cần danh từ: <strong>gathering</strong> (cuộc sum họp, tụ họp đại gia đình).'
+      },
+      {
+        id: 'WF28', topic: 'WORDFORM', type: 'text',
+        instruction: 'Give the correct form of the words in brackets.',
+        prompt: 'Many of my _______ <span class="inline-block px-2.5 py-0.5 rounded-xl bg-amber-100 text-amber-800 text-lg font-extrabold">(relate)</span> travel from different cities to visit us during the Tet holiday.',
+        speakText: 'Many of my relatives travel from different cities to visit us during the Tet holiday.',
+        acceptedAnswers: ['relatives'],
+        explanation: 'Đáp án đúng: <strong><mark class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold">relatives</mark></strong>.<br>Sau cụm <em>"Many of my + danh từ số nhiều"</em> và động từ <em>"travel"</em> chia số nhiều cần dùng <strong>relatives</strong> (họ hàng, người thân).'
       },
 
       // =======================================================================
@@ -2780,7 +2892,7 @@
       const allBadge = document.getElementById('progress-badge-ALL');
       if (allBadge) {
         if (savedProgress.ALL && savedProgress.ALL.completed) {
-          allBadge.textContent = `✓ Đã hoàn thành (${savedProgress.ALL.score}/198)`;
+          allBadge.textContent = `✓ Đã hoàn thành (${savedProgress.ALL.score}/212)`;
         } else {
           const completedCount = topics.filter(t => savedProgress[t]?.completed).length;
           allBadge.textContent = completedCount > 0 ? `Đã xong ${completedCount}/6 mục` : 'Sẵn sàng chinh phục';
@@ -2826,7 +2938,7 @@
 
       const badge = document.getElementById('round-badge');
       badge.className = 'inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-sage-100 text-sage-700 mt-0.5';
-      badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-sage-500 animate-pulse"></span><span>6 Chuyên đề • 198 Câu hỏi tương tác</span>`;
+      badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-sage-500 animate-pulse"></span><span>6 Chuyên đề • 212 Câu hỏi tương tác</span>`;
     }
 
     /**
