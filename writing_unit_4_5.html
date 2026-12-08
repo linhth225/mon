@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Luyện Tập Điền Từ & Viết Lại Đoạn Văn – Unit 4 & Unit 5</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Be Vietnam Pro & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Be Vietnam Pro', 'Inter', sans-serif;
+      background-color: #F8FAFC;
+      color: #1E293B;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-fade-up {
+      animation: fadeSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Ô nhập liệu inline trong đoạn văn */
+    .blank-input {
+      border-bottom: 2px solid #94A3B8;
+      background-color: #F1F5F9;
+      padding: 2px 10px;
+      border-radius: 8px;
+      font-weight: 600;
+      color: #0F172A;
+      transition: all 0.2s ease;
+      outline: none;
+    }
+
+    .blank-input:focus {
+      border-bottom-color: #2563EB;
+      background-color: #EFF6FF;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .blank-input.correct {
+      border-bottom-color: #059669;
+      background-color: #ECFDF5;
+      color: #065F46;
+    }
+
+    .blank-input.wrong {
+      border-bottom-color: #E11D48;
+      background-color: #FFF1F2;
+      color: #9F1239;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Canvas pháo hoa chúc mừng -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-2xs">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <button onclick="showBoxSelector()" class="flex items-center gap-3 text-left group focus:outline-none">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold text-slate-800 leading-tight">Luyện Từ Vựng & Viết Đoạn Văn</h1>
+          <p class="text-xs text-slate-500 hidden sm:block">Phương pháp Fill-in-the-blanks & Ghi nhớ chủ động (Active Recall)</p>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <button id="btn-back-boxes" onclick="showBoxSelector()" class="hidden px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-100 border border-slate-200 transition-colors flex items-center gap-1.5">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+          </svg>
+          <span>Chọn Hộp bài tập</span>
+        </button>
+
+        <button id="btn-sound" onclick="toggleSound()" class="p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-medium flex items-center gap-1.5">
+          <span id="sound-icon"></span>
+          <span id="sound-text" class="hidden md:inline">Âm thanh: Bật</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Nội dung chính -->
+  <main id="app-root" class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10">
+    <!-- Render động -->
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200/80 bg-white/70 py-4 text-center text-xs text-slate-500">
+    <div class="max-w-5xl mx-auto px-4">
+      Luyện tập Tiếng Anh Lớp 7 • Điền từ chính xác 100% để mở khóa thử thách viết lại đoạn văn từ trí nhớ
+    </div>
+  </footer>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. DỮ LIỆU ĐỀ BÀI UNIT 4 & UNIT 5 (CHUẨN XÁC 100% TỪ ĐỀ BÀI)
+     * ============================================================================
+     */
+    const UNITS_DATA = {
+      unit4: {
+        id: 'unit4',
+        boxLabel: '📦 Hộp 1: Luyện tập Unit 4',
+        title: 'Unit 4: My Neighbourhood (Quận Hà Đông, Hà Nội)',
+        topicDesc: 'Miêu tả khu phố nơi em sống, những điểm yêu thích và những điều chưa hài lòng.',
+        accent: 'blue',
+        fullText: "I live in Ha Dong District, Hanoi. It is a busy and convenient place to live. There are many things I like about my neighbourhood. First, it is close to the city centre, so it is easy to travel around. There are many schools, markets and hospitals nearby. I also enjoy going to entertainment centres with my friends to relax. Another thing I love is the green parks, where I can walk and play games. However, I don't like the traffic jams during rush hours. There is also too much noise and air pollution from vehicles and shops. Overall, I think Ha Dong is a great place to live because it offers both convenience and many interesting places to relax.",
+        // Các đoạn văn bản xen kẽ với chỗ trống theo đúng thứ tự
+        segments: [
+          { type: 'text', content: 'I live in Ha Dong District, Hanoi. It is ' },
+          {
+            type: 'blank', num: 1,
+            answers: ['a busy and convenient'],
+            hint: 'một nơi bận rộn và thuận tiện',
+            explanation: '"a busy and convenient" (tính từ ghép chỉ đặc điểm): bận rộn và thuận tiện, đứng trước danh từ "place".'
+          },
+          { type: 'text', content: ' place to live. There are many things I like about my neighbourhood. First, it is ' },
+          {
+            type: 'blank', num: 2,
+            answers: ['close to the city centre', 'close to the city center'],
+            hint: 'gần trung tâm thành phố',
+            explanation: '"close to the city centre" (cụm giới từ chỉ vị trí): gần trung tâm thành phố ("close to" = gần với).'
+          },
+          { type: 'text', content: ', so it is ' },
+          {
+            type: 'blank', num: 3,
+            answers: ['easy to travel around'],
+            hint: 'dễ dàng đi lại xung quanh',
+            explanation: '"easy to travel around" (cấu trúc It is + adj + to V): dễ dàng để đi lại/di chuyển xung quanh.'
+          },
+          { type: 'text', content: '. There are many schools, markets and hospitals ' },
+          {
+            type: 'blank', num: 4,
+            answers: ['nearby'],
+            hint: 'ở gần đó / lân cận',
+            explanation: '"nearby" (trạng từ chỉ nơi chốn): ở gần đây, lân cận.'
+          },
+          { type: 'text', content: '. I also ' },
+          {
+            type: 'blank', num: 5,
+            answers: ['enjoy going to entertainment centres', 'enjoy going to entertainment centers'],
+            hint: 'thích đi đến các trung tâm giải trí',
+            explanation: '"enjoy going to entertainment centres" (enjoy + V-ing): thích đi đến các trung tâm giải trí.'
+          },
+          { type: 'text', content: ' with my friends to relax. ' },
+          {
+            type: 'blank', num: 6,
+            answers: ['Another thing I love'],
+            hint: 'Một điều nữa tôi yêu thích',
+            explanation: '"Another thing I love" (cụm danh từ làm chủ ngữ): Một điều khác/nữa mà tôi yêu thích (lưu ý viết hoa chữ cái đầu câu).'
+          },
+          { type: 'text', content: ' is the green parks, ' },
+          {
+            type: 'blank', num: 7,
+            answers: ['where'],
+            hint: 'nơi mà (trạng từ quan hệ)',
+            explanation: '"where" (trạng từ quan hệ chỉ nơi chốn): nơi mà (thay thế cho cụm "the green parks").'
+          },
+          { type: 'text', content: " I can walk and play games. However, I don't like " },
+          {
+            type: 'blank', num: 8,
+            answers: ['the traffic jams during rush hours'],
+            hint: 'tình trạng tắc đường vào giờ cao điểm',
+            explanation: '"the traffic jams during rush hours": nạn kẹt xe/tắc đường trong suốt những giờ cao điểm.'
+          },
+          { type: 'text', content: '. There is also too much ' },
+          {
+            type: 'blank', num: 9,
+            answers: ['noise and air pollution'],
+            hint: 'ô nhiễm tiếng ồn và không khí',
+            explanation: '"noise and air pollution" (danh từ không đếm được đi sau "too much"): sự ô nhiễm tiếng ồn và không khí.'
+          },
+          { type: 'text', content: ' from ' },
+          {
+            type: 'blank', num: 10,
+            answers: ['vehicles'],
+            hint: 'các phương tiện giao thông (số nhiều)',
+            explanation: '"vehicles" (danh từ số nhiều): các phương tiện xe cộ giao thông.'
+          },
+          { type: 'text', content: ' and shops. Overall, I think Ha Dong is a great place to live because it ' },
+          {
+            type: 'blank', num: 11,
+            answers: ['offers'],
+            hint: 'mang lại / cung cấp (chia ngôi thứ 3 số ít)',
+            explanation: '"offers" (động từ chia thì Hiện tại đơn theo chủ ngữ số ít "it"): mang lại, đem đến.'
+          },
+          { type: 'text', content: ' both ' },
+          {
+            type: 'blank', num: 12,
+            answers: ['convenience'],
+            hint: 'sự tiện lợi / thuận tiện (danh từ)',
+            explanation: '"convenience" (danh từ): sự thuận tiện, tiện nghi (cấu trúc "both N1 and N2").'
+          },
+          { type: 'text', content: ' and many interesting places to relax.' }
+        ]
+      },
+      unit5: {
+        id: 'unit5',
+        boxLabel: '📦 Hộp 2: Luyện tập Unit 5',
+        title: 'Unit 5: Natural Wonders & Travel (Thành phố Đà Nẵng)',
+        topicDesc: 'Giới thiệu vẻ đẹp du lịch, ẩm thực và con người thân thiện của thành phố Đà Nẵng.',
+        accent: 'emerald',
+        fullText: "Da Nang is one of the most popular tourist attractions in Vietnam. It is located in the central part of the country. Da Nang is famous for its beautiful beaches, especially My Khe Beach, and its modern bridges. There are many interesting places to visit, such as Ba Na Hills, the Dragon Bridge and the Marble Mountains. Tourists can go swimming, enjoy delicious local food and take beautiful photos. The people are also friendly and helpful. I would love to visit Da Nang with my family because I can explore new places, enjoy the fresh air and have a great holiday.",
+        segments: [
+          { type: 'text', content: 'Da Nang is one of the most popular ' },
+          {
+            type: 'blank', num: 1,
+            answers: ['tourist attractions'],
+            hint: 'điểm thu hút khách du lịch (số nhiều)',
+            explanation: '"tourist attractions" (danh từ số nhiều sau "one of the most popular"): những điểm thu hút khách du lịch.'
+          },
+          { type: 'text', content: ' in Vietnam. It is ' },
+          {
+            type: 'blank', num: 2,
+            answers: ['located'],
+            hint: 'tọa lạc / nằm ở (bị động)',
+            explanation: '"located" (cấu trúc "be located in..."): tọa lạc tại, nằm ở khu vực nào.'
+          },
+          { type: 'text', content: ' in the central part of the country. Da Nang is ' },
+          {
+            type: 'blank', num: 3,
+            answers: ['famous for'],
+            hint: 'nổi tiếng về',
+            explanation: '"famous for" (cụm tính từ + giới từ: be famous for + N): nổi tiếng về điều gì.'
+          },
+          { type: 'text', content: ' its beautiful beaches, especially My Khe Beach, and its ' },
+          {
+            type: 'blank', num: 4,
+            answers: ['modern bridges'],
+            hint: 'những cây cầu hiện đại (số nhiều)',
+            explanation: '"modern bridges" (tính từ + danh từ số nhiều): những cây cầu hiện đại (như cầu Rồng, cầu Sông Hàn, cầu Vàng...).'
+          },
+          { type: 'text', content: '. There are many ' },
+          {
+            type: 'blank', num: 5,
+            answers: ['interesting places'],
+            hint: 'những địa điểm thú vị (số nhiều)',
+            explanation: '"interesting places" (danh từ số nhiều sau "many"): nhiều địa điểm thú vị.'
+          },
+          { type: 'text', content: ' to visit, such as Ba Na Hills, the Dragon Bridge and the Marble Mountains. Tourists can go swimming, ' },
+          {
+            type: 'blank', num: 6,
+            answers: ['enjoy delicious local food'],
+            hint: 'thưởng thức món ăn địa phương ngon tuyệt',
+            explanation: '"enjoy delicious local food" (động từ nguyên mẫu sau "can"): thưởng thức ẩm thực địa phương thơm ngon.'
+          },
+          { type: 'text', content: ' and take beautiful photos. The people are also ' },
+          {
+            type: 'blank', num: 7,
+            answers: ['friendly and helpful'],
+            hint: 'thân thiện và hay giúp đỡ',
+            explanation: '"friendly and helpful" (cặp tính từ miêu tả tính cách con người): thân thiện và nhiệt tình giúp đỡ.'
+          },
+          { type: 'text', content: '. I would love to visit Da Nang with my family because I can ' },
+          {
+            type: 'blank', num: 8,
+            answers: ['explore'],
+            hint: 'khám phá (động từ nguyên mẫu)',
+            explanation: '"explore" (động từ nguyên mẫu sau "can"): khám phá, tìm hiểu những vùng đất mới.'
+          },
+          { type: 'text', content: ' new places, enjoy the ' },
+          {
+            type: 'blank', num: 9,
+            answers: ['fresh air'],
+            hint: 'không khí trong lành',
+            explanation: '"fresh air" (cụm danh từ không đếm được): bầu không khí trong lành.'
+          },
+          { type: 'text', content: ' and have a great holiday.' }
+        ]
+      }
+    };
+
+    /**
+     * ============================================================================
+     * 2. ÂM THANH & HIỆU ỨNG PHÁO HOA CHÚC MỪNG
+     * ============================================================================
+     */
+    let soundOn = true;
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playSuccessSound() {
+      if (!soundOn) return;
+      try {
+        initAudio();
+        const now = audioCtx.currentTime;
+        [523.25, 659.25, 783.99, 1046.50].forEach((f, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, now + idx * 0.08);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.15, now + idx * 0.08 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.08 + 0.4);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.08);
+          osc.stop(now + idx * 0.08 + 0.42);
+        });
+      } catch (e) {}
+    }
+
+    function playRetrySound() {
+      if (!soundOn) return;
+      try {
+        initAudio();
+        const now = audioCtx.currentTime;
+        [329.63, 277.18].forEach((f, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, now + idx * 0.14);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.12, now + idx * 0.14 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.14 + 0.3);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.14);
+          osc.stop(now + idx * 0.14 + 0.32);
+        });
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      soundOn = !soundOn;
+      updateSoundUI();
+      if (soundOn) playSuccessSound();
+    }
+
+    function updateSoundUI() {
+      const icon = document.getElementById('sound-icon');
+      const text = document.getElementById('sound-text');
+      if (soundOn) {
+        icon.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" /></svg>`;
+        text.textContent = 'Âm thanh: Bật';
+      } else {
+        icon.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" /><path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" /></svg>`;
+        text.textContent = 'Âm thanh: Tắt';
+      }
+    }
+
+    // Pháo hoa Canvas
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    let confettiParticles = [];
+    let animFrame = null;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function fireConfetti() {
+      const colors = ['#2563EB', '#10B981', '#F59E0B', '#EC4899', '#8B5CF6'];
+      for (let b = 0; b < 3; b++) {
+        const ox = canvas.width * (0.25 + 0.5 * Math.random());
+        const oy = canvas.height * (0.25 + 0.25 * Math.random());
+        for (let i = 0; i < 55; i++) {
+          const angle = (Math.PI * 2 * i) / 55 + (Math.random() - 0.5) * 0.2;
+          const speed = 3 + Math.random() * 6;
+          confettiParticles.push({
+            x: ox,
+            y: oy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 1.5,
+            size: 5 + Math.random() * 5,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            alpha: 1,
+            decay: 0.015 + Math.random() * 0.01,
+            rot: Math.random() * 360,
+            rotSpeed: (Math.random() - 0.5) * 10
+          });
+        }
+      }
+      if (!animFrame) loopConfetti();
+    }
+
+    function loopConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = confettiParticles.length - 1; i >= 0; i--) {
+        const p = confettiParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.15;
+        p.alpha -= p.decay;
+        p.rot += p.rotSpeed;
+        if (p.alpha <= 0) {
+          confettiParticles.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rot * Math.PI) / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+        ctx.restore();
+      }
+      if (confettiParticles.length > 0) {
+        animFrame = requestAnimationFrame(loopConfetti);
+      } else {
+        animFrame = null;
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 3. TRẠNG THÁI ỨNG DỤNG & CHUẨN HÓA ĐÁP ÁN
+     * ============================================================================
+     */
+    let state = {
+      screen: 'selector', // 'selector' | 'fill' | 'wrong_review' | 'mastered_rewrite'
+      unitId: null,
+      attemptCount: 1,
+      userInputs: {}, // { 1: '...', 2: '...' }
+      evaluation: null, // Kết quả chấm điểm từng câu
+      rewriteText: '',
+      rewriteChecked: false
+    };
+
+    function normalizeAnswer(str) {
+      if (!str) return '';
+      return str
+        .toLowerCase()
+        .replace(/[’‘`]/g, "'")
+        .replace(/\s+/g, ' ')
+        .replace(/[.?!,;:]+$/g, '')
+        .trim();
+    }
+
+    function normalizeParagraph(str) {
+      if (!str) return '';
+      return str
+        .toLowerCase()
+        .replace(/[’‘`]/g, "'")
+        .replace(/centre/g, 'center')
+        .replace(/centres/g, 'centers')
+        .replace(/[.,!?;:"()]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    /**
+     * ============================================================================
+     * 4. MÀN HÌNH 1: GIAO DIỆN CHỌN BÀI (2 HỘP RÕ RÀNG)
+     * ============================================================================
+     */
+    function showBoxSelector() {
+      state.screen = 'selector';
+      state.unitId = null;
+      document.getElementById('btn-back-boxes').classList.add('hidden');
+
+      const root = document.getElementById('app-root');
+      const u4Blanks = UNITS_DATA.unit4.segments.filter(s => s.type === 'blank').length;
+      const u5Blanks = UNITS_DATA.unit5.segments.filter(s => s.type === 'blank').length;
+
+      root.innerHTML = `
+        <div class="animate-fade-up max-w-4xl mx-auto">
+          <!-- Lời chào của giáo viên -->
+          <div class="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-xs mb-8">
+            <div class="flex items-start gap-4">
+              <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0 text-2xl">
+                👩‍🏫
+              </div>
+              <div>
+                <span class="inline-block px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold mb-2">
+                  GÓC LUYỆN TẬP TƯƠNG TÁC
+                </span>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">
+                  Chào em! Hãy chọn một Hộp bài tập bên dưới để bắt đầu nhé!
+                </h2>
+                <p class="text-sm sm:text-base text-slate-600 mt-2 leading-relaxed">
+                  Mỗi hộp gồm 2 bước chinh phục: <br class="hidden sm:inline">
+                  <strong>Bước 1:</strong> Điền chính xác 100% các cụm từ bị đục lỗ dựa vào gợi ý tiếng Việt (nếu sai bất kỳ chỗ nào, em sẽ xem giải thích và làm lại từ đầu để nhớ thật kỹ).<br class="hidden sm:inline">
+                  <strong>Bước 2:</strong> Thử thách <strong>viết lại toàn bộ đoạn văn từ trí nhớ</strong>!
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2 HỘP LỰA CHỌN RÕ RÀNG -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- HỘP 1: UNIT 4 -->
+            <button onclick="openUnitBox('unit4')" class="group text-left bg-white rounded-3xl border-2 border-blue-200 hover:border-blue-600 p-6 sm:p-8 shadow-xs hover:shadow-xl transition-all flex flex-col justify-between relative overflow-hidden active:scale-[0.99]">
+              <div class="absolute top-0 right-0 w-32 h-32 bg-blue-50 rounded-bl-full -mr-8 -mt-8 transition-transform group-hover:scale-110"></div>
+              <div class="relative z-10">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-xl bg-blue-600 text-white font-extrabold text-sm sm:text-base shadow-xs mb-4">
+                  <span>📦 Hộp 1: Luyện tập Unit 4</span>
+                </div>
+                <h3 class="text-xl font-bold text-slate-900 group-hover:text-blue-700 transition-colors">
+                  My Neighbourhood (Quận Hà Đông)
+                </h3>
+                <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+                  ${UNITS_DATA.unit4.topicDesc}
+                </p>
+                <div class="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-blue-700 bg-blue-50 px-3 py-1.5 rounded-lg">
+                  <span>Gồm ${u4Blanks} chỗ trống đục lỗ + Thử thách viết lại đoạn văn</span>
+                </div>
+              </div>
+
+              <div class="relative z-10 mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-blue-600 font-bold text-sm">
+                <span>Mở Hộp 1 và làm bài ngay</span>
+                <span class="w-8 h-8 rounded-full bg-blue-100 group-hover:bg-blue-600 group-hover:text-white flex items-center justify-center transition-colors">→</span>
+              </div>
+            </button>
+
+            <!-- HỘP 2: UNIT 5 -->
+            <button onclick="openUnitBox('unit5')" class="group text-left bg-white rounded-3xl border-2 border-emerald-200 hover:border-emerald-600 p-6 sm:p-8 shadow-xs hover:shadow-xl transition-all flex flex-col justify-between relative overflow-hidden active:scale-[0.99]">
+              <div class="absolute top-0 right-0 w-32 h-32 bg-emerald-50 rounded-bl-full -mr-8 -mt-8 transition-transform group-hover:scale-110"></div>
+              <div class="relative z-10">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-xl bg-emerald-600 text-white font-extrabold text-sm sm:text-base shadow-xs mb-4">
+                  <span>📦 Hộp 2: Luyện tập Unit 5</span>
+                </div>
+                <h3 class="text-xl font-bold text-slate-900 group-hover:text-emerald-700 transition-colors">
+                  Natural Wonders & Travel (Đà Nẵng)
+                </h3>
+                <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+                  ${UNITS_DATA.unit5.topicDesc}
+                </p>
+                <div class="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-lg">
+                  <span>Gồm ${u5Blanks} chỗ trống đục lỗ + Thử thách viết lại đoạn văn</span>
+                </div>
+              </div>
+
+              <div class="relative z-10 mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-emerald-600 font-bold text-sm">
+                <span>Mở Hộp 2 và làm bài ngay</span>
+                <span class="w-8 h-8 rounded-full bg-emerald-100 group-hover:bg-emerald-600 group-hover:text-white flex items-center justify-center transition-colors">→</span>
+              </div>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * ============================================================================
+     * 5. MÀN HÌNH 2: ĐIỀN TỪ VÀO CHỖ TRỐNG CÓ ĐÁNH SỐ & GỢI Ý TIẾNG VIỆT
+     * ============================================================================
+     */
+    function openUnitBox(unitId, isRetry = false) {
+      state.screen = 'fill';
+      state.unitId = unitId;
+      state.userInputs = {};
+      state.evaluation = null;
+      state.rewriteText = '';
+      state.rewriteChecked = false;
+      if (!isRetry) {
+        state.attemptCount = 1;
+      } else {
+        state.attemptCount++;
+      }
+
+      document.getElementById('btn-back-boxes').classList.remove('hidden');
+      renderFillScreen();
+    }
+
+    function renderFillScreen() {
+      const unit = UNITS_DATA[state.unitId];
+      const root = document.getElementById('app-root');
+      const blanks = unit.segments.filter(s => s.type === 'blank');
+
+      // Chuyển đổi tab nhanh giữa Hộp 1 & Hộp 2
+      const switcherHtml = `
+        <div class="flex flex-wrap items-center gap-2 mb-6">
+          <button onclick="openUnitBox('unit4')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all border ${state.unitId === 'unit4' ? 'bg-blue-600 text-white border-blue-600 shadow-xs' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">
+            📦 Hộp 1: Luyện tập Unit 4
+          </button>
+          <button onclick="openUnitBox('unit5')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all border ${state.unitId === 'unit5' ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'}">
+            📦 Hộp 2: Luyện tập Unit 5
+          </button>
+        </div>
+      `;
+
+      // Render đoạn văn có đánh số (1), (2)... kèm gợi ý tiếng Việt [gợi ý: ...]
+      const paragraphHtml = unit.segments.map(seg => {
+        if (seg.type === 'text') {
+          return `<span>${escapeHtml(seg.content)}</span>`;
+        } else {
+          // Tính độ rộng linh hoạt theo độ dài đáp án
+          const minWidth = Math.max(110, seg.answers[0].length * 9.5);
+          return `
+            <span class="inline-flex flex-wrap items-baseline gap-1.5 my-1 mx-0.5 align-baseline">
+              <span class="font-extrabold text-blue-700 text-sm sm:text-base">(${seg.num})</span>
+              <input
+                type="text"
+                id="blank-${seg.num}"
+                data-num="${seg.num}"
+                autocomplete="off"
+                autocorrect="off"
+                spellcheck="false"
+                value="${escapeHtml(state.userInputs[seg.num] || '')}"
+                oninput="state.userInputs[${seg.num}] = this.value"
+                onkeydown="handleBlankKeydown(event, ${seg.num}, ${blanks.length})"
+                style="width: ${minWidth}px; max-width: 100%;"
+                placeholder="Nhập từ (${seg.num})..."
+                class="blank-input text-sm sm:text-base"
+              />
+              <span class="text-xs sm:text-sm font-medium text-amber-800 bg-amber-50 border border-amber-200/90 px-2 py-0.5 rounded-lg">
+                [gợi ý: ${seg.hint}]
+              </span>
+            </span>
+          `;
+        }
+      }).join('');
+
+      // Bảng nhập nhanh theo số thứ tự (1, 2, 3...) để học sinh dễ theo dõi
+      const numberedListHtml = blanks.map(b => `
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+          <div class="flex items-center gap-2 sm:w-1/2">
+            <span class="w-7 h-7 rounded-lg bg-blue-600 text-white font-bold text-xs flex items-center justify-center shrink-0">${b.num}</span>
+            <span class="text-xs sm:text-sm font-medium text-slate-700">Gợi ý: <strong class="text-amber-800">${b.hint}</strong></span>
+          </div>
+          <input
+            type="text"
+            id="list-blank-${b.num}"
+            autocomplete="off"
+            autocorrect="off"
+            spellcheck="false"
+            value="${escapeHtml(state.userInputs[b.num] || '')}"
+            oninput="syncInput(${b.num}, this.value)"
+            onkeydown="handleBlankKeydown(event, ${b.num}, ${blanks.length})"
+            placeholder="Nhập đáp án số (${b.num})..."
+            class="flex-1 px-3 py-2 rounded-lg border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 bg-white text-sm font-semibold outline-none"
+          />
+        </div>
+      `).join('');
+
+      root.innerHTML = `
+        <div class="animate-fade-up">
+          ${switcherHtml}
+
+          <div class="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-8 shadow-xs">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-5 mb-6 border-b border-slate-100">
+              <div>
+                <span class="inline-block px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-extrabold mb-1.5">
+                  BƯỚC 1: ĐIỀN TỪ VÀO CHỖ TRỐNG • LẦN THỬ #${state.attemptCount}
+                </span>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">${unit.title}</h2>
+              </div>
+              <span class="text-xs font-bold px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700">
+                Tổng cộng: ${blanks.length} chỗ trống
+              </span>
+            </div>
+
+            ${state.attemptCount > 1 ? `
+              <div class="mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-sm flex items-start gap-3">
+                <span class="text-lg">🔄</span>
+                <div>
+                  <strong>Lượt làm lại #${state.attemptCount}:</strong> Màn hình làm bài cũ đã được làm mới! Em hãy điền lại toàn bộ <strong>${blanks.length} chỗ trống</strong> dựa vào gợi ý tiếng Việt cho đến khi đúng 100% nhé.
+                </div>
+              </div>
+            ` : ''}
+
+            <!-- Đoạn văn tương tác trực tiếp -->
+            <div class="p-5 sm:p-7 rounded-2xl bg-slate-50/70 border border-slate-200/90 text-base sm:text-lg leading-[2.35] text-slate-800">
+              ${paragraphHtml}
+            </div>
+
+            <!-- Danh sách nhập theo thứ tự 1, 2, 3... (Đồng bộ 2 chiều với đoạn văn trên) -->
+            <details class="mt-6 group">
+              <summary class="cursor-pointer text-xs sm:text-sm font-bold text-indigo-700 hover:text-indigo-900 select-none flex items-center gap-1.5">
+                <span>📋 Hoặc mở bảng nhập đáp án theo danh sách đánh số (1 → ${blanks.length})</span>
+              </summary>
+              <div class="mt-3 grid grid-cols-1 gap-2.5">
+                ${numberedListHtml}
+              </div>
+            </details>
+
+            <!-- Nút nộp bài chấm điểm -->
+            <div class="mt-8 pt-5 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <p class="text-xs text-slate-500">
+                💡 Mẹo: Kiểm tra kỹ chính tả, số ít/số nhiều và chữ hoa đầu câu (nếu có) trước khi nộp bài nhé!
+              </p>
+              <button onclick="gradeFillAnswers()" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm sm:text-base shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 active:scale-[0.99]">
+                <span>Nộp bài &amp; Kiểm tra đáp án</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Focus vào ô trống số 1
+      setTimeout(() => {
+        const first = document.getElementById('blank-1');
+        if (first) first.focus();
+      }, 50);
+    }
+
+    function syncInput(num, val) {
+      state.userInputs[num] = val;
+      const inlineEl = document.getElementById(`blank-${num}`);
+      if (inlineEl && inlineEl.value !== val) inlineEl.value = val;
+      const listEl = document.getElementById(`list-blank-${num}`);
+      if (listEl && listEl.value !== val) listEl.value = val;
+    }
+
+    function handleBlankKeydown(e, currentNum, totalBlanks) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (currentNum < totalBlanks) {
+          const nextEl = document.getElementById(`blank-${currentNum + 1}`);
+          if (nextEl) nextEl.focus();
+        } else {
+          gradeFillAnswers();
+        }
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 6. CHẤM ĐIỂM & XỬ LÝ 2 TRƯỜNG HỢP (SAI BẤT KỲ CÂU NÀO vs ĐÚNG HẾT 100%)
+     * ============================================================================
+     */
+    function gradeFillAnswers() {
+      const unit = UNITS_DATA[state.unitId];
+      const blanks = unit.segments.filter(s => s.type === 'blank');
+
+      const results = blanks.map(b => {
+        const rawUser = state.userInputs[b.num] || '';
+        const normUser = normalizeAnswer(rawUser);
+        const isCorrect = normUser.length > 0 && b.answers.some(ans => normalizeAnswer(ans) === normUser);
+
+        return {
+          num: b.num,
+          userAnswer: rawUser.trim(),
+          correctAnswer: b.answers[0],
+          hint: b.hint,
+          explanation: b.explanation,
+          isCorrect
+        };
+      });
+
+      state.evaluation = results;
+      const allCorrect = results.every(r => r.isCorrect);
+
+      if (allCorrect) {
+        playSuccessSound();
+        fireConfetti();
+        state.screen = 'mastered_rewrite';
+        renderMasteredAndRewriteScreen();
+      } else {
+        playRetrySound();
+        state.screen = 'wrong_review';
+        renderWrongReviewScreen();
+      }
+    }
+
+    /**
+     * TRƯỜNG HỢP A: CÓ ÍT NHẤT 1 CÂU SAI
+     * - Chỉ rõ câu nào đúng, câu nào sai.
+     * - Cung cấp đáp án đúng + giải thích nghĩa tiếng Việt & cách dùng.
+     * - Bắt buộc nhấn "Làm lại từ đầu" -> xóa màn hình làm bài cũ, đưa ra lại đề bài của Unit đó.
+     */
+    function renderWrongReviewScreen() {
+      const unit = UNITS_DATA[state.unitId];
+      const root = document.getElementById('app-root');
+      const results = state.evaluation;
+      const correctCount = results.filter(r => r.isCorrect).length;
+      const wrongCount = results.length - correctCount;
+
+      const itemsHtml = results.map(r => {
+        if (r.isCorrect) {
+          return `
+            <div class="p-4 rounded-2xl border border-emerald-200 bg-emerald-50/70 flex items-start justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${r.num}</span>
+                <div>
+                  <div class="text-sm font-bold text-emerald-900">
+                    Đúng: <span class="underline decoration-emerald-500">${escapeHtml(r.correctAnswer)}</span>
+                    <span class="text-xs font-normal text-emerald-700 ml-1">(${r.hint})</span>
+                  </div>
+                  <p class="text-xs text-slate-600 mt-1">${r.explanation}</p>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold shrink-0">✓ Đúng</span>
+            </div>
+          `;
+        } else {
+          return `
+            <div class="p-4 rounded-2xl border-2 border-rose-300 bg-rose-50/80 flex items-start justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <span class="w-7 h-7 rounded-lg bg-rose-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${r.num}</span>
+                <div>
+                  <div class="text-sm font-bold text-rose-900">
+                    Chưa chính xác! <span class="text-xs font-medium text-slate-600">(Gợi ý: ${r.hint})</span>
+                  </div>
+                  <div class="mt-1.5 text-xs sm:text-sm space-y-1">
+                    <div class="text-rose-700">
+                      • Em đã điền: <span class="font-bold line-through">${r.userAnswer ? escapeHtml(r.userAnswer) : '(Bỏ trống)'}</span>
+                    </div>
+                    <div class="text-emerald-800 font-semibold">
+                      • Đáp án đúng: <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 font-extrabold">${escapeHtml(r.correctAnswer)}</span>
+                    </div>
+                  </div>
+                  <div class="mt-2 p-2.5 rounded-xl bg-white/90 border border-rose-200 text-xs text-slate-700 leading-relaxed">
+                    <strong>Giải thích &amp; cách dùng:</strong> ${r.explanation}
+                  </div>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-bold shrink-0">✕ Sai</span>
+            </div>
+          `;
+        }
+      }).join('');
+
+      root.innerHTML = `
+        <div class="animate-fade-up max-w-4xl mx-auto">
+          <div class="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 mb-6 border-b border-slate-100">
+              <div>
+                <span class="inline-block px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-extrabold mb-2">
+                  KẾT QUẢ KIỂM TRA • CHƯA ĐẠT 100%
+                </span>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">
+                  Cố lên nào! Em làm đúng ${correctCount}/${results.length} chỗ trống (còn ${wrongCount} câu sai)
+                </h2>
+                <p class="text-sm text-slate-600 mt-1">
+                  Hãy đọc kỹ đáp án đúng và giải thích bên dưới, sau đó bấm <strong>"Xóa bài cũ &amp; Làm lại từ đầu"</strong> để chinh phục 100% nhé!
+                </p>
+              </div>
+            </div>
+
+            <!-- Danh sách chi tiết từng câu đúng / sai -->
+            <div class="space-y-3">
+              ${itemsHtml}
+            </div>
+
+            <!-- Nút bắt buộc làm lại từ đầu -->
+            <div class="mt-8 pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <span class="text-xs font-semibold text-rose-700">
+                * Quy tắc: Phải điền đúng 100% tất cả các chỗ trống mới mở khóa bước viết lại đoạn văn.
+              </span>
+              <button onclick="openUnitBox('${unit.id}', true)" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-sm sm:text-base shadow-md transition-all flex items-center justify-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                <span>Xóa bài cũ &amp; Làm lại từ đầu</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /**
+     * TRƯỜNG HỢP B: ĐÚNG HẾT 100%
+     * - Chúc mừng nồng nhiệt.
+     * - Giải thích ngắn gọn nghĩa tiếng Việt của toàn bộ các cụm từ vừa điền để khắc sâu kiến thức.
+     * - Yêu cầu học sinh thử thách viết lại toàn bộ đoạn văn đó từ trí nhớ.
+     */
+    function renderMasteredAndRewriteScreen() {
+      const unit = UNITS_DATA[state.unitId];
+      const root = document.getElementById('app-root');
+      const results = state.evaluation;
+
+      const vocabGlossaryHtml = results.map(r => `
+        <div class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200/80 flex items-start gap-2.5">
+          <span class="w-6 h-6 rounded-md bg-emerald-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${r.num}</span>
+          <div class="text-xs sm:text-sm">
+            <span class="font-extrabold text-emerald-950">${escapeHtml(r.correctAnswer)}</span>
+            <span class="text-slate-600"> → ${r.hint}.</span>
+            <div class="text-xs text-slate-500 mt-0.5">${r.explanation}</div>
+          </div>
+        </div>
+      `).join('');
+
+      root.innerHTML = `
+        <div class="animate-fade-up max-w-4xl mx-auto space-y-6">
+          <!-- Thẻ chúc mừng & Ôn tập toàn bộ cụm từ -->
+          <div class="bg-white rounded-3xl border-2 border-emerald-300 p-6 sm:p-8 shadow-sm">
+            <div class="flex items-start gap-4">
+              <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 text-3xl">
+                🎉
+              </div>
+              <div>
+                <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold mb-1.5">
+                  HOÀN THÀNH XUẤT SẮC 100% (${results.length}/${results.length} CÂU ĐÚNG)
+                </span>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">
+                  Chúc mừng em! Em đã điền chính xác toàn bộ ${unit.title}!
+                </h2>
+                <p class="text-sm text-slate-600 mt-1.5">
+                  Trước khi bước vào thử thách cuối cùng, hãy lướt nhanh qua ý nghĩa của toàn bộ <strong>${results.length} cụm từ</strong> vừa điền để khắc sâu vào trí nhớ nhé:
+                </p>
+              </div>
+            </div>
+
+            <!-- Bảng tổng hợp nghĩa tiếng Việt của toàn bộ cụm từ -->
+            <div class="mt-5 grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              ${vocabGlossaryHtml}
+            </div>
+          </div>
+
+          <!-- THỬ THÁCH CUỐI CÙNG: VIẾT LẠI TOÀN BỘ ĐOẠN VĂN TỪ TRÍ NHỚ -->
+          <div class="bg-white rounded-3xl border-2 border-indigo-200 p-6 sm:p-8 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <span class="inline-block px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-extrabold mb-1.5">
+                  BƯỚC 2: THỬ THÁCH TRÍ NHỚ (ACTIVE RECALL)
+                </span>
+                <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">
+                  Viết lại toàn bộ đoạn văn ${unit.id === 'unit4' ? 'Unit 4' : 'Unit 5'} từ trí nhớ
+                </h3>
+              </div>
+
+              <button type="button" onclick="toggleOriginalReference()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">
+                👁️ Xem / Ẩn đoạn văn mẫu
+              </button>
+            </div>
+
+            <!-- Hộp đoạn văn mẫu (mặc định ẩn để thử thách trí nhớ) -->
+            <div id="original-ref-box" class="hidden mb-4 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-sm text-slate-800 leading-relaxed">
+              <div class="text-xs font-bold text-amber-800 uppercase mb-1">Đoạn văn gốc để đối chiếu:</div>
+              ${escapeHtml(unit.fullText)}
+            </div>
+
+            <p class="text-xs sm:text-sm text-slate-600 mb-3">
+              Hãy tự tin gõ lại toàn bộ đoạn văn bên dưới (không cần nhìn bài mẫu). Sau khi viết xong, bấm <strong>"Kiểm tra đoạn văn viết lại"</strong> để cô chấm điểm độ chính xác nhé!
+            </p>
+
+            <textarea
+              id="rewrite-textarea"
+              rows="7"
+              oninput="state.rewriteText = this.value"
+              placeholder="Bắt đầu viết lại toàn bộ đoạn văn tiếng Anh tại đây..."
+              class="w-full p-4 rounded-2xl border-2 border-slate-200 focus:border-indigo-600 focus:ring-4 focus:ring-indigo-500/15 text-sm sm:text-base leading-relaxed text-slate-900 outline-none transition-all"
+            >${escapeHtml(state.rewriteText)}</textarea>
+
+            <!-- Vùng hiển thị kết quả chấm đoạn văn viết lại -->
+            <div id="rewrite-feedback-area" class="mt-4"></div>
+
+            <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
+              <button type="button" onclick="showBoxSelector()" class="px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition-colors">
+                ← Quay lại chọn Hộp Unit khác
+              </button>
+
+              <button type="button" onclick="checkRewrittenParagraph()" class="px-7 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm sm:text-base shadow-md transition-all flex items-center gap-2">
+                <span>Kiểm tra đoạn văn viết lại</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleOriginalReference() {
+      const box = document.getElementById('original-ref-box');
+      if (box) box.classList.toggle('hidden');
+    }
+
+    function checkRewrittenParagraph() {
+      const unit = UNITS_DATA[state.unitId];
+      const feedbackArea = document.getElementById('rewrite-feedback-area');
+      const userRaw = (document.getElementById('rewrite-textarea')?.value || '').trim();
+
+      if (!userRaw) {
+        feedbackArea.innerHTML = `
+          <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-sm font-medium">
+            ⚠️ Em chưa nhập nội dung đoạn văn nào cả. Hãy thử viết lại từ trí nhớ nhé!
+          </div>
+        `;
+        return;
+      }
+
+      const targetWords = normalizeParagraph(unit.fullText).split(' ');
+      const userWords = normalizeParagraph(userRaw).split(' ');
+
+      // So sánh từng từ (LCS / đối chiếu tuần tự thông minh) để tính % chính xác và chỉ ra từ thiếu/sai
+      let matched = 0;
+      let uIdx = 0;
+      const highlightedComparison = targetWords.map(tw => {
+        // Tìm từ khớp trong cửa sổ gần nhất
+        let foundAt = -1;
+        for (let k = uIdx; k < Math.min(userWords.length, uIdx + 4); k++) {
+          if (userWords[k] === tw) {
+            foundAt = k;
+            break;
+          }
+        }
+        if (foundAt !== -1) {
+          matched++;
+          uIdx = foundAt + 1;
+          return `<span class="text-emerald-700 font-semibold">${tw}</span>`;
+        } else {
+          return `<span class="bg-rose-100 text-rose-800 px-1.5 py-0.5 rounded font-bold underline decoration-rose-400" title="Từ bị thiếu hoặc viết chưa đúng">${tw}</span>`;
+        }
+      }).join(' ');
+
+      const accuracy = Math.round((matched / targetWords.length) * 100);
+
+      if (accuracy >= 95) {
+        playSuccessSound();
+        fireConfetti();
+      }
+
+      feedbackArea.innerHTML = `
+        <div class="p-5 rounded-2xl border-2 ${accuracy >= 95 ? 'border-emerald-300 bg-emerald-50/70' : 'border-indigo-200 bg-indigo-50/60'} animate-fade-up">
+          <div class="flex items-center justify-between gap-3 mb-2">
+            <h4 class="text-base font-extrabold ${accuracy >= 95 ? 'text-emerald-900' : 'text-indigo-900'}">
+              ${accuracy === 100 ? '🏆 TUYỆT ĐỐI HOÀN HẢO! Em đã thuộc lòng 100% đoạn văn!' : accuracy >= 90 ? '🌟 RẤT XUẤT SẮC! Gần như hoàn hảo rồi!' : '📝 KẾT QUẢ ĐỐI CHIẾU ĐOẠN VĂN'}
+            </h4>
+            <span class="px-3 py-1 rounded-full text-xs font-extrabold ${accuracy >= 90 ? 'bg-emerald-600 text-white' : 'bg-indigo-600 text-white'}">
+              Độ chính xác: ${accuracy}% (${matched}/${targetWords.length} từ)
+            </span>
+          </div>
+          <p class="text-xs text-slate-600 mb-3">
+            Các từ màu <span class="text-emerald-700 font-bold">xanh lá</span> là em đã viết đúng; các từ tô <span class="bg-rose-100 text-rose-800 px-1 rounded font-bold">nền đỏ</span> là từ em bị thiếu hoặc gõ nhầm chính tả:
+          </p>
+          <div class="p-4 rounded-xl bg-white border border-slate-200 text-sm leading-loose">
+            ${highlightedComparison}
+          </div>
+        </div>
+      `;
+    }
+
+    // Khởi chạy ứng dụng: mở ngay màn hình chọn 2 Hộp Unit 4 và Unit 5
+    window.onload = function () {
+      updateSoundUI();
+      showBoxSelector();
+    };
+  </script>
+</body>
+</html>
