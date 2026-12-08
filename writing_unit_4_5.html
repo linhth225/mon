@@ -447,11 +447,12 @@
      * ============================================================================
      */
     let state = {
-      screen: 'selector', // 'selector' | 'fill' | 'wrong_review' | 'mastered_rewrite'
+      screen: 'selector', // 'selector' | 'fill' | 'mastered_rewrite'
       unitId: null,
-      attemptCount: 1,
       userInputs: {}, // { 1: '...', 2: '...' }
-      evaluation: null, // Kết quả chấm điểm từng câu
+      blankStatus: {}, // { 1: 'correct' | 'wrong' }
+      blankFeedback: {}, // { 1: { isCorrect, userAnswer, correctAnswer, hint, explanation } }
+      activeFeedbackNum: null, // Số thứ tự câu vừa được kiểm tra gần nhất để hiển thị khung phản hồi
       rewriteText: '',
       rewriteChecked: false
     };
@@ -490,7 +491,7 @@
 
     /**
      * ============================================================================
-     * 4. MÀN HÌNH 1: GIAO DIỆN CHỌN BÀI (2 HỘP RÕ RÀNG)
+     * 4. MÀN HÌNH 1: GIAO DIỆN CHỌN 2 HỘP BÀI TẬP (UNIT 4 & UNIT 5)
      * ============================================================================
      */
     function showBoxSelector() {
@@ -506,73 +507,78 @@
         <div class="animate-fade-up max-w-4xl mx-auto">
           <!-- Lời chào của giáo viên -->
           <div class="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-xs mb-8">
-            <div class="flex items-start gap-4">
-              <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0 text-2xl">
-                👩‍🏫
-              </div>
-              <div>
-                <span class="inline-block px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold mb-2">
-                  GÓC LUYỆN TẬP TƯƠNG TÁC
-                </span>
-                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">
-                  Chào em! Hãy chọn một Hộp bài tập bên dưới để bắt đầu nhé!
-                </h2>
-                <p class="text-sm sm:text-base text-slate-600 mt-2 leading-relaxed">
-                  Mỗi hộp gồm 2 bước chinh phục: <br class="hidden sm:inline">
-                  <strong>Bước 1:</strong> Điền chính xác 100% các cụm từ bị đục lỗ dựa vào gợi ý tiếng Việt (nếu sai bất kỳ chỗ nào, em sẽ xem giải thích và làm lại từ đầu để nhớ thật kỹ).<br class="hidden sm:inline">
-                  <strong>Bước 2:</strong> Thử thách <strong>viết lại toàn bộ đoạn văn từ trí nhớ</strong>!
-                </p>
-              </div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-bold mb-3">
+              <span>👩‍🏫 BÀI LUYỆN TẬP TƯƠNG TÁC • GHI NHỚ &amp; VIẾT LẠI ĐOẠN VĂN</span>
             </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+              Chào em! Hãy chọn Hộp bài tập muốn luyện hôm nay nhé:
+            </h2>
+            <p class="text-sm sm:text-base text-slate-600 mt-2.5 leading-relaxed">
+              Trong mỗi hộp bài tập, các cụm từ quan trọng đã được đục lỗ kèm <strong>gợi ý tiếng Việt</strong>. Em điền xong từng ô sẽ được <strong>Check đáp án ngay lập tức</strong> (nếu sai sẽ xóa ô đó để em làm lại ngay đến khi đúng). Khi đúng 100% toàn bài, em sẽ mở khóa thử thách <strong>viết lại toàn bộ đoạn văn từ trí nhớ</strong>!
+            </p>
           </div>
 
           <!-- 2 HỘP LỰA CHỌN RÕ RÀNG -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <!-- HỘP 1: UNIT 4 -->
-            <button onclick="openUnitBox('unit4')" class="group text-left bg-white rounded-3xl border-2 border-blue-200 hover:border-blue-600 p-6 sm:p-8 shadow-xs hover:shadow-xl transition-all flex flex-col justify-between relative overflow-hidden active:scale-[0.99]">
-              <div class="absolute top-0 right-0 w-32 h-32 bg-blue-50 rounded-bl-full -mr-8 -mt-8 transition-transform group-hover:scale-110"></div>
-              <div class="relative z-10">
-                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-xl bg-blue-600 text-white font-extrabold text-sm sm:text-base shadow-xs mb-4">
-                  <span>📦 Hộp 1: Luyện tập Unit 4</span>
+            <button
+              type="button"
+              onclick="openUnitBox('unit4')"
+              class="group text-left bg-white rounded-3xl border-2 border-blue-200 hover:border-blue-600 p-6 sm:p-8 shadow-xs hover:shadow-xl transition-all duration-200 flex flex-col justify-between relative overflow-hidden active:scale-[0.99]"
+            >
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-4">
+                  <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-blue-600 text-white text-xs sm:text-sm font-extrabold shadow-2xs">
+                    📦 Hộp 1: Luyện tập Unit 4
+                  </span>
+                  <span class="text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-200">
+                    ${u4Blanks} chỗ trống
+                  </span>
                 </div>
-                <h3 class="text-xl font-bold text-slate-900 group-hover:text-blue-700 transition-colors">
-                  My Neighbourhood (Quận Hà Đông)
+                <h3 class="text-xl font-extrabold text-slate-900 group-hover:text-blue-700 transition-colors">
+                  ${UNITS_DATA.unit4.title}
                 </h3>
                 <p class="text-sm text-slate-600 mt-2 leading-relaxed">
                   ${UNITS_DATA.unit4.topicDesc}
                 </p>
-                <div class="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-blue-700 bg-blue-50 px-3 py-1.5 rounded-lg">
-                  <span>Gồm ${u4Blanks} chỗ trống đục lỗ + Thử thách viết lại đoạn văn</span>
-                </div>
               </div>
 
-              <div class="relative z-10 mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-blue-600 font-bold text-sm">
-                <span>Mở Hộp 1 và làm bài ngay</span>
-                <span class="w-8 h-8 rounded-full bg-blue-100 group-hover:bg-blue-600 group-hover:text-white flex items-center justify-center transition-colors">→</span>
+              <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-blue-700 font-bold text-sm">
+                <span>Mở Hộp 1 &amp; Bắt đầu điền từ</span>
+                <span class="w-9 h-9 rounded-xl bg-blue-50 group-hover:bg-blue-600 group-hover:text-white flex items-center justify-center transition-colors">
+                  →
+                </span>
               </div>
             </button>
 
             <!-- HỘP 2: UNIT 5 -->
-            <button onclick="openUnitBox('unit5')" class="group text-left bg-white rounded-3xl border-2 border-emerald-200 hover:border-emerald-600 p-6 sm:p-8 shadow-xs hover:shadow-xl transition-all flex flex-col justify-between relative overflow-hidden active:scale-[0.99]">
-              <div class="absolute top-0 right-0 w-32 h-32 bg-emerald-50 rounded-bl-full -mr-8 -mt-8 transition-transform group-hover:scale-110"></div>
-              <div class="relative z-10">
-                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-xl bg-emerald-600 text-white font-extrabold text-sm sm:text-base shadow-xs mb-4">
-                  <span>📦 Hộp 2: Luyện tập Unit 5</span>
+            <button
+              type="button"
+              onclick="openUnitBox('unit5')"
+              class="group text-left bg-white rounded-3xl border-2 border-emerald-200 hover:border-emerald-600 p-6 sm:p-8 shadow-xs hover:shadow-xl transition-all duration-200 flex flex-col justify-between relative overflow-hidden active:scale-[0.99]"
+            >
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-4">
+                  <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-extrabold shadow-2xs">
+                    📦 Hộp 2: Luyện tập Unit 5
+                  </span>
+                  <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
+                    ${u5Blanks} chỗ trống
+                  </span>
                 </div>
-                <h3 class="text-xl font-bold text-slate-900 group-hover:text-emerald-700 transition-colors">
-                  Natural Wonders & Travel (Đà Nẵng)
+                <h3 class="text-xl font-extrabold text-slate-900 group-hover:text-emerald-700 transition-colors">
+                  ${UNITS_DATA.unit5.title}
                 </h3>
                 <p class="text-sm text-slate-600 mt-2 leading-relaxed">
                   ${UNITS_DATA.unit5.topicDesc}
                 </p>
-                <div class="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-lg">
-                  <span>Gồm ${u5Blanks} chỗ trống đục lỗ + Thử thách viết lại đoạn văn</span>
-                </div>
               </div>
 
-              <div class="relative z-10 mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-emerald-600 font-bold text-sm">
-                <span>Mở Hộp 2 và làm bài ngay</span>
-                <span class="w-8 h-8 rounded-full bg-emerald-100 group-hover:bg-emerald-600 group-hover:text-white flex items-center justify-center transition-colors">→</span>
+              <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-emerald-700 font-bold text-sm">
+                <span>Mở Hộp 2 &amp; Bắt đầu điền từ</span>
+                <span class="w-9 h-9 rounded-xl bg-emerald-50 group-hover:bg-emerald-600 group-hover:text-white flex items-center justify-center transition-colors">
+                  →
+                </span>
               </div>
             </button>
           </div>
@@ -582,21 +588,18 @@
 
     /**
      * ============================================================================
-     * 5. MÀN HÌNH 2: ĐIỀN TỪ VÀO CHỖ TRỐNG CÓ ĐÁNH SỐ & GỢI Ý TIẾNG VIỆT
+     * 5. MÀN HÌNH 2: ĐIỀN TỪ VÀ CHECK ĐÁP ÁN NGAY SAU MỖI CÂU
      * ============================================================================
      */
-    function openUnitBox(unitId, isRetry = false) {
+    function openUnitBox(unitId) {
       state.screen = 'fill';
       state.unitId = unitId;
       state.userInputs = {};
-      state.evaluation = null;
+      state.blankStatus = {};
+      state.blankFeedback = {};
+      state.activeFeedbackNum = null;
       state.rewriteText = '';
       state.rewriteChecked = false;
-      if (!isRetry) {
-        state.attemptCount = 1;
-      } else {
-        state.attemptCount++;
-      }
 
       document.getElementById('btn-back-boxes').classList.remove('hidden');
       renderFillScreen();
@@ -606,6 +609,7 @@
       const unit = UNITS_DATA[state.unitId];
       const root = document.getElementById('app-root');
       const blanks = unit.segments.filter(s => s.type === 'blank');
+      const solvedCount = blanks.filter(b => state.blankStatus[b.num] === 'correct').length;
 
       // Chuyển đổi tab nhanh giữa Hộp 1 & Hộp 2
       const switcherHtml = `
@@ -619,16 +623,20 @@
         </div>
       `;
 
-      // Render đoạn văn có đánh số (1), (2)... kèm gợi ý tiếng Việt [gợi ý: ...]
+      // Render đoạn văn có đánh số (1), (2)... kèm gợi ý tiếng Việt & nút Check ngay từng câu
       const paragraphHtml = unit.segments.map(seg => {
         if (seg.type === 'text') {
           return `<span>${escapeHtml(seg.content)}</span>`;
         } else {
-          // Tính độ rộng linh hoạt theo độ dài đáp án
-          const minWidth = Math.max(110, seg.answers[0].length * 9.5);
+          const st = state.blankStatus[seg.num];
+          const isLockedCorrect = st === 'correct';
+          const isWrong = st === 'wrong';
+          const statusClass = isLockedCorrect ? 'correct' : isWrong ? 'wrong' : '';
+          const minWidth = Math.max(115, seg.answers[0].length * 9.5);
+
           return `
-            <span class="inline-flex flex-wrap items-baseline gap-1.5 my-1 mx-0.5 align-baseline">
-              <span class="font-extrabold text-blue-700 text-sm sm:text-base">(${seg.num})</span>
+            <span class="inline-flex flex-wrap items-baseline gap-1.5 my-1.5 mx-0.5 align-baseline">
+              <span class="font-extrabold ${isLockedCorrect ? 'text-emerald-700' : isWrong ? 'text-rose-600' : 'text-blue-700'} text-sm sm:text-base">(${seg.num})</span>
               <input
                 type="text"
                 id="blank-${seg.num}"
@@ -636,13 +644,28 @@
                 autocomplete="off"
                 autocorrect="off"
                 spellcheck="false"
+                ${isLockedCorrect ? 'readonly' : ''}
                 value="${escapeHtml(state.userInputs[seg.num] || '')}"
-                oninput="state.userInputs[${seg.num}] = this.value"
+                oninput="handleBlankInput(${seg.num}, this.value)"
                 onkeydown="handleBlankKeydown(event, ${seg.num}, ${blanks.length})"
                 style="width: ${minWidth}px; max-width: 100%;"
                 placeholder="Nhập từ (${seg.num})..."
-                class="blank-input text-sm sm:text-base"
+                class="blank-input text-sm sm:text-base ${statusClass}"
               />
+              ${isLockedCorrect ? `
+                <span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-extrabold">
+                  ✓ Đúng
+                </span>
+              ` : `
+                <button
+                  type="button"
+                  onclick="checkSingleBlank(${seg.num})"
+                  title="Kiểm tra ngay câu (${seg.num})"
+                  class="px-2.5 py-1 rounded-lg text-xs font-bold transition-all shadow-2xs active:scale-95 ${isWrong ? 'bg-rose-600 hover:bg-rose-700 text-white' : 'bg-blue-600 hover:bg-blue-700 text-white'}"
+                >
+                  ${isWrong ? 'Check lại' : 'Check'}
+                </button>
+              `}
               <span class="text-xs sm:text-sm font-medium text-amber-800 bg-amber-50 border border-amber-200/90 px-2 py-0.5 rounded-lg">
                 [gợi ý: ${seg.hint}]
               </span>
@@ -651,93 +674,154 @@
         }
       }).join('');
 
-      // Bảng nhập nhanh theo số thứ tự (1, 2, 3...) để học sinh dễ theo dõi
-      const numberedListHtml = blanks.map(b => `
-        <div class="flex flex-col sm:flex-row sm:items-center gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
-          <div class="flex items-center gap-2 sm:w-1/2">
-            <span class="w-7 h-7 rounded-lg bg-blue-600 text-white font-bold text-xs flex items-center justify-center shrink-0">${b.num}</span>
-            <span class="text-xs sm:text-sm font-medium text-slate-700">Gợi ý: <strong class="text-amber-800">${b.hint}</strong></span>
+      // Khung phản hồi tức thì ngay khi học sinh vừa Check 1 câu bất kỳ
+      let instantFeedbackHtml = '';
+      if (state.activeFeedbackNum !== null && state.blankFeedback[state.activeFeedbackNum]) {
+        const fb = state.blankFeedback[state.activeFeedbackNum];
+        if (fb.isCorrect) {
+          instantFeedbackHtml = `
+            <div id="instant-feedback-box" class="mt-6 p-4 sm:p-5 rounded-2xl border-2 border-emerald-300 bg-emerald-50/90 animate-fade-up">
+              <div class="flex items-start gap-3">
+                <span class="w-8 h-8 rounded-xl bg-emerald-600 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">✓</span>
+                <div class="flex-1 text-sm">
+                  <div class="font-extrabold text-emerald-900">
+                    Chính xác! Câu (${fb.num}): <span class="underline decoration-emerald-500">${escapeHtml(fb.correctAnswer)}</span>
+                  </div>
+                  <p class="text-slate-700 mt-1 leading-relaxed">${fb.explanation}</p>
+                </div>
+              </div>
+            </div>
+          `;
+        } else {
+          instantFeedbackHtml = `
+            <div id="instant-feedback-box" class="mt-6 p-4 sm:p-5 rounded-2xl border-2 border-rose-300 bg-rose-50/90 animate-fade-up">
+              <div class="flex items-start gap-3">
+                <span class="w-8 h-8 rounded-xl bg-rose-600 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">✕</span>
+                <div class="flex-1 text-sm">
+                  <div class="font-extrabold text-rose-900">
+                    Câu (${fb.num}) chưa đúng! Em hãy sửa và nhập lại ngay câu (${fb.num}) nhé:
+                  </div>
+                  <div class="mt-1.5 space-y-1 text-xs sm:text-sm">
+                    <div class="text-rose-700">
+                      • Em vừa nhập: <span class="font-bold line-through">${fb.userAnswer ? escapeHtml(fb.userAnswer) : '(Bỏ trống)'}</span>
+                    </div>
+                    <div class="text-emerald-800 font-semibold">
+                      • Đáp án đúng của câu (${fb.num}): <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 font-extrabold">${escapeHtml(fb.correctAnswer)}</span>
+                    </div>
+                  </div>
+                  <div class="mt-2 p-2.5 rounded-xl bg-white/95 border border-rose-200 text-xs text-slate-700 leading-relaxed">
+                    <strong>Giải thích &amp; cách dùng:</strong> ${fb.explanation}
+                  </div>
+                  <div class="mt-2.5 text-xs font-bold text-rose-800">
+                    👉 Ô số (${fb.num}) đã được xóa để em gõ lại đáp án đúng và bấm "Check lại" (hoặc Enter)!
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      // Danh sách nhập nhanh theo số thứ tự (1, 2, 3...) cũng có nút Check từng câu
+      const numberedListHtml = blanks.map(b => {
+        const st = state.blankStatus[b.num];
+        const isLockedCorrect = st === 'correct';
+        const isWrong = st === 'wrong';
+        return `
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2 p-3 rounded-xl border ${isLockedCorrect ? 'bg-emerald-50/70 border-emerald-200' : isWrong ? 'bg-rose-50/70 border-rose-200' : 'bg-slate-50 border-slate-200/80'}">
+            <div class="flex items-center gap-2 sm:w-1/2">
+              <span class="w-7 h-7 rounded-lg ${isLockedCorrect ? 'bg-emerald-600' : isWrong ? 'bg-rose-600' : 'bg-blue-600'} text-white font-bold text-xs flex items-center justify-center shrink-0">${b.num}</span>
+              <span class="text-xs sm:text-sm font-medium text-slate-700">Gợi ý: <strong class="text-amber-800">${b.hint}</strong></span>
+            </div>
+            <div class="flex-1 flex items-center gap-2">
+              <input
+                type="text"
+                id="list-blank-${b.num}"
+                autocomplete="off"
+                autocorrect="off"
+                spellcheck="false"
+                ${isLockedCorrect ? 'readonly' : ''}
+                value="${escapeHtml(state.userInputs[b.num] || '')}"
+                oninput="handleBlankInput(${b.num}, this.value)"
+                onkeydown="handleBlankKeydown(event, ${b.num}, ${blanks.length})"
+                placeholder="Nhập đáp án số (${b.num})..."
+                class="flex-1 px-3 py-2 rounded-lg border ${isLockedCorrect ? 'border-emerald-400 bg-emerald-50 text-emerald-900' : isWrong ? 'border-rose-400 bg-white' : 'border-slate-300 bg-white focus:border-blue-600'} text-sm font-semibold outline-none"
+              />
+              ${isLockedCorrect ? `
+                <span class="px-3 py-2 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-extrabold shrink-0">✓ Đúng</span>
+              ` : `
+                <button type="button" onclick="checkSingleBlank(${b.num})" class="px-3.5 py-2 rounded-lg text-xs font-bold text-white shrink-0 ${isWrong ? 'bg-rose-600 hover:bg-rose-700' : 'bg-blue-600 hover:bg-blue-700'}">
+                  ${isWrong ? 'Check lại' : 'Check'}
+                </button>
+              `}
+            </div>
           </div>
-          <input
-            type="text"
-            id="list-blank-${b.num}"
-            autocomplete="off"
-            autocorrect="off"
-            spellcheck="false"
-            value="${escapeHtml(state.userInputs[b.num] || '')}"
-            oninput="syncInput(${b.num}, this.value)"
-            onkeydown="handleBlankKeydown(event, ${b.num}, ${blanks.length})"
-            placeholder="Nhập đáp án số (${b.num})..."
-            class="flex-1 px-3 py-2 rounded-lg border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 bg-white text-sm font-semibold outline-none"
-          />
-        </div>
-      `).join('');
+        `;
+      }).join('');
+
+      const progressPct = Math.round((solvedCount / blanks.length) * 100);
 
       root.innerHTML = `
         <div class="animate-fade-up">
           ${switcherHtml}
 
           <div class="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-8 shadow-xs">
-            <div class="flex flex-wrap items-center justify-between gap-3 pb-5 mb-6 border-b border-slate-100">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-100">
               <div>
                 <span class="inline-block px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-extrabold mb-1.5">
-                  BƯỚC 1: ĐIỀN TỪ VÀO CHỖ TRỐNG • LẦN THỬ #${state.attemptCount}
+                  BƯỚC 1: ĐIỀN &amp; KIỂM TRA TỪNG CÂU • ĐÃ ĐÚNG ${solvedCount}/${blanks.length}
                 </span>
                 <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">${unit.title}</h2>
               </div>
-              <span class="text-xs font-bold px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700">
-                Tổng cộng: ${blanks.length} chỗ trống
-              </span>
-            </div>
-
-            ${state.attemptCount > 1 ? `
-              <div class="mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-sm flex items-start gap-3">
-                <span class="text-lg">🔄</span>
-                <div>
-                  <strong>Lượt làm lại #${state.attemptCount}:</strong> Màn hình làm bài cũ đã được làm mới! Em hãy điền lại toàn bộ <strong>${blanks.length} chỗ trống</strong> dựa vào gợi ý tiếng Việt cho đến khi đúng 100% nhé.
+              <div class="w-full sm:w-48">
+                <div class="flex justify-between text-xs font-bold text-slate-600 mb-1">
+                  <span>Tiến độ hoàn thành</span>
+                  <span class="text-emerald-600">${progressPct}%</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full bg-emerald-500 transition-all duration-300 rounded-full" style="width: ${progressPct}%"></div>
                 </div>
               </div>
-            ` : ''}
+            </div>
+
+            <div class="mb-4 text-xs sm:text-sm text-slate-600 bg-blue-50/70 border border-blue-100 px-4 py-2.5 rounded-xl">
+              💡 <strong>Cách chơi:</strong> Điền xong mỗi ô, em nhấn phím <strong>Enter</strong> hoặc bấm nút <strong class="text-blue-700">Check</strong> ngay bên cạnh để kiểm tra luôn. Nếu sai, ô đó sẽ xóa để em làm lại ngay cho đến khi đúng!
+            </div>
 
             <!-- Đoạn văn tương tác trực tiếp -->
-            <div class="p-5 sm:p-7 rounded-2xl bg-slate-50/70 border border-slate-200/90 text-base sm:text-lg leading-[2.35] text-slate-800">
+            <div class="p-5 sm:p-7 rounded-2xl bg-slate-50/70 border border-slate-200/90 text-base sm:text-lg leading-[2.45] text-slate-800">
               ${paragraphHtml}
             </div>
+
+            <!-- Khung phản hồi tức thì cho câu vừa Check -->
+            ${instantFeedbackHtml}
 
             <!-- Danh sách nhập theo thứ tự 1, 2, 3... (Đồng bộ 2 chiều với đoạn văn trên) -->
             <details class="mt-6 group">
               <summary class="cursor-pointer text-xs sm:text-sm font-bold text-indigo-700 hover:text-indigo-900 select-none flex items-center gap-1.5">
-                <span>📋 Hoặc mở bảng nhập đáp án theo danh sách đánh số (1 → ${blanks.length})</span>
+                <span>📋 Hoặc mở danh sách từng câu (1 → ${blanks.length}) để điền &amp; Check</span>
               </summary>
               <div class="mt-3 grid grid-cols-1 gap-2.5">
                 ${numberedListHtml}
               </div>
             </details>
 
-            <!-- Nút nộp bài chấm điểm -->
+            <!-- Thanh hành động dưới cùng -->
             <div class="mt-8 pt-5 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
-              <p class="text-xs text-slate-500">
-                💡 Mẹo: Kiểm tra kỹ chính tả, số ít/số nhiều và chữ hoa đầu câu (nếu có) trước khi nộp bài nhé!
-              </p>
-              <button onclick="gradeFillAnswers()" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-sm sm:text-base shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 active:scale-[0.99]">
-                <span>Nộp bài &amp; Kiểm tra đáp án</span>
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                </svg>
+              <button type="button" onclick="openUnitBox('${unit.id}')" class="text-xs font-semibold text-slate-500 hover:text-rose-600 underline underline-offset-4">
+                Làm lại toàn bộ bài này từ đầu
               </button>
+              <div class="text-xs sm:text-sm font-semibold text-slate-600">
+                Còn <strong class="text-blue-700">${blanks.length - solvedCount}</strong> chỗ trống nữa để mở khóa bước viết lại đoạn văn!
+              </div>
             </div>
           </div>
         </div>
       `;
-
-      // Focus vào ô trống số 1
-      setTimeout(() => {
-        const first = document.getElementById('blank-1');
-        if (first) first.focus();
-      }, 50);
     }
 
-    function syncInput(num, val) {
+    function handleBlankInput(num, val) {
+      if (state.blankStatus[num] === 'correct') return;
       state.userInputs[num] = val;
       const inlineEl = document.getElementById(`blank-${num}`);
       if (inlineEl && inlineEl.value !== val) inlineEl.value = val;
@@ -748,154 +832,90 @@
     function handleBlankKeydown(e, currentNum, totalBlanks) {
       if (e.key === 'Enter') {
         e.preventDefault();
-        if (currentNum < totalBlanks) {
-          const nextEl = document.getElementById(`blank-${currentNum + 1}`);
-          if (nextEl) nextEl.focus();
+        if (state.blankStatus[currentNum] === 'correct') {
+          focusNextUnsolvedBlank(currentNum, totalBlanks);
         } else {
-          gradeFillAnswers();
+          checkSingleBlank(currentNum);
+        }
+      }
+    }
+
+    function focusNextUnsolvedBlank(fromNum, totalBlanks) {
+      for (let i = fromNum + 1; i <= totalBlanks; i++) {
+        if (state.blankStatus[i] !== 'correct') {
+          const el = document.getElementById(`blank-${i}`);
+          if (el) { el.focus(); return; }
+        }
+      }
+      for (let i = 1; i < fromNum; i++) {
+        if (state.blankStatus[i] !== 'correct') {
+          const el = document.getElementById(`blank-${i}`);
+          if (el) { el.focus(); return; }
         }
       }
     }
 
     /**
      * ============================================================================
-     * 6. CHẤM ĐIỂM & XỬ LÝ 2 TRƯỜNG HỢP (SAI BẤT KỲ CÂU NÀO vs ĐÚNG HẾT 100%)
+     * 6. CHẤM ĐIỂM NGAY TỪNG CÂU (TỪNG CHỖ TRỐNG)
+     * - Nếu ĐÚNG: Khóa đáp án xanh, khen ngợi & giải thích, tự nhảy sang ô tiếp theo.
+     *   Khi tất cả các ô đều đúng -> tự động chúc mừng & mở Bước 2 viết lại đoạn văn.
+     * - Nếu SAI: Hiển thị đáp án đúng + giải thích, XÓA ô vừa nhập và focus lại ngay
+     *   để học sinh làm lại câu đó cho đến khi đúng.
      * ============================================================================
      */
-    function gradeFillAnswers() {
+    function checkSingleBlank(num) {
       const unit = UNITS_DATA[state.unitId];
       const blanks = unit.segments.filter(s => s.type === 'blank');
+      const blankObj = blanks.find(b => b.num === num);
+      if (!blankObj) return;
 
-      const results = blanks.map(b => {
-        const rawUser = state.userInputs[b.num] || '';
-        const normUser = normalizeAnswer(rawUser);
-        const isCorrect = normUser.length > 0 && b.answers.some(ans => normalizeAnswer(ans) === normUser);
+      const rawUser = state.userInputs[num] || '';
+      const normUser = normalizeAnswer(rawUser);
+      const isCorrect = normUser.length > 0 && blankObj.answers.some(ans => normalizeAnswer(ans) === normUser);
 
-        return {
-          num: b.num,
-          userAnswer: rawUser.trim(),
-          correctAnswer: b.answers[0],
-          hint: b.hint,
-          explanation: b.explanation,
-          isCorrect
-        };
-      });
+      state.activeFeedbackNum = num;
+      state.blankFeedback[num] = {
+        num,
+        isCorrect,
+        userAnswer: rawUser.trim(),
+        correctAnswer: blankObj.answers[0],
+        hint: blankObj.hint,
+        explanation: blankObj.explanation
+      };
 
-      state.evaluation = results;
-      const allCorrect = results.every(r => r.isCorrect);
-
-      if (allCorrect) {
+      if (isCorrect) {
+        state.blankStatus[num] = 'correct';
+        state.userInputs[num] = blankObj.answers[0];
         playSuccessSound();
-        fireConfetti();
-        state.screen = 'mastered_rewrite';
-        renderMasteredAndRewriteScreen();
+
+        // Kiểm tra xem đã đúng hết 100% tất cả các ô chưa
+        const allSolved = blanks.every(b => state.blankStatus[b.num] === 'correct');
+        if (allSolved) {
+          fireConfetti();
+          state.screen = 'mastered_rewrite';
+          renderMasteredAndRewriteScreen();
+          return;
+        }
+
+        renderFillScreen();
+        setTimeout(() => focusNextUnsolvedBlank(num, blanks.length), 60);
       } else {
+        // SAI: Đánh dấu sai, XÓA đáp án trong ô nhập để bắt buộc làm lại ngay câu này
+        state.blankStatus[num] = 'wrong';
+        state.userInputs[num] = '';
         playRetrySound();
-        state.screen = 'wrong_review';
-        renderWrongReviewScreen();
+
+        renderFillScreen();
+        setTimeout(() => {
+          const inputEl = document.getElementById(`blank-${num}`);
+          if (inputEl) inputEl.focus();
+        }, 60);
       }
     }
 
     /**
-     * TRƯỜNG HỢP A: CÓ ÍT NHẤT 1 CÂU SAI
-     * - Chỉ rõ câu nào đúng, câu nào sai.
-     * - Cung cấp đáp án đúng + giải thích nghĩa tiếng Việt & cách dùng.
-     * - Bắt buộc nhấn "Làm lại từ đầu" -> xóa màn hình làm bài cũ, đưa ra lại đề bài của Unit đó.
-     */
-    function renderWrongReviewScreen() {
-      const unit = UNITS_DATA[state.unitId];
-      const root = document.getElementById('app-root');
-      const results = state.evaluation;
-      const correctCount = results.filter(r => r.isCorrect).length;
-      const wrongCount = results.length - correctCount;
-
-      const itemsHtml = results.map(r => {
-        if (r.isCorrect) {
-          return `
-            <div class="p-4 rounded-2xl border border-emerald-200 bg-emerald-50/70 flex items-start justify-between gap-3">
-              <div class="flex items-start gap-3">
-                <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${r.num}</span>
-                <div>
-                  <div class="text-sm font-bold text-emerald-900">
-                    Đúng: <span class="underline decoration-emerald-500">${escapeHtml(r.correctAnswer)}</span>
-                    <span class="text-xs font-normal text-emerald-700 ml-1">(${r.hint})</span>
-                  </div>
-                  <p class="text-xs text-slate-600 mt-1">${r.explanation}</p>
-                </div>
-              </div>
-              <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold shrink-0">✓ Đúng</span>
-            </div>
-          `;
-        } else {
-          return `
-            <div class="p-4 rounded-2xl border-2 border-rose-300 bg-rose-50/80 flex items-start justify-between gap-3">
-              <div class="flex items-start gap-3">
-                <span class="w-7 h-7 rounded-lg bg-rose-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${r.num}</span>
-                <div>
-                  <div class="text-sm font-bold text-rose-900">
-                    Chưa chính xác! <span class="text-xs font-medium text-slate-600">(Gợi ý: ${r.hint})</span>
-                  </div>
-                  <div class="mt-1.5 text-xs sm:text-sm space-y-1">
-                    <div class="text-rose-700">
-                      • Em đã điền: <span class="font-bold line-through">${r.userAnswer ? escapeHtml(r.userAnswer) : '(Bỏ trống)'}</span>
-                    </div>
-                    <div class="text-emerald-800 font-semibold">
-                      • Đáp án đúng: <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 font-extrabold">${escapeHtml(r.correctAnswer)}</span>
-                    </div>
-                  </div>
-                  <div class="mt-2 p-2.5 rounded-xl bg-white/90 border border-rose-200 text-xs text-slate-700 leading-relaxed">
-                    <strong>Giải thích &amp; cách dùng:</strong> ${r.explanation}
-                  </div>
-                </div>
-              </div>
-              <span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-bold shrink-0">✕ Sai</span>
-            </div>
-          `;
-        }
-      }).join('');
-
-      root.innerHTML = `
-        <div class="animate-fade-up max-w-4xl mx-auto">
-          <div class="bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-8 shadow-sm">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 mb-6 border-b border-slate-100">
-              <div>
-                <span class="inline-block px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-extrabold mb-2">
-                  KẾT QUẢ KIỂM TRA • CHƯA ĐẠT 100%
-                </span>
-                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">
-                  Cố lên nào! Em làm đúng ${correctCount}/${results.length} chỗ trống (còn ${wrongCount} câu sai)
-                </h2>
-                <p class="text-sm text-slate-600 mt-1">
-                  Hãy đọc kỹ đáp án đúng và giải thích bên dưới, sau đó bấm <strong>"Xóa bài cũ &amp; Làm lại từ đầu"</strong> để chinh phục 100% nhé!
-                </p>
-              </div>
-            </div>
-
-            <!-- Danh sách chi tiết từng câu đúng / sai -->
-            <div class="space-y-3">
-              ${itemsHtml}
-            </div>
-
-            <!-- Nút bắt buộc làm lại từ đầu -->
-            <div class="mt-8 pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
-              <span class="text-xs font-semibold text-rose-700">
-                * Quy tắc: Phải điền đúng 100% tất cả các chỗ trống mới mở khóa bước viết lại đoạn văn.
-              </span>
-              <button onclick="openUnitBox('${unit.id}', true)" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-sm sm:text-base shadow-md transition-all flex items-center justify-center gap-2">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.3">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                </svg>
-                <span>Xóa bài cũ &amp; Làm lại từ đầu</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      `;
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    /**
-     * TRƯỜNG HỢP B: ĐÚNG HẾT 100%
+     * HOÀN THÀNH 100% TẤT CẢ CÁC CÂU:
      * - Chúc mừng nồng nhiệt.
      * - Giải thích ngắn gọn nghĩa tiếng Việt của toàn bộ các cụm từ vừa điền để khắc sâu kiến thức.
      * - Yêu cầu học sinh thử thách viết lại toàn bộ đoạn văn đó từ trí nhớ.
@@ -903,15 +923,15 @@
     function renderMasteredAndRewriteScreen() {
       const unit = UNITS_DATA[state.unitId];
       const root = document.getElementById('app-root');
-      const results = state.evaluation;
+      const blanks = unit.segments.filter(s => s.type === 'blank');
 
-      const vocabGlossaryHtml = results.map(r => `
+      const vocabGlossaryHtml = blanks.map(b => `
         <div class="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200/80 flex items-start gap-2.5">
-          <span class="w-6 h-6 rounded-md bg-emerald-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${r.num}</span>
+          <span class="w-6 h-6 rounded-md bg-emerald-600 text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${b.num}</span>
           <div class="text-xs sm:text-sm">
-            <span class="font-extrabold text-emerald-950">${escapeHtml(r.correctAnswer)}</span>
-            <span class="text-slate-600"> → ${r.hint}.</span>
-            <div class="text-xs text-slate-500 mt-0.5">${r.explanation}</div>
+            <span class="font-extrabold text-emerald-950">${escapeHtml(b.answers[0])}</span>
+            <span class="text-slate-600"> → ${b.hint}.</span>
+            <div class="text-xs text-slate-500 mt-0.5">${b.explanation}</div>
           </div>
         </div>
       `).join('');
@@ -926,13 +946,13 @@
               </div>
               <div>
                 <span class="inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold mb-1.5">
-                  HOÀN THÀNH XUẤT SẮC 100% (${results.length}/${results.length} CÂU ĐÚNG)
+                  HOÀN THÀNH XUẤT SẮC 100% (${blanks.length}/${blanks.length} CÂU ĐÚNG)
                 </span>
                 <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">
-                  Chúc mừng em! Em đã điền chính xác toàn bộ ${unit.title}!
+                  Chúc mừng em! Em đã chinh phục toàn bộ ${unit.title}!
                 </h2>
                 <p class="text-sm text-slate-600 mt-1.5">
-                  Trước khi bước vào thử thách cuối cùng, hãy lướt nhanh qua ý nghĩa của toàn bộ <strong>${results.length} cụm từ</strong> vừa điền để khắc sâu vào trí nhớ nhé:
+                  Trước khi bước vào thử thách cuối cùng, hãy lướt nhanh qua ý nghĩa của toàn bộ <strong>${blanks.length} cụm từ</strong> vừa điền để khắc sâu vào trí nhớ nhé:
                 </p>
               </div>
             </div>
