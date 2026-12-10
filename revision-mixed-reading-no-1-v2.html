@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>[revision mixed reading no 1]</title>
+  <style>
+    :root {
+      --bg-cream: #fdfbf7;
+      --bg-lavender: #f3effb;
+      --bg-mint: #eaf6f1;
+      --bg-peach: #fff1e8;
+      --bg-sky: #ebf5fc;
+      --bg-rose: #fdecef;
+      --card-bg: rgba(255, 255, 255, 0.92);
+      --text-main: #2d3142;
+      --text-muted: #6c7288;
+      --accent-purple: #8b7ae8;
+      --accent-purple-dark: #6d59d6;
+      --accent-mint: #34a87a;
+      --accent-rose: #e05a70;
+      --accent-amber: #e69b24;
+      --highlight-yellow: #fff066;
+      --border-soft: #e6e2f0;
+      --shadow-card: 0 14px 36px rgba(109, 89, 214, 0.08);
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background:
+        radial-gradient(circle at 12% 15%, var(--bg-lavender) 0%, transparent 45%),
+        radial-gradient(circle at 88% 18%, var(--bg-mint) 0%, transparent 45%),
+        radial-gradient(circle at 82% 88%, var(--bg-peach) 0%, transparent 45%),
+        radial-gradient(circle at 18% 85%, var(--bg-sky) 0%, transparent 45%),
+        var(--bg-cream);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 20px 14px 48px;
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    .app-shell {
+      max-width: 820px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .top-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding: 14px 20px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(8px);
+    }
+
+    .game-title {
+      font-size: 1.18rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--accent-purple-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mode-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--bg-lavender);
+      color: var(--accent-purple-dark);
+      border: 1px solid #dcd3f7;
+    }
+
+    .mode-badge.review {
+      background: var(--bg-peach);
+      color: #b85d19;
+      border-color: #f7d4b7;
+    }
+
+    .progress-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .progress-text {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 10px;
+      background: #ece8f5;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-purple), #5ec29b);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 24px 22px;
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(8px);
+    }
+
+    @media (min-width: 640px) {
+      .card {
+        padding: 30px 32px;
+      }
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 640px) {
+      .meta-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .meta-pill {
+      background: var(--bg-cream);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      padding: 10px 13px;
+    }
+
+    .meta-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .meta-value {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .definition-box {
+      background: var(--bg-sky);
+      border: 1px solid #cde5f7;
+      border-left: 5px solid #59a5d8;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 20px;
+    }
+
+    .definition-title {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #2f6f9e;
+      margin-bottom: 4px;
+    }
+
+    .definition-text {
+      font-size: 1.02rem;
+      font-weight: 500;
+      color: var(--text-main);
+    }
+
+    .phrase-box {
+      background: var(--bg-lavender);
+      border: 1.5px solid #dcd3f7;
+      border-radius: var(--radius-md);
+      padding: 20px 18px;
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .phrase-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-purple-dark);
+      margin-bottom: 8px;
+    }
+
+    .phrase-display {
+      font-size: 1.28rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.75;
+      word-break: break-word;
+    }
+
+    @media (min-width: 640px) {
+      .phrase-display {
+        font-size: 1.42rem;
+      }
+    }
+
+    .word-blank {
+      display: inline-block;
+      width: 170px;
+      height: 1.45em;
+      padding: 0 14px;
+      margin: 0 6px;
+      border-bottom: 3px solid var(--accent-purple-dark);
+      background: rgba(255, 240, 102, 0.55);
+      border-radius: 7px;
+      vertical-align: -0.25em;
+    }
+
+    .hl-yellow {
+      background-color: var(--highlight-yellow);
+      color: #1f2230;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-weight: 800;
+      box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.08);
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .answer-input {
+      flex: 1 1 240px;
+      padding: 14px 18px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text-main);
+      background: #ffffff;
+      border: 2px solid #d5cee8;
+      border-radius: var(--radius-md);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .answer-input:focus {
+      border-color: var(--accent-purple);
+      box-shadow: 0 0 0 4px rgba(139, 122, 232, 0.16);
+    }
+
+    .answer-input:disabled {
+      background: #f7f6fb;
+      color: var(--text-muted);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 13px 22px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      border: none;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.2s ease, background-color 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-purple), var(--accent-purple-dark));
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(109, 89, 214, 0.25);
+    }
+
+    .btn-primary:hover {
+      opacity: 0.95;
+    }
+
+    .btn-secondary {
+      background: var(--bg-lavender);
+      color: var(--accent-purple-dark);
+      border: 1px solid #d7cdf5;
+    }
+
+    .btn-secondary:hover {
+      background: #e7e0fa;
+    }
+
+    .btn-audio {
+      background: var(--bg-mint);
+      color: #1f7a56;
+      border: 1px solid #bce6d5;
+      padding: 8px 14px;
+      font-size: 0.88rem;
+      border-radius: var(--radius-sm);
+    }
+
+    .btn-audio:hover {
+      background: #d7f0e6;
+    }
+
+    .shortcut-hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-align: right;
+    }
+
+    kbd {
+      background: #f1eff7;
+      border: 1px solid #d5cfe6;
+      border-radius: 5px;
+      padding: 1px 6px;
+      font-size: 0.78rem;
+      font-family: inherit;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .feedback-panel {
+      margin-top: 18px;
+      padding: 20px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid transparent;
+      animation: fadeSlideIn 0.25s ease;
+    }
+
+    .feedback-panel.correct {
+      background: var(--bg-mint);
+      border-color: #9dd9c1;
+    }
+
+    .feedback-panel.wrong {
+      background: var(--bg-rose);
+      border-color: #f5bcc6;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .feedback-status {
+      font-size: 1.1rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .feedback-panel.correct .feedback-status {
+      color: #1c7552;
+    }
+
+    .feedback-panel.wrong .feedback-status {
+      color: #b8334a;
+    }
+
+    .compare-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .compare-box {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      border-radius: var(--radius-sm);
+      padding: 10px 13px;
+    }
+
+    .compare-label {
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .compare-val {
+      font-size: 0.98rem;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .full-phrase-card {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(0, 0, 0, 0.07);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .full-phrase-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .full-phrase-text {
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .ipa-text {
+      font-size: 0.95rem;
+      color: var(--accent-purple-dark);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .example-text {
+      font-size: 0.94rem;
+      color: var(--text-muted);
+      font-style: italic;
+      border-top: 1px dashed #e2deec;
+      padding-top: 8px;
+    }
+
+    .next-row {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 8px;
+    }
+
+    .summary-card {
+      text-align: center;
+    }
+
+    .score-circle {
+      width: 148px;
+      height: 148px;
+      margin: 18px auto;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--bg-lavender), var(--bg-mint));
+      border: 4px solid var(--accent-purple);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 24px rgba(109, 89, 214, 0.14);
+    }
+
+    .score-main {
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: var(--accent-purple-dark);
+      line-height: 1.1;
+    }
+
+    .score-sub {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .summary-detail {
+      font-size: 1.02rem;
+      color: var(--text-main);
+      margin-bottom: 22px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="app-shell">
+    <header class="top-header">
+      <div class="game-title">
+        <span>✨ [revision mixed reading no 1]</span>
+      </div>
+      <div id="mode-badge" class="mode-badge">Round 1: Main Test</div>
+      <div class="progress-box">
+        <span id="progress-text" class="progress-text">Question 1 / 28</span>
+        <div class="progress-track">
+          <div id="progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+    </header>
+
+    <main id="quiz-view" class="card">
+      <div class="meta-grid">
+        <div class="meta-pill">
+          <div class="meta-label">Part of Speech / Category</div>
+          <div id="meta-pos" class="meta-value">Idiom</div>
+        </div>
+        <div class="meta-pill">
+          <div class="meta-label">Words to Fill</div>
+          <div id="meta-count" class="meta-value">1 word</div>
+        </div>
+        <div class="meta-pill">
+          <div class="meta-label">Letters in Missing Word</div>
+          <div id="meta-letters" class="meta-value">6 letters</div>
+        </div>
+        <div class="meta-pill">
+          <div class="meta-label">Starting Letter</div>
+          <div id="meta-start" class="meta-value">S...</div>
+        </div>
+      </div>
+
+      <section class="definition-box">
+        <div class="definition-title">English Definition / Meaning (of the whole phrase)</div>
+        <div id="definition-text" class="definition-text"></div>
+      </section>
+
+      <section class="phrase-box">
+        <div class="phrase-label">Target Phrase with Blank (1 missing word)</div>
+        <div id="phrase-display" class="phrase-display"></div>
+      </section>
+
+      <div class="input-group">
+        <div class="input-row">
+          <input
+            id="answer-input"
+            type="text"
+            class="answer-input"
+            placeholder="Type the single missing word..."
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+          />
+          <button id="check-btn" type="button" class="btn btn-primary">Check Answer</button>
+        </div>
+        <div class="shortcut-hint">
+          Press <kbd>Enter</kbd> to check • Press <kbd>Enter</kbd> again for next question
+        </div>
+      </div>
+
+      <section id="feedback-panel" class="feedback-panel hidden" aria-live="polite">
+        <div id="feedback-status" class="feedback-status"></div>
+
+        <div class="compare-row">
+          <div class="compare-box">
+            <div class="compare-label">Your Answer</div>
+            <div id="user-answer-display" class="compare-val"></div>
+          </div>
+          <div class="compare-box">
+            <div class="compare-label">Expected Answer</div>
+            <div id="expected-answer-display" class="compare-val"></div>
+          </div>
+        </div>
+
+        <div class="full-phrase-card">
+          <div class="full-phrase-top">
+            <div id="full-phrase-text" class="full-phrase-text"></div>
+            <button id="replay-audio-btn" type="button" class="btn btn-audio">🔊 Listen Again</button>
+          </div>
+          <div id="ipa-text" class="ipa-text"></div>
+          <div id="example-text" class="example-text"></div>
+        </div>
+
+        <div class="next-row">
+          <button id="next-btn" type="button" class="btn btn-primary">Next Question →</button>
+        </div>
+      </section>
+    </main>
+
+    <section id="summary-view" class="card summary-card hidden">
+      <div class="mode-badge" style="margin-bottom: 10px;">Completed!</div>
+      <h2 style="font-size: 1.5rem; color: var(--accent-purple-dark);">Round 1 Official Score</h2>
+
+      <div class="score-circle">
+        <div id="score-10" class="score-main">10.0</div>
+        <div class="score-sub">/ 10 scale</div>
+      </div>
+
+      <p id="summary-detail" class="summary-detail"></p>
+
+      <button id="restart-btn" type="button" class="btn btn-secondary">🔀 Play Again (Shuffle)</button>
+    </section>
+  </div>
+
+  <script>
+    const VOCAB_DATA = [
+      {
+        id: 1,
+        category: "Idiom / Collocation",
+        fullPhrase: "set / fix one's sights on (doing) sth",
+        speechPhrase: "set one's sights on doing something",
+        answer: "sights",
+        accepted: ["sights"],
+        ipa: "/set wʌnz saɪts ɒn ˈduːɪŋ ˈsʌmθɪŋ/",
+        definition: "To decide to achieve a particular goal and focus all one's determination on it.",
+        example: "Upon escaping from prison, he set his sights on exacting revenge against those who betrayed him.",
+        renderBlank: () => `set / fix one's <span class="word-blank"></span> on (doing) sth`,
+        renderHighlighted: () => `set / fix one's <span class="hl-yellow">sights</span> on (doing) sth`
+      },
+      {
+        id: 2,
+        category: "Idiom",
+        fullPhrase: "serve one's time",
+        speechPhrase: "serve one's time",
+        answer: "serve",
+        accepted: ["serve"],
+        ipa: "/sɜːv wʌnz taɪm/",
+        definition: "To spend a designated period in prison as punishment for a crime.",
+        example: "After serving his seven-year sentence, he returned to France under an assumed identity.",
+        renderBlank: () => `<span class="word-blank"></span> one's time`,
+        renderHighlighted: () => `<span class="hl-yellow">serve</span> one's time`
+      },
+      {
+        id: 3,
+        category: "Idiom",
+        fullPhrase: "take the law into one's own hands",
+        speechPhrase: "take the law into one's own hands",
+        answer: "hands",
+        accepted: ["hands"],
+        ipa: "/teɪk ðə lɔː ˈɪntə wʌnz əʊn hændz/",
+        definition: "To punish someone or right a wrong oneself rather than relying on the legal system.",
+        example: "Frustrated by judicial corruption, he took the law into his own hands to punish his accusers.",
+        renderBlank: () => `take the law into one's own <span class="word-blank"></span>`,
+        renderHighlighted: () => `take the law into one's own <span class="hl-yellow">hands</span>`
+      },
+      {
+        id: 4,
+        category: "Phrasal Verb",
+        fullPhrase: "track / hunt sb down",
+        speechPhrase: "track somebody down",
+        answer: "down",
+        accepted: ["down"],
+        ipa: "/træk / hʌnt ˈsʌmbədi daʊn/",
+        definition: "To pursue and find someone after a long, determined search.",
+        example: "He systematically tracked down his three former friends across the country.",
+        renderBlank: () => `track / hunt sb <span class="word-blank"></span>`,
+        renderHighlighted: () => `track / hunt sb <span class="hl-yellow">down</span>`
+      },
+      {
+        id: 5,
+        category: "Collocation",
+        fullPhrase: "exact revenge (on sb)",
+        speechPhrase: "exact revenge on somebody",
+        answer: "exact",
+        accepted: ["exact"],
+        ipa: "/ɪɡˈzækt rɪˈvendʒ ɒn ˈsʌmbədi/",
+        definition: "To inflict punishment or retaliation on someone in return for an injury or wrong.",
+        example: "Determined to settle the score, the protagonist exacted his revenge on each conspirator.",
+        renderBlank: () => `<span class="word-blank"></span> revenge (on sb)`,
+        renderHighlighted: () => `<span class="hl-yellow">exact</span> revenge (on sb)`
+      },
+      {
+        id: 6,
+        category: "Proverb",
+        fullPhrase: "truth is stranger than fiction",
+        speechPhrase: "truth is stranger than fiction",
+        answer: "stranger",
+        accepted: ["stranger"],
+        ipa: "/truːθ ɪz ˈstreɪndʒə ðæn ˈfɪkʃn/",
+        definition: "Real-life events are often more bizarre and improbable than invented stories.",
+        example: "Given how closely Picaud's life mirrored the novel, it seems truth is truly stranger than fiction.",
+        renderBlank: () => `truth is <span class="word-blank"></span> than fiction`,
+        renderHighlighted: () => `truth is <span class="hl-yellow">stranger</span> than fiction`
+      },
+      {
+        id: 7,
+        category: "Verb Phrase",
+        fullPhrase: "tout sth",
+        speechPhrase: "tout something",
+        answer: "tout",
+        accepted: ["tout"],
+        ipa: "/taʊt ˈsʌmθɪŋ/",
+        definition: "To publicly praise, promote, or boast about the value or importance of something.",
+        example: "Pundits frequently tout the nation's Arctic sovereignty while warning of foreign encroachment.",
+        renderBlank: () => `<span class="word-blank"></span> sth`,
+        renderHighlighted: () => `<span class="hl-yellow">tout</span> sth`
+      },
+      {
+        id: 8,
+        category: "Idiom",
+        fullPhrase: "give sb the cold shoulder",
+        speechPhrase: "give somebody the cold shoulder",
+        answer: "shoulder",
+        accepted: ["shoulder"],
+        ipa: "/ɡɪv ˈsʌmbədi ðə kəʊld ˈʃəʊldə/",
+        definition: "To intentionally ignore, snub, or treat someone in an unfriendly manner.",
+        example: "The administration consistently gave Moscow the cold shoulder during diplomatic summits.",
+        renderBlank: () => `give sb the cold <span class="word-blank"></span>`,
+        renderHighlighted: () => `give sb the cold <span class="hl-yellow">shoulder</span>`
+      },
+      {
+        id: 9,
+        category: "Collocation / Idiom",
+        fullPhrase: "stake a/the claim (on/to sth)",
+        speechPhrase: "stake a claim on something",
+        answer: "claim",
+        accepted: ["claim"],
+        ipa: "/steɪk ə / ðə kleɪm ɒn / tuː ˈsʌmθɪŋ/",
+        definition: "To assert one's right, ownership, or entitlement to something.",
+        example: "Northern nations are deploying icebreakers to stake their claim on untapped Arctic oil reserves.",
+        renderBlank: () => `stake a/the <span class="word-blank"></span> (on/to sth)`,
+        renderHighlighted: () => `stake a/the <span class="hl-yellow">claim</span> (on/to sth)`
+      },
+      {
+        id: 10,
+        category: "Idiom",
+        fullPhrase: "be cut from the same cloth",
+        speechPhrase: "be cut from the same cloth",
+        answer: "cloth",
+        accepted: ["cloth"],
+        ipa: "/bi kʌt frɒm ðə seɪm klɒθ/",
+        definition: "To share the exact same character, background, values, or traits.",
+        example: "The hotel's loyal clientele are cut from the same cloth: traditional, eccentric, and fiercely private.",
+        renderBlank: () => `be cut from the same <span class="word-blank"></span>`,
+        renderHighlighted: () => `be cut from the same <span class="hl-yellow">cloth</span>`
+      },
+      {
+        id: 11,
+        category: "Phrasal Verb",
+        fullPhrase: "pass for sth",
+        speechPhrase: "pass for something",
+        answer: "pass",
+        accepted: ["pass"],
+        ipa: "/pɑːs fɔː ˈsʌmθɪŋ/",
+        definition: "To be accepted or regarded as something (often inaccurately or superficially).",
+        example: "The narrator has little tolerance for the casual insolence that passes for egalitarianism today.",
+        renderBlank: () => `<span class="word-blank"></span> for sth`,
+        renderHighlighted: () => `<span class="hl-yellow">pass</span> for sth`
+      },
+      {
+        id: 12,
+        category: "Idiom",
+        fullPhrase: "rub shoulders with sb",
+        speechPhrase: "rub shoulders with somebody",
+        answer: "rub",
+        accepted: ["rub"],
+        ipa: "/rʌb ˈʃəʊldəz wɪð ˈsʌmbədi/",
+        definition: "To socialize, mix, or associate closely with people (often famous or influential).",
+        example: "Unlike trendy resorts, the inn is not a place where guests go to rub shoulders with celebrities.",
+        renderBlank: () => `<span class="word-blank"></span> shoulders with sb`,
+        renderHighlighted: () => `<span class="hl-yellow">rub</span> shoulders with sb`
+      },
+      {
+        id: 13,
+        category: "Idiom",
+        fullPhrase: "play fast and loose with sb/sth",
+        speechPhrase: "play fast and loose with somebody or something",
+        answer: "loose",
+        accepted: ["loose"],
+        ipa: "/pleɪ fɑːst ənd luːs wɪð ˈsʌmbədi / ˈsʌmθɪŋ/",
+        definition: "To behave recklessly, irresponsibly, or deceitfully toward someone or rules.",
+        example: "Establishments that play fast and loose with guest privacy quickly lose discerning customers.",
+        renderBlank: () => `play fast and <span class="word-blank"></span> with sb/sth`,
+        renderHighlighted: () => `play fast and <span class="hl-yellow">loose</span> with sb/sth`
+      },
+      {
+        id: 14,
+        category: "Idiom",
+        fullPhrase: "keep each other at arm's length",
+        speechPhrase: "keep each other at arm's length",
+        answer: "length",
+        accepted: ["length"],
+        ipa: "/kiːp iːtʃ ˈʌðə æt ɑːmz leŋθ/",
+        definition: "To maintain polite emotional or physical distance; to avoid close intimacy.",
+        example: "Long-standing guests maintain an unspoken pact to keep each other at arm's length in the hallways.",
+        renderBlank: () => `keep each other at arm's <span class="word-blank"></span>`,
+        renderHighlighted: () => `keep each other at arm's <span class="hl-yellow">length</span>`
+      },
+      {
+        id: 15,
+        category: "Collocation / Idiom",
+        fullPhrase: "bow to fads / pressure",
+        speechPhrase: "bow to fads or pressure",
+        answer: "bow",
+        accepted: ["bow"],
+        ipa: "/baʊ tuː fædz / ˈpreʃə/",
+        definition: "To yield or conform to passing trends or external demands.",
+        example: "The proprietors steadfastly refuse to bow to contemporary hospitality fads.",
+        renderBlank: () => `<span class="word-blank"></span> to fads / pressure`,
+        renderHighlighted: () => `<span class="hl-yellow">bow</span> to fads / pressure`
+      },
+      {
+        id: 16,
+        category: "Idiom",
+        fullPhrase: "jump on the bandwagon",
+        speechPhrase: "jump on the bandwagon",
+        answer: "bandwagon",
+        accepted: ["bandwagon"],
+        ipa: "/dʒʌmp ɒn ðə ˈbændwæɡən/",
+        definition: "To join a popular trend or activity once it is already successful.",
+        example: "Rather than jumping on the bandwagon of boutique renovations, the hotel preserved its classic charm.",
+        renderBlank: () => `jump on the <span class="word-blank"></span>`,
+        renderHighlighted: () => `jump on the <span class="hl-yellow">bandwagon</span>`
+      },
+      {
+        id: 17,
+        category: "Idiom",
+        fullPhrase: "swim against the tide",
+        speechPhrase: "swim against the tide",
+        answer: "tide",
+        accepted: ["tide"],
+        ipa: "/swɪm əˈɡenst ðə taɪd/",
+        definition: "To act or think in opposition to prevailing opinions, trends, or conventions.",
+        example: "By prioritizing quiet solitude over forced cheerfulness, the hotel is proudly swimming against the tide.",
+        renderBlank: () => `swim against the <span class="word-blank"></span>`,
+        renderHighlighted: () => `swim against the <span class="hl-yellow">tide</span>`
+      },
+      {
+        id: 18,
+        category: "Idiom",
+        fullPhrase: "move the goalposts",
+        speechPhrase: "move the goalposts",
+        answer: "goalposts",
+        accepted: ["goalposts"],
+        ipa: "/muːv ðə ˈɡəʊlpəʊsts/",
+        definition: "To unfairly change the rules or criteria while a process is already underway.",
+        example: "Critics accused management of moving the goalposts whenever staff met performance targets.",
+        renderBlank: () => `move the <span class="word-blank"></span>`,
+        renderHighlighted: () => `move the <span class="hl-yellow">goalposts</span>`
+      },
+      {
+        id: 19,
+        category: "Time Expression",
+        fullPhrase: "for months on end",
+        speechPhrase: "for months on end",
+        answer: "end",
+        accepted: ["end"],
+        ipa: "/fɔː mʌnθs ɒn end/",
+        definition: "Continuously for many months without interruption.",
+        example: "Solo sailors often endure isolation and freezing gales for months on end.",
+        renderBlank: () => `for months on <span class="word-blank"></span>`,
+        renderHighlighted: () => `for months on <span class="hl-yellow">end</span>`
+      },
+      {
+        id: 20,
+        category: "Idiom / Noun Phrase",
+        fullPhrase: "the lesser of two evils",
+        speechPhrase: "the lesser of two evils",
+        answer: "lesser",
+        accepted: ["lesser"],
+        ipa: "/ðə ˈlesə əv tuː ˈiːvlz/",
+        definition: "The less unpleasant or harmful of two undesirable choices or threats.",
+        example: "Because it is conspicuous and slow to inject venom, the coral snake is the lesser of two evils.",
+        renderBlank: () => `the <span class="word-blank"></span> of two evils`,
+        renderHighlighted: () => `the <span class="hl-yellow">lesser</span> of two evils`
+      },
+      {
+        id: 21,
+        category: "Idiom",
+        fullPhrase: "jump through hoops",
+        speechPhrase: "jump through hoops",
+        answer: "hoops",
+        accepted: ["hoops"],
+        ipa: "/dʒʌmp θruː huːps/",
+        definition: "To go through a series of complicated, tedious, or bureaucratic procedures.",
+        example: "Applicants today must jump through countless bureaucratic hoops to obtain permanent residency.",
+        renderBlank: () => `jump through <span class="word-blank"></span>`,
+        renderHighlighted: () => `jump through <span class="hl-yellow">hoops</span>`
+      },
+      {
+        id: 22,
+        category: "Phrasal Verb / Idiom",
+        fullPhrase: "tip sb off",
+        speechPhrase: "tip somebody off",
+        answer: "tip",
+        accepted: ["tip"],
+        ipa: "/tɪp ˈsʌmbədi ɒf/",
+        definition: "To give someone a secret warning, hint, or inside information.",
+        example: "The dilapidated apartment should have tipped him off that his brother was struggling financially.",
+        renderBlank: () => `<span class="word-blank"></span> sb off`,
+        renderHighlighted: () => `<span class="hl-yellow">tip</span> sb off`
+      },
+      {
+        id: 23,
+        category: "Idiom",
+        fullPhrase: "take sth in one's stride",
+        speechPhrase: "take something in one's stride",
+        answer: "stride",
+        accepted: ["stride"],
+        ipa: "/teɪk ˈsʌmθɪŋ ɪn wʌnz straɪd/",
+        definition: "To deal with a difficult or unpleasant situation calmly without letting it upset one.",
+        example: "Despite discovering his brother had no job lined up for him, he took the setback in his stride.",
+        renderBlank: () => `take sth in one's <span class="word-blank"></span>`,
+        renderHighlighted: () => `take sth in one's <span class="hl-yellow">stride</span>`
+      },
+      {
+        id: 24,
+        category: "Idiom",
+        fullPhrase: "drop a bombshell",
+        speechPhrase: "drop a bombshell",
+        answer: "bombshell",
+        accepted: ["bombshell"],
+        ipa: "/drɒp ə ˈbɒmʃel/",
+        definition: "To announce shocking, unexpected, and usually unwelcome news.",
+        example: "Their relationship was briefly strained after his brother dropped the bombshell about being broke.",
+        renderBlank: () => `drop a <span class="word-blank"></span>`,
+        renderHighlighted: () => `drop a <span class="hl-yellow">bombshell</span>`
+      },
+      {
+        id: 25,
+        category: "Noun Phrase / Idiom",
+        fullPhrase: "bed and board",
+        speechPhrase: "bed and board",
+        answer: "board",
+        accepted: ["board"],
+        ipa: "/bed ənd bɔːd/",
+        definition: "Sleeping accommodation and meals provided together.",
+        example: "His brother agreed to provide him with temporary bed and board until he found work.",
+        renderBlank: () => `bed and <span class="word-blank"></span>`,
+        renderHighlighted: () => `bed and <span class="hl-yellow">board</span>`
+      },
+      {
+        id: 26,
+        category: "Idiom",
+        fullPhrase: "pull one's weight",
+        speechPhrase: "pull one's weight",
+        answer: "weight",
+        accepted: ["weight"],
+        ipa: "/pʊl wʌnz weɪt/",
+        definition: "To do one's fair share of work or financial contribution in a joint effort.",
+        example: "With the previous flatmate gone, he was expected to pull his weight and cover half the rent.",
+        renderBlank: () => `pull one's <span class="word-blank"></span>`,
+        renderHighlighted: () => `pull one's <span class="hl-yellow">weight</span>`
+      },
+      {
+        id: 27,
+        category: "Collocation",
+        fullPhrase: "seal one's success",
+        speechPhrase: "seal one's success",
+        answer: "seal",
+        accepted: ["seal"],
+        ipa: "/siːl wʌnz səkˈses/",
+        definition: "To guarantee or confirm someone's achievement of success.",
+        example: "Ultimately, resilience and interpersonal charm are what seal a founder's success.",
+        renderBlank: () => `<span class="word-blank"></span> one's success`,
+        renderHighlighted: () => `<span class="hl-yellow">seal</span> one's success`
+      },
+      {
+        id: 28,
+        category: "Idiom",
+        fullPhrase: "speak volumes (about sth)",
+        speechPhrase: "speak volumes about something",
+        answer: "volumes",
+        accepted: ["volumes"],
+        ipa: "/spiːk ˈvɒljuːmz əˈbaʊt ˈsʌmθɪŋ/",
+        definition: "To convey a great deal of meaning or evidence without needing words.",
+        example: "Even aside from economic metrics, the environmental benefits of electric rail speak volumes.",
+        renderBlank: () => `speak <span class="word-blank"></span> (about sth)`,
+        renderHighlighted: () => `speak <span class="hl-yellow">volumes</span> (about sth)`
+      }
+    ];
+
+    // Fisher-Yates shuffle
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function normalizeAnswer(str) {
+      return str
+        .toLowerCase()
+        .replace(/[’']/g, "'")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function getWordCountLabel() {
+      return "1 word";
+    }
+
+    function getLetterCountLabel(answer) {
+      const lettersOnly = answer.replace(/[^a-zA-Z]/g, "");
+      return lettersOnly.length === 1 ? "1 letter" : `${lettersOnly.length} letters`;
+    }
+
+    function getStartingLetterLabel(answer) {
+      const clean = answer.trim();
+      const firstChar = clean.charAt(0).toUpperCase();
+      return `${firstChar}...`;
+    }
+
+    // Web Audio API sound effects
+    let audioCtx = null;
+    function getAudioContext() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playCorrectSound() {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = [523.25, 659.25, 783.99]; // C5, E5, G5
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+        gain.gain.setValueAtTime(0.001, now + idx * 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.08 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.08 + 0.24);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + idx * 0.08);
+        osc.stop(now + idx * 0.08 + 0.25);
+      });
+    }
+
+    function playWrongSound() {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = [311.13, 261.63]; // Eb4 -> C4
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+        gain.gain.setValueAtTime(0.001, now + idx * 0.12);
+        gain.gain.exponentialRampToValueAtTime(0.09, now + idx * 0.12 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.12 + 0.25);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + idx * 0.12);
+        osc.stop(now + idx * 0.12 + 0.26);
+      });
+    }
+
+    // Confetti effect
+    const confettiCanvas = document.getElementById("confetti-canvas");
+    const confettiCtx = confettiCanvas.getContext("2d");
+    let confettiParticles = [];
+    let confettiAnimating = false;
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeConfetti);
+    resizeConfetti();
+
+    function launchConfetti() {
+      const colors = ["#8b7ae8", "#34a87a", "#f59e0b", "#ec4899", "#38bdf8", "#fde047"];
+      for (let i = 0; i < 85; i++) {
+        confettiParticles.push({
+          x: Math.random() * confettiCanvas.width,
+          y: -15 - Math.random() * 80,
+          w: 7 + Math.random() * 7,
+          h: 5 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vx: (Math.random() - 0.5) * 4.5,
+          vy: 2.5 + Math.random() * 4,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.22,
+          alpha: 1
+        });
+      }
+      if (!confettiAnimating) {
+        confettiAnimating = true;
+        requestAnimationFrame(updateConfetti);
+      }
+    }
+
+    function updateConfetti() {
+      confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiParticles.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vRot;
+        if (p.y > confettiCanvas.height - 60) {
+          p.alpha -= 0.025;
+        }
+        confettiCtx.save();
+        confettiCtx.globalAlpha = Math.max(0, p.alpha);
+        confettiCtx.translate(p.x, p.y);
+        confettiCtx.rotate(p.rot);
+        confettiCtx.fillStyle = p.color;
+        confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        confettiCtx.restore();
+      });
+
+      confettiParticles = confettiParticles.filter((p) => p.y < confettiCanvas.height + 30 && p.alpha > 0);
+      if (confettiParticles.length > 0) {
+        requestAnimationFrame(updateConfetti);
+      } else {
+        confettiAnimating = false;
+      }
+    }
+
+    // Web Speech API pronunciation (phrase only, sth -> something, sb -> somebody)
+    function formatForSpeech(text) {
+      return text
+        .replace(/\bsth\b/gi, "something")
+        .replace(/\bsb\b/gi, "somebody")
+        .replace(/\s*\/\s*/g, " or ")
+        .replace(/[()]/g, "")
+        .trim();
+    }
+
+    function speakPhrase(rawPhrase) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const spokenText = formatForSpeech(rawPhrase);
+      const utter = new SpeechSynthesisUtterance(spokenText);
+      utter.lang = "en-US";
+      utter.rate = 0.95;
+
+      const voices = window.speechSynthesis.getVoices();
+      const enVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith("en"));
+      if (enVoice) utter.voice = enVoice;
+
+      window.speechSynthesis.speak(utter);
+    }
+
+    // Game State
+    const totalQuestions = VOCAB_DATA.length;
+    let phase = "main"; // "main" | "review" | "finished"
+    let queue = [];
+    let currentIndex = 0;
+    let round1WrongIds = new Set();
+    let isAnswered = false;
+
+    // DOM Elements
+    const modeBadge = document.getElementById("mode-badge");
+    const progressText = document.getElementById("progress-text");
+    const progressFill = document.getElementById("progress-fill");
+    const quizView = document.getElementById("quiz-view");
+    const summaryView = document.getElementById("summary-view");
+    const metaPos = document.getElementById("meta-pos");
+    const metaCount = document.getElementById("meta-count");
+    const metaLetters = document.getElementById("meta-letters");
+    const metaStart = document.getElementById("meta-start");
+    const definitionText = document.getElementById("definition-text");
+    const phraseDisplay = document.getElementById("phrase-display");
+    const answerInput = document.getElementById("answer-input");
+    const checkBtn = document.getElementById("check-btn");
+    const feedbackPanel = document.getElementById("feedback-panel");
+    const feedbackStatus = document.getElementById("feedback-status");
+    const userAnswerDisplay = document.getElementById("user-answer-display");
+    const expectedAnswerDisplay = document.getElementById("expected-answer-display");
+    const fullPhraseText = document.getElementById("full-phrase-text");
+    const ipaText = document.getElementById("ipa-text");
+    const exampleText = document.getElementById("example-text");
+    const replayAudioBtn = document.getElementById("replay-audio-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const score10El = document.getElementById("score-10");
+    const summaryDetailEl = document.getElementById("summary-detail");
+    const restartBtn = document.getElementById("restart-btn");
+
+    function startNewGame() {
+      phase = "main";
+      queue = shuffleArray(VOCAB_DATA);
+      currentIndex = 0;
+      round1WrongIds = new Set();
+      isAnswered = false;
+
+      summaryView.classList.add("hidden");
+      quizView.classList.remove("hidden");
+      renderQuestion();
+    }
+
+    function getCurrentItem() {
+      return queue[currentIndex];
+    }
+
+    function updateHeaderProgress() {
+      if (phase === "main") {
+        modeBadge.textContent = "Round 1: Main Test";
+        modeBadge.classList.remove("review");
+        const displayNum = Math.min(currentIndex + 1, queue.length);
+        progressText.textContent = `Question ${displayNum} / ${queue.length}`;
+        progressFill.style.width = `${(currentIndex / queue.length) * 100}%`;
+      } else if (phase === "review") {
+        modeBadge.textContent = "Review Mistakes / Ôn lại từ sai";
+        modeBadge.classList.add("review");
+        progressText.textContent = `Remaining in Review: ${queue.length}`;
+        progressFill.style.width = "100%";
+      } else {
+        modeBadge.textContent = "Completed";
+        modeBadge.classList.remove("review");
+        progressText.textContent = `All ${totalQuestions} items mastered`;
+        progressFill.style.width = "100%";
+      }
+    }
+
+    function renderQuestion() {
+      isAnswered = false;
+      const item = getCurrentItem();
+      updateHeaderProgress();
+
+      metaPos.textContent = item.category;
+      metaCount.textContent = getWordCountLabel();
+      metaLetters.textContent = getLetterCountLabel(item.answer);
+      metaStart.textContent = getStartingLetterLabel(item.answer);
+      definitionText.textContent = item.definition;
+      phraseDisplay.innerHTML = item.renderBlank();
+
+      answerInput.value = "";
+      answerInput.disabled = false;
+      checkBtn.disabled = false;
+      feedbackPanel.classList.add("hidden");
+      feedbackPanel.classList.remove("correct", "wrong");
+
+      setTimeout(() => {
+        answerInput.focus();
+      }, 30);
+    }
+
+    function checkCurrentAnswer() {
+      if (isAnswered || phase === "finished") return;
+
+      const item = getCurrentItem();
+      const rawUserInput = answerInput.value;
+      const normUser = normalizeAnswer(rawUserInput);
+      const isCorrect = item.accepted.some((acc) => normalizeAnswer(acc) === normUser);
+
+      isAnswered = true;
+      answerInput.disabled = true;
+      answerInput.blur();
+      checkBtn.disabled = true;
+
+      feedbackPanel.classList.remove("hidden", "correct", "wrong");
+      feedbackPanel.classList.add(isCorrect ? "correct" : "wrong");
+
+      if (isCorrect) {
+        feedbackStatus.textContent = "✅ Correct!";
+        playCorrectSound();
+        launchConfetti();
+      } else {
+        feedbackStatus.textContent = "❌ Not quite right";
+        playWrongSound();
+        if (phase === "main") {
+          round1WrongIds.add(item.id);
+        } else if (phase === "review") {
+          queue.push(item);
+        }
+      }
+
+      userAnswerDisplay.textContent = rawUserInput.length > 0 ? rawUserInput : "(empty)";
+      expectedAnswerDisplay.textContent = item.answer;
+
+      fullPhraseText.innerHTML = item.renderHighlighted();
+      ipaText.textContent = item.ipa;
+      exampleText.textContent = `Example: "${item.example}"`;
+
+      speakPhrase(item.speechPhrase || item.fullPhrase);
+
+      nextBtn.textContent =
+        phase === "main" && currentIndex === queue.length - 1
+          ? (round1WrongIds.size > 0 ? "Start Review Mistakes →" : "See Round 1 Score →")
+          : "Next Question →";
+    }
+
+    function goToNextQuestion() {
+      if (!isAnswered || phase === "finished") return;
+
+      if (phase === "main") {
+        currentIndex++;
+        if (currentIndex < queue.length) {
+          renderQuestion();
+        } else {
+          if (round1WrongIds.size > 0) {
+            phase = "review";
+            const wrongItems = VOCAB_DATA.filter((v) => round1WrongIds.has(v.id));
+            queue = shuffleArray(wrongItems);
+            currentIndex = 0;
+            renderQuestion();
+          } else {
+            finishGame();
+          }
+        }
+      } else if (phase === "review") {
+        const currentItem = queue[currentIndex];
+        const wasWrongAgain = queue.slice(currentIndex + 1).some((it) => it.id === currentItem.id);
+        if (!wasWrongAgain) {
+          queue.splice(currentIndex, 1);
+          if (currentIndex >= queue.length) {
+            currentIndex = 0;
+          }
+        } else {
+          currentIndex++;
+        }
+
+        if (queue.length === 0) {
+          finishGame();
+        } else {
+          renderQuestion();
+        }
+      }
+    }
+
+    function finishGame() {
+      phase = "finished";
+      updateHeaderProgress();
+      quizView.classList.add("hidden");
+      summaryView.classList.remove("hidden");
+
+      const wrongCount = round1WrongIds.size;
+      const correctCount = totalQuestions - wrongCount;
+      const scoreOutOf10 = ((correctCount / totalQuestions) * 10).toFixed(1);
+
+      score10El.textContent = scoreOutOf10;
+      summaryDetailEl.textContent = `You got ${correctCount} / ${totalQuestions} correct on Round 1 (${wrongCount} missed and reviewed to 100% mastery).`;
+      launchConfetti();
+    }
+
+    // Event Listeners
+    checkBtn.addEventListener("click", checkCurrentAnswer);
+    nextBtn.addEventListener("click", goToNextQuestion);
+    replayAudioBtn.addEventListener("click", () => {
+      const item = getCurrentItem();
+      if (item) speakPhrase(item.speechPhrase || item.fullPhrase);
+    });
+    restartBtn.addEventListener("click", startNewGame);
+
+    // Global Enter key handling
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        if (e.repeat) return;
+        if (phase === "finished") return;
+        e.preventDefault();
+
+        if (!isAnswered) {
+          checkCurrentAnswer();
+        } else {
+          goToNextQuestion();
+        }
+      }
+    });
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = () => {
+        window.speechSynthesis.getVoices();
+      };
+    }
+
+    startNewGame();
+  </script>
+</body>
+</html>
