@@ -1,0 +1,1981 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kho Tàng Hộp Bí Mật KHTN — Vật Lý (40 câu) · Sinh Học (22 câu) · Hóa Học (15 câu)</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #FDFBF7 0%, #F2EEFA 48%, #EBF7F4 100%);
+      color: #231D36;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .bg-orb {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(95px);
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.55;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(14px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-pop-in {
+      animation: popIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-shake {
+      animation: gentleShake 0.4s ease-in-out;
+    }
+
+    @keyframes fadeSlideUp {
+      0% { opacity: 0; transform: translateY(8px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .animate-feedback {
+      animation: fadeSlideUp 0.25s ease-out forwards;
+    }
+
+    @keyframes boxFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .subject-box-card {
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .subject-box-card:not(:disabled):hover {
+      transform: translateY(-6px) scale(1.02);
+      box-shadow: 0 22px 45px -12px rgba(91, 75, 122, 0.26);
+    }
+    .subject-box-card:not(:disabled):active {
+      transform: scale(0.98);
+    }
+    .icon-float {
+      animation: boxFloat 3.4s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-purple-200 selection:text-purple-950">
+
+  <!-- Soft Pastel Orbs -->
+  <div class="bg-orb w-80 h-80 bg-purple-200 -top-20 -left-20"></div>
+  <div class="bg-orb w-96 h-96 bg-teal-100 top-1/3 -right-24"></div>
+  <div class="bg-orb w-80 h-80 bg-amber-100 -bottom-24 left-1/4"></div>
+
+  <div class="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col min-h-screen">
+
+    <!-- HEADER BAR -->
+    <header class="bg-white/95 backdrop-blur-md border border-purple-100 rounded-3xl p-4 sm:p-5 shadow-[0_10px_35px_-12px_rgba(91,75,122,0.14)] mb-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button
+            type="button"
+            onclick="returnToLobby()"
+            class="w-11 h-11 rounded-2xl bg-gradient-to-br from-purple-100 to-teal-100 border border-purple-200 flex items-center justify-center text-2xl shadow-sm hover:scale-105 transition-transform"
+            title="Về màn hình chọn Hộp môn học"
+          >
+            📦
+          </button>
+          <div>
+            <h1 id="header-title" class="font-serif text-xl sm:text-2xl font-bold text-[#33274D] tracking-tight">
+              Kho Tàng Hộp Bí Mật KHTN
+            </h1>
+            <p id="header-subtitle" class="text-xs sm:text-sm text-slate-600 font-semibold">
+              Cả 3 hộp Vật Lý (40 câu), Sinh Học (22 câu) &amp; Hóa Học (15 câu) đã sẵn sàng!
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <span id="round-badge" class="px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold bg-purple-100 text-purple-900 border border-purple-200">
+            Sẵn sàng
+          </span>
+
+          <button
+            id="lobby-btn"
+            type="button"
+            onclick="returnToLobby()"
+            class="hidden px-3 py-2 rounded-2xl bg-slate-50 hover:bg-purple-50 border border-slate-200 text-xs sm:text-sm font-bold text-slate-700 hover:text-purple-800 transition-all"
+            title="Quay lại chọn Hộp"
+          >
+            ← Chọn Hộp
+          </button>
+
+          <button
+            id="sound-toggle-btn"
+            type="button"
+            onclick="toggleSound()"
+            class="p-2.5 rounded-2xl bg-slate-50 hover:bg-purple-50 border border-slate-200 text-slate-700 hover:text-purple-700 transition-all active:scale-95"
+            title="Bật / Tắt âm thanh"
+            aria-label="Bật hoặc tắt âm thanh"
+          >
+            <svg id="icon-sound-on" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"></path>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"></path>
+            </svg>
+            <svg id="icon-sound-off" class="w-5 h-5 hidden text-rose-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"></path>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M23 9l-6 6M17 9l6 6"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="mt-4 pt-3 border-t border-purple-100">
+        <div class="flex items-center justify-between text-xs sm:text-sm font-bold mb-1.5">
+          <span id="progress-label" class="text-[#4E3E70]">Chọn một hộp môn học bên dưới để bắt đầu</span>
+          <span id="progress-right-label" class="text-slate-500">Ẩn điểm trong quá trình làm bài</span>
+        </div>
+        <div class="w-full h-3 bg-purple-100/80 rounded-full overflow-hidden">
+          <div id="progress-bar" class="h-full rounded-full bg-gradient-to-r from-purple-500 via-indigo-500 to-teal-500 transition-all duration-500 ease-out" style="width: 0%"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 flex flex-col justify-start">
+
+      <!-- SCREEN 1: SUBJECT BOX HUB -->
+      <section id="lobby-screen" class="animate-pop-in">
+        <div class="text-center mb-6">
+          <h2 class="font-serif text-2xl sm:text-3xl font-bold text-[#33274D]">
+            Chọn Chiếc Hộp Bí Mật Của Bạn
+          </h2>
+          <p class="text-slate-600 text-sm sm:text-base mt-1 font-medium">
+            Mỗi hộp chứa bộ câu hỏi ôn tập được xáo trộn ngẫu nhiên và tự động kiểm tra lại các câu sai.
+          </p>
+        </div>
+
+        <!-- Subject Boxes Grid -->
+        <div id="subject-boxes-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-7"></div>
+
+        <!-- Quick Rules Card -->
+        <div class="bg-white/90 backdrop-blur-md border border-purple-100 rounded-3xl p-5 sm:p-6 shadow-sm">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-left">
+            <div class="flex items-start gap-3">
+              <span class="text-2xl">🎲</span>
+              <div>
+                <div class="text-xs font-extrabold uppercase tracking-wide text-[#33274D]">Rút câu hỏi ngẫu nhiên</div>
+                <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Toàn bộ câu hỏi trong mỗi hộp được xáo trộn ngẫu nhiên mỗi lượt chơi.</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3">
+              <span class="text-2xl">🎆</span>
+              <div>
+                <div class="text-xs font-extrabold uppercase tracking-wide text-teal-900">Trắc nghiệm &amp; Đúng / Sai</div>
+                <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Chọn đáp án bằng chuột hoặc phím số (1–4 hoặc 1–2), bấm Enter để đi tiếp.</p>
+              </div>
+            </div>
+            <div class="flex items-start gap-3">
+              <span class="text-2xl">🔁</span>
+              <div>
+                <div class="text-xs font-extrabold uppercase tracking-wide text-amber-900">Bắt làm lại câu sai</div>
+                <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Mọi câu làm sai phải sửa lại cho đến khi đúng 100% mới hoàn thành hộp.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREEN 2: ACTIVE QUESTION CARD -->
+      <section id="question-screen" class="hidden bg-white/95 backdrop-blur-md border border-purple-100 rounded-3xl p-6 sm:p-8 shadow-[0_20px_60px_-15px_rgba(91,75,122,0.14)]">
+        <!-- Review Mode Banner -->
+        <div id="review-banner" class="hidden mb-5 rounded-2xl bg-amber-50 border-2 border-amber-300 px-4 py-3 text-amber-950 flex items-center gap-3">
+          <span class="text-2xl">🔁</span>
+          <div class="text-sm sm:text-base font-bold">
+            Vòng làm lại câu sai: <span class="font-normal">Hãy trả lời đúng câu này để loại bỏ khỏi danh sách ôn lại!</span>
+          </div>
+        </div>
+
+        <!-- Question Meta Header -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2">
+            <span id="active-box-pill" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-purple-100 text-purple-900 font-extrabold text-xs sm:text-sm border border-purple-200">
+              ⚛️ Hộp Vật Lý
+            </span>
+            <span id="question-type-pill" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-800 font-extrabold text-xs sm:text-sm border border-indigo-200">
+              📝 Trắc nghiệm (Phím 1–4)
+            </span>
+          </div>
+          <span id="question-counter" class="text-xs sm:text-sm font-extrabold text-slate-500">
+            Câu 1 / 40
+          </span>
+        </div>
+
+        <!-- Question Prompt -->
+        <div class="bg-gradient-to-br from-[#FAF8FD] to-[#F2FAF8] border border-purple-100 rounded-2xl p-5 sm:p-6 mb-6">
+          <div id="question-context" class="hidden text-xs sm:text-sm font-bold text-amber-900 bg-amber-50/90 border border-amber-200 rounded-xl px-3.5 py-2 mb-3"></div>
+          <p id="question-text" class="text-xl sm:text-2xl font-extrabold text-[#1E182E] leading-relaxed"></p>
+        </div>
+
+        <!-- MODE A: MULTIPLE CHOICE CONTAINER -->
+        <div id="mcq-container" class="hidden grid grid-cols-1 gap-3 mb-4"></div>
+
+        <!-- MODE B: TRUE / FALSE CONTAINER (2 NÚT TICK ĐÚNG / SAI) -->
+        <div id="tf-container" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4"></div>
+
+        <!-- MODE C: SHORT ANSWER CONTAINER -->
+        <div id="short-answer-container" class="hidden mb-4">
+          <label for="short-answer-input" class="block text-sm font-extrabold text-[#33274D] mb-2">
+            Nhập câu trả lời ngắn của bạn:
+          </label>
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input
+              id="short-answer-input"
+              type="text"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Gõ đáp án tại đây rồi nhấn Enter..."
+              class="flex-1 text-lg sm:text-xl font-bold px-5 py-4 rounded-2xl border-2 border-purple-200 bg-[#FAF8FD] text-[#1E182E] placeholder:text-slate-400 focus:outline-none focus:border-purple-500 focus:bg-white transition-all"
+            />
+            <button
+              id="submit-short-btn"
+              type="button"
+              onclick="submitShortAnswer()"
+              class="px-7 py-4 rounded-2xl font-extrabold text-base sm:text-lg text-white bg-gradient-to-r from-[#6D5B97] to-[#5B4B7A] hover:from-[#5D4C86] hover:to-[#4B3D68] shadow-md shadow-purple-200 transition-all active:scale-95 shrink-0"
+            >
+              Kiểm tra (Enter)
+            </button>
+          </div>
+        </div>
+
+        <!-- INLINE FEEDBACK & EXPLANATION -->
+        <div id="feedback-panel" class="hidden mt-6 pt-5 border-t-2 border-purple-100 animate-feedback">
+          <div id="result-banner" class="rounded-2xl p-4 sm:p-5 mb-4 border-2">
+            <div id="result-title" class="text-lg sm:text-xl font-extrabold flex items-center gap-2"></div>
+            <div id="short-comparison" class="hidden mt-2.5 text-sm sm:text-base space-y-1"></div>
+            <p id="explanation-text" class="text-base text-slate-800 mt-2.5 leading-relaxed font-medium"></p>
+          </div>
+
+          <button
+            id="next-btn"
+            type="button"
+            onclick="handleNextQuestion()"
+            class="w-full py-4 px-6 rounded-2xl font-extrabold text-lg text-white bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 shadow-md shadow-emerald-200 transition-all active:scale-[0.99] flex items-center justify-center gap-2"
+          >
+            <span id="next-btn-text">Rút câu tiếp theo trong Hộp (Enter) →</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- SCREEN 3: SUMMARY SCREEN -->
+      <section id="summary-screen" class="hidden bg-white/95 backdrop-blur-md border border-purple-100 rounded-3xl p-6 sm:p-9 shadow-[0_20px_60px_-15px_rgba(91,75,122,0.14)] animate-pop-in">
+        <div class="text-center mb-6">
+          <div id="summary-icon" class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-gradient-to-br from-purple-100 to-teal-100 flex items-center justify-center text-3xl shadow-sm">
+            🏆
+          </div>
+          <h2 id="summary-title" class="font-serif text-2xl sm:text-3xl font-bold text-[#33274D]">
+            Chinh phục trọn vẹn Hộp!
+          </h2>
+          <p class="text-slate-600 text-base mt-1 font-medium">
+            Bạn đã trả lời đúng 100% câu hỏi trong Hộp. Kết quả chính thức của <strong>Lượt 1</strong>:
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-7">
+          <div class="rounded-2xl bg-purple-50 border border-purple-200 p-4 text-center">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-purple-700 mb-1">Số câu đúng Lượt 1</div>
+            <div id="sum-fraction" class="text-3xl font-extrabold text-[#33274D]">0 / 0</div>
+          </div>
+          <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 text-center">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-800 mb-1">Điểm thang 10</div>
+            <div id="sum-scale10" class="text-3xl font-extrabold text-emerald-700">0.0 / 10</div>
+          </div>
+          <div class="rounded-2xl bg-amber-50 border border-amber-200 p-4 text-center">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-amber-800 mb-1">Tỷ lệ chính xác</div>
+            <div id="sum-accuracy" class="text-3xl font-extrabold text-amber-700">0%</div>
+          </div>
+        </div>
+
+        <!-- Missed questions recap -->
+        <div id="missed-recap" class="hidden mb-7">
+          <h3 class="font-extrabold text-lg text-[#33274D] mb-3">
+            📌 Các câu đã làm sai ở Lượt 1 &amp; đã sửa đúng (<span id="missed-count">0</span> câu)
+          </h3>
+          <div id="missed-list" class="space-y-2.5 max-h-80 overflow-y-auto pr-1"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button
+            type="button"
+            onclick="restartCurrentSubjectBox()"
+            class="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-2xl font-extrabold text-base text-white bg-gradient-to-r from-[#6D5B97] to-[#5B4B7A] hover:from-[#5D4C86] hover:to-[#4B3D68] shadow-lg shadow-purple-200 transition-all active:scale-95"
+          >
+            <span>🔀</span>
+            <span>Mở lại Hộp này (Xáo trộn ngẫu nhiên)</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="returnToLobby()"
+            class="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-2xl font-extrabold text-base text-[#33274D] bg-purple-50 hover:bg-purple-100 border border-purple-200 transition-all active:scale-95"
+          >
+            <span>📦</span>
+            <span>Về màn hình chọn Hộp</span>
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="text-center text-xs sm:text-sm text-slate-500 mt-6 pb-2 font-medium">
+      Phím tắt: Bấm <kbd class="px-2 py-0.5 rounded bg-white border border-slate-300 text-slate-800 font-bold">1</kbd>–<kbd class="px-2 py-0.5 rounded bg-white border border-slate-300 text-slate-800 font-bold">4</kbd> (trắc nghiệm) hoặc <kbd class="px-2 py-0.5 rounded bg-white border border-slate-300 text-slate-800 font-bold">1</kbd> Đúng / <kbd class="px-2 py-0.5 rounded bg-white border border-slate-300 text-slate-800 font-bold">2</kbd> Sai (Đúng/Sai), sau đó bấm <kbd class="px-2 py-0.5 rounded bg-white border border-slate-300 text-slate-800 font-bold">Enter</kbd> để sang câu tiếp theo.
+    </footer>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. DỮ LIỆU CÁC CHIẾC HỘP MÔN HỌC (VẬT LÝ: 40 | SINH HỌC: 22 | HÓA HỌC: 15)
+       ========================================================================= */
+    const SUBJECT_BOXES = {
+      physics: {
+        id: "physics",
+        name: "Hộp Vật Lý",
+        icon: "⚛️",
+        ready: true,
+        tagline: "40 câu trắc nghiệm: Lực, Lò xo, Khối lượng, Ma sát & Năng lượng",
+        accentGradient: "from-[#FAF8FD] via-[#F2EEFA] to-[#E9E2F8]",
+        borderColor: "border-purple-300 hover:border-purple-500",
+        badgeBg: "bg-purple-100 text-purple-900 border-purple-200",
+        btnBg: "from-[#6D5B97] to-[#5B4B7A]",
+        questions: [
+          {
+            type: "mcq",
+            question: "Trong hệ đơn vị đo lường hợp pháp của nước ta, đơn vị đo lực và dụng cụ đo lực lần lượt là",
+            options: [
+              "kilôgam (kg) và cân đồng hồ.",
+              "mét (m) và thước thẳng.",
+              "niutơn (N) và lực kế.",
+              "jun (J) và nhiệt kế."
+            ],
+            correctIndex: 2,
+            explanation: "Đơn vị đo lực hợp pháp của nước ta là niutơn (kí hiệu: N) và dụng cụ dùng để đo lực là lực kế."
+          },
+          {
+            type: "mcq",
+            question: "Mỗi lực đều có 4 đặc trưng cơ bản là",
+            options: [
+              "khối lượng, phương, chiều và độ lớn.",
+              "điểm đặt, phương, chiều và độ lớn.",
+              "điểm đặt, tốc độ, hướng và độ lớn.",
+              "hình dạng, phương, chiều và kích thước."
+            ],
+            correctIndex: 1,
+            explanation: "Bốn đặc trưng cơ bản của một lực gồm: điểm đặt, phương, chiều và độ lớn của lực."
+          },
+          {
+            type: "mcq",
+            question: "Khi biểu diễn một lực bằng mũi tên, gốc của mũi tên được đặt tại",
+            options: [
+              "vật chịu lực tác dụng.",
+              "vật gây ra lực tác dụng.",
+              "trung điểm đoạn nối hai vật.",
+              "một điểm bất kì trên mặt đất."
+            ],
+            correctIndex: 0,
+            explanation: "Gốc của mũi tên biểu diễn lực chính là điểm đặt của lực, được đặt tại vật chịu lực tác dụng."
+          },
+          {
+            type: "mcq",
+            question: "Một người kéo thùng hàng bằng một lực có độ lớn 25 N theo phương nằm ngang. Nếu chọn tỉ xích 1 cm ứng với 5 N thì độ dài mũi tên biểu diễn lực này là",
+            options: [
+              "2 cm.",
+              "3 cm.",
+              "4 cm.",
+              "5 cm."
+            ],
+            correctIndex: 3,
+            explanation: "Vì 1 cm ứng với 5 N nên lực 25 N được biểu diễn bằng mũi tên có độ dài: 25 : 5 = 5 (cm)."
+          },
+          {
+            type: "mcq",
+            question: "Nhận định nào sau đây mô tả đúng hiện tượng biến dạng của lò xo?",
+            options: [
+              "Khi bị kéo hoặc nén, lò xo bị biến dạng; khi thôi tác dụng lực, lò xo tự trở về hình dạng ban đầu.",
+              "Lò xo chỉ bị biến dạng khi bị kéo giãn, không bị biến dạng khi bị nén.",
+              "Khi thôi tác dụng lực kéo, lò xo vẫn giữ nguyên chiều dài lúc bị giãn.",
+              "Lò xo chỉ biến dạng khi treo các vật nặng có khối lượng trên 1 kg."
+            ],
+            correctIndex: 0,
+            explanation: "Lò xo có tính chất đàn hồi: khi bị kéo hoặc nén (trong giới hạn đàn hồi) nó bị biến dạng, và khi thôi tác dụng lực nó tự trở lại hình dạng ban đầu."
+          },
+          {
+            type: "mcq",
+            question: "Một lò xo có chiều dài tự nhiên l₀. Khi treo vật nặng vào đầu dưới, chiều dài của lò xo là l. Độ giãn (độ biến dạng) của lò xo được xác định bằng công thức",
+            options: [
+              "Δl = l + l₀.",
+              "Δl = l − l₀.",
+              "Δl = l₀ − l.",
+              "Δl = l : l₀."
+            ],
+            correctIndex: 1,
+            explanation: "Khi lò xo bị kéo giãn (l > l₀), độ giãn của lò xo bằng chiều dài khi biến dạng trừ đi chiều dài tự nhiên: Δl = l − l₀."
+          },
+          {
+            type: "mcq",
+            question: "Người ta thường dùng vật liệu nào sau đây để chế tạo lò xo vì chúng có tính đàn hồi tốt?",
+            options: [
+              "Nhôm, chì.",
+              "Gốm, thuỷ tinh.",
+              "Thép, đồng thau.",
+              "Đất sét, nhựa cứng."
+            ],
+            correctIndex: 2,
+            explanation: "Thép và đồng thau là những kim loại/hợp kim có tính đàn hồi rất tốt nên thường được dùng để chế tạo lò xo."
+          },
+          {
+            type: "mcq",
+            question: "Khi treo các vật nặng khác nhau vào một lò xo treo thẳng đứng (trong giới hạn đàn hồi), độ giãn của lò xo tỉ lệ với",
+            options: [
+              "màu sắc của vật treo.",
+              "chiều dài ban đầu của lò xo.",
+              "thể tích của vật treo.",
+              "khối lượng của vật treo."
+            ],
+            correctIndex: 3,
+            explanation: "Trong giới hạn đàn hồi, độ giãn của lò xo treo thẳng đứng tỉ lệ thuận với khối lượng (hay trọng lượng) của vật treo."
+          },
+          {
+            type: "mcq",
+            question: "Một lò xo có chiều dài tự nhiên 12 cm. Khi kéo giãn lò xo ra đến chiều dài 16,5 cm thì độ giãn của lò xo là",
+            options: [
+              "3,5 cm.",
+              "4,5 cm.",
+              "5,5 cm.",
+              "28,5 cm."
+            ],
+            correctIndex: 1,
+            explanation: "Độ giãn của lò xo là: Δl = l − l₀ = 16,5 − 12 = 4,5 (cm)."
+          },
+          {
+            type: "mcq",
+            question: "Một lò xo treo thẳng đứng có chiều dài ban đầu l₀ = 20 cm. Khi treo quả nặng 100 g thì lò xo dài 22 cm. Nếu treo quả nặng 250 g vào lò xo đó thì chiều dài của lò xo khi này là",
+            options: [
+              "23 cm.",
+              "24 cm.",
+              "25 cm.",
+              "27 cm."
+            ],
+            correctIndex: 2,
+            explanation: "Treo 100 g lò xo giãn Δl₁ = 22 − 20 = 2 cm. Treo 250 g (gấp 2,5 lần 100 g) thì độ giãn là Δl₂ = 2,5 × 2 = 5 cm. Chiều dài lò xo khi này là: l = 20 + 5 = 25 (cm)."
+          },
+          {
+            type: "mcq",
+            question: "Một lò xo treo thẳng đứng có chiều dài tự nhiên 15 cm. Khi treo vật có khối lượng 50 g, lò xo giãn thêm 1,5 cm. Để lò xo có chiều dài 21 cm thì cần treo vào đầu dưới lò xo một vật có khối lượng là",
+            options: [
+              "200 g.",
+              "150 g.",
+              "250 g.",
+              "300 g."
+            ],
+            correctIndex: 0,
+            explanation: "Để lò xo dài 21 cm thì độ giãn cần có là Δl = 21 − 15 = 6 cm (gấp 4 lần 1,5 cm). Do đó khối lượng vật treo phải gấp 4 lần 50 g: m = 4 × 50 = 200 (g)."
+          },
+          {
+            type: "mcq",
+            question: "Khi treo 1 quả nặng 50 g vào một lò xo treo thẳng đứng thì lò xo dài 12 cm. Khi treo 3 quả nặng giống hệt nhau (tổng khối lượng 150 g) vào lò xo đó thì lò xo dài 16 cm. Chiều dài tự nhiên của lò xo là",
+            options: [
+              "6 cm.",
+              "8 cm.",
+              "9 cm.",
+              "10 cm."
+            ],
+            correctIndex: 3,
+            explanation: "Treo thêm 2 quả nặng (100 g) làm lò xo giãn thêm 16 − 12 = 4 cm ⇒ mỗi quả 50 g làm lò xo giãn 2 cm. Vậy chiều dài tự nhiên của lò xo là: l₀ = 12 − 2 = 10 (cm)."
+          },
+          {
+            type: "mcq",
+            question: "Khối lượng của một vật là",
+            options: [
+              "số đo lượng chất của vật đó.",
+              "độ lớn lực hút của Trái Đất tác dụng lên vật.",
+              "lực đẩy của vật này lên vật khác.",
+              "độ lớn của diện tích bề mặt vật."
+            ],
+            correctIndex: 0,
+            explanation: "Khối lượng của một vật là số đo lượng chất tạo nên vật đó (đơn vị chuẩn là kilôgam, kg)."
+          },
+          {
+            type: "mcq",
+            question: "Lực hấp dẫn là",
+            options: [
+              "lực đẩy giữa các vật mang điện.",
+              "lực cản xuất hiện khi vật chuyển động trong nước.",
+              "lực hút giữa các vật có khối lượng.",
+              "lực xuất hiện khi hai bề mặt trượt lên nhau."
+            ],
+            correctIndex: 2,
+            explanation: "Lực hấp dẫn là lực hút giữa mọi vật có khối lượng với nhau."
+          },
+          {
+            type: "mcq",
+            question: "Trọng lượng của một vật là",
+            options: [
+              "số đo lượng chất nên vật, đơn vị là kilôgam (kg).",
+              "độ lớn lực hút của Trái Đất tác dụng lên vật, đơn vị là niutơn (N).",
+              "lực kéo của lò xo tác dụng lên vật, đơn vị là niutơn (N).",
+              "lực đẩy của mặt đất lên vật, đơn vị là mét (m)."
+            ],
+            correctIndex: 1,
+            explanation: "Trọng lượng của một vật là độ lớn lực hút của Trái Đất (trọng lực) tác dụng lên vật đó, đơn vị đo là niutơn (N)."
+          },
+          {
+            type: "mcq",
+            question: "Lực hút của Trái Đất tác dụng lên mọi vật có",
+            options: [
+              "phương nằm ngang, chiều từ trái sang phải.",
+              "phương nằm ngang, chiều từ phải sang trái.",
+              "phương thẳng đứng, chiều từ dưới lên trên.",
+              "phương thẳng đứng, chiều từ trên xuống dưới."
+            ],
+            correctIndex: 3,
+            explanation: "Trọng lực (lực hút của Trái Đất) luôn có phương thẳng đứng và chiều hướng về phía Trái Đất (từ trên xuống dưới)."
+          },
+          {
+            type: "mcq",
+            question: "Biết vật có khối lượng 100 g có trọng lượng khoảng 1 N. Một túi gạo có khối lượng 600 g sẽ có trọng lượng trên Trái Đất khoảng",
+            options: [
+              "0,6 N.",
+              "6 N.",
+              "60 N.",
+              "600 N."
+            ],
+            correctIndex: 1,
+            explanation: "Túi gạo 600 g gấp 6 lần 100 g nên trọng lượng trên Trái Đất của túi gạo là: P = 6 × 1 = 6 (N)."
+          },
+          {
+            type: "mcq",
+            question: "Biết trên Mặt Trăng, một vật có khối lượng 1 kg chịu lực hấp dẫn (trọng lượng) là 1,7 N. Nếu đưa một thiết bị có khối lượng 10 kg từ Trái Đất lên Mặt Trăng thì khối lượng và trọng lượng của nó trên Mặt Trăng lần lượt là",
+            options: [
+              "1,7 kg và 10 N.",
+              "10 kg và 100 N.",
+              "10 kg và 17 N.",
+              "17 kg và 17 N."
+            ],
+            correctIndex: 2,
+            explanation: "Khối lượng không đổi theo vị trí nên vẫn là 10 kg. Trọng lượng trên Mặt Trăng là: P = 10 × 1,7 = 17 (N)."
+          },
+          {
+            type: "mcq",
+            question: "Lực ma sát là",
+            options: [
+              "lực tiếp xúc xuất hiện ở bề mặt tiếp xúc giữa hai vật.",
+              "lực không tiếp xúc giữa hai vật đặt cách xa nhau.",
+              "lực hút giữa Trái Đất và các vật ở gần mặt đất.",
+              "lực đàn hồi xuất hiện khi kéo giãn một sợi dây cao su."
+            ],
+            correctIndex: 0,
+            explanation: "Lực ma sát là lực tiếp xúc xuất hiện ở bề mặt tiếp xúc giữa hai vật, cản trở chuyển động hoặc xu hướng chuyển động của vật."
+          },
+          {
+            type: "mcq",
+            question: "Nguyên nhân chính gây ra lực ma sát giữa hai vật tiếp xúc là do",
+            options: [
+              "khối lượng của hai vật khác nhau.",
+              "màu sắc của hai bề mặt khác nhau.",
+              "nhiệt độ của hai vật chênh lệch lớn.",
+              "bề mặt của hai vật tiếp xúc thực tế đều bị gồ ghề."
+            ],
+            correctIndex: 3,
+            explanation: "Ngay cả những bề mặt trông nhẵn bóng, khi phóng đại lên thực tế vẫn có những chỗ lồi lõm gồ ghề mắc vào nhau gây ra lực ma sát."
+          },
+          {
+            type: "mcq",
+            question: "Trường hợp nào sau đây xuất hiện lực ma sát nghỉ?",
+            options: [
+              "Quyển sách đang trượt xuống trên mặt bàn nghiêng.",
+              "Một người ra sức đẩy nhưng thùng hàng nặng vẫn đứng yên trên sàn.",
+              "Vận động viên trượt tuyết đang lao xuống dốc.",
+              "Phanh xe đạp bóp chặt làm má phanh trượt lên vành bánh xe đang quay."
+            ],
+            correctIndex: 1,
+            explanation: "Khi người đẩy nhưng thùng hàng vẫn đứng yên, lực ma sát nghỉ xuất hiện giữ cho thùng không trượt trên mặt sàn."
+          },
+          {
+            type: "mcq",
+            question: "Trong trường hợp nào sau đây, lực ma sát có tác dụng thúc đẩy chuyển động?",
+            options: [
+              "Lực ma sát giữa má phanh và vành xe khi bóp phanh.",
+              "Lực ma sát giữa miếng gỗ và mặt bàn làm miếng gỗ trượt chậm dần rồi dừng lại.",
+              "Lực ma sát giữa đế giày và mặt đường khi chân đạp về phía sau để đi bộ tiến về phía trước.",
+              "Lực ma sát giữa trục xe và ổ trục làm bánh xe khó quay."
+            ],
+            correctIndex: 2,
+            explanation: "Lực ma sát nghỉ giữa đế giày và mặt đường giúp bàn chân bám chặt vào mặt đường làm điểm tựa đẩy người tiến về phía trước."
+          },
+          {
+            type: "mcq",
+            question: "Mặt lốp ô tô, xe máy thường được xẻ các khía rãnh sâu nhằm mục đích chính là",
+            options: [
+              "tăng lực ma sát giữa lốp xe và mặt đường giúp xe bám đường, tránh trơn trượt.",
+              "giảm lực ma sát giúp xe chạy nhanh hơn.",
+              "làm giảm khối lượng của bánh xe.",
+              "giảm lực cản của không khí khi xe chạy."
+            ],
+            correctIndex: 0,
+            explanation: "Các khía rãnh sâu làm tăng độ nhám và thoát nước, giúp tăng lực ma sát giữa lốp xe với mặt đường để xe bám đường tốt hơn."
+          },
+          {
+            type: "mcq",
+            question: "Trong thí nghiệm kéo xe lăn có gắn tấm cản chuyển động ổn định bằng lực kế, khi đổ nước vào hộp ngập tấm cản thì số chỉ của lực kế so với lúc chưa đổ nước sẽ",
+            options: [
+              "giảm đi.",
+              "lớn hơn.",
+              "không thay đổi.",
+              "giảm về 0."
+            ],
+            correctIndex: 1,
+            explanation: "Lực cản của nước lớn hơn lực cản của không khí, do đó cần lực kéo lớn hơn nên số chỉ của lực kế sẽ lớn hơn."
+          },
+          {
+            type: "mcq",
+            question: "Độ lớn lực cản của nước và không khí tác dụng lên vật chuyển động sẽ càng mạnh khi",
+            options: [
+              "vật chuyển động càng chậm.",
+              "vật có khối lượng càng nhỏ.",
+              "diện tích mặt cản của vật càng lớn.",
+              "màu sắc của vật càng tối."
+            ],
+            correctIndex: 2,
+            explanation: "Diện tích mặt cản của vật càng lớn thì lượng chất lỏng hoặc không khí bị vật rẽ ra càng nhiều, làm lực cản tác dụng lên vật càng mạnh."
+          },
+          {
+            type: "mcq",
+            question: "Khi muốn tăng tốc độ, các vận động viên đua xe đạp thường đội mũ hình khí động học và cúi gập người xuống để",
+            options: [
+              "tăng trọng lượng của xe đạp.",
+              "tăng lực ma sát giữa lốp xe và mặt đường.",
+              "tăng diện tích mặt cản để đón gió.",
+              "giảm diện tích mặt cản."
+            ],
+            correctIndex: 3,
+            explanation: "Cúi gập người và đội mũ thuôn nhọn (khí động học) giúp thu nhỏ diện tích mặt cản tiếp xúc với luồng gió, giảm lực cản không khí."
+          },
+          {
+            type: "mcq",
+            question: "Đơn vị đo năng lượng là",
+            options: [
+              "jun, kí hiệu là J.",
+              "niutơn, kí hiệu là N.",
+              "kilôgam, kí hiệu là kg.",
+              "giây, kí hiệu là s."
+            ],
+            correctIndex: 0,
+            explanation: "Trong hệ đơn vị đo lường hợp pháp của nước ta, đơn vị đo năng lượng là jun (kí hiệu: J)."
+          },
+          {
+            type: "mcq",
+            question: "Phát biểu nào sau đây đúng về mối liên hệ giữa năng lượng và tác dụng lực?",
+            options: [
+              "Năng lượng không liên quan đến khả năng tác dụng lực.",
+              "Năng lượng càng nhiều thì lực tác dụng càng yếu.",
+              "Năng lượng càng nhiều thì lực tác dụng có thể càng mạnh và thời gian tác dụng của lực càng dài.",
+              "Vật có năng lượng nhỏ luôn tác dụng lực trong thời gian dài hơn vật có năng lượng lớn."
+            ],
+            correctIndex: 2,
+            explanation: "Năng lượng đặc trưng cho khả năng tác dụng lực: năng lượng của vật càng nhiều thì lực tác dụng có thể càng mạnh và thời gian tác dụng của lực càng dài."
+          },
+          {
+            type: "mcq",
+            question: "Vật liệu giải phóng năng lượng, tạo ra nhiệt và ánh sáng khi bị đốt cháy được gọi là",
+            options: [
+              "lương thực.",
+              "nhiên liệu.",
+              "thực phẩm.",
+              "vật liệu xây dựng."
+            ],
+            correctIndex: 1,
+            explanation: "Nhiên liệu (như than đá, xăng, dầu, khí gas, củi khô...) là những vật liệu khi bị đốt cháy giải phóng năng lượng dưới dạng nhiệt và ánh sáng."
+          },
+          {
+            type: "mcq",
+            question: "Hiện tượng nào sau đây chứng tỏ năng lượng đặc trưng cho khả năng tác dụng lực?",
+            options: [
+              "Đặt cục đá ngoài trời nắng thì đá tan chảy thành nước.",
+              "Nước trong cốc đặt ngoài trời bị bay hơi dần.",
+              "Chiếc thìa kim loại nhúng vào cốc nước nóng bị nóng lên.",
+              "Gió nhẹ chỉ làm quay chong chóng giấy, gió mạnh làm quay tua-bin gió, còn lốc xoáy có thể phá huỷ nhà cửa."
+            ],
+            correctIndex: 3,
+            explanation: "Gió mang năng lượng chuyển động: gió càng mạnh (năng lượng càng lớn) thì lực tác dụng lên chong chóng, tua-bin gió hay nhà cửa càng lớn."
+          },
+          {
+            type: "mcq",
+            question: "Trường hợp nào sau đây là sự truyền năng lượng qua tác dụng lực?",
+            options: [
+              "Gió thổi làm quay các cánh quạt của tua-bin điện gió.",
+              "Bếp củi làm nóng nồi canh đặt trên bếp.",
+              "Ánh nắng Mặt Trời làm nóng nước trong bình nước nóng năng lượng mặt trời.",
+              "Đèn sưởi làm ấm không khí trong phòng."
+            ],
+            correctIndex: 0,
+            explanation: "Gió tác dụng lực đẩy lên cánh quạt làm cánh quạt quay — đây là sự truyền năng lượng thông qua tác dụng lực (các phương án còn lại là truyền nhiệt)."
+          },
+          {
+            type: "mcq",
+            question: "Trường hợp nào sau đây là sự truyền năng lượng qua truyền nhiệt?",
+            options: [
+              "Cầu thủ sút quả bóng bay về phía khung thành.",
+              "Em bé thổi hơi qua ống hút làm chiếc xe đồ chơi chạy về phía trước.",
+              "Ngọn lửa bếp gas truyền năng lượng cho ấm nước làm nước nóng lên và sôi.",
+              "Dòng nước chảy mạnh làm quay bánh xe nước."
+            ],
+            correctIndex: 2,
+            explanation: "Ngọn lửa bếp gas có nhiệt độ cao truyền nhiệt năng cho ấm nước làm nước nóng lên và sôi."
+          },
+          {
+            type: "mcq",
+            question: "Khi đốt than trong lò để nướng thịt, phát biểu nào sau đây là đúng?",
+            options: [
+              "Miếng thịt là vật truyền năng lượng, than là vật nhận năng lượng.",
+              "Than là nhiên liệu, đóng vai trò là vật truyền năng lượng cho miếng thịt.",
+              "Quá trình này không có sự truyền năng lượng.",
+              "Than chỉ tạo ra ánh sáng, không tạo ra nhiệt."
+            ],
+            correctIndex: 1,
+            explanation: "Khi cháy, than giải phóng nhiệt năng và đóng vai trò là vật truyền năng lượng cho miếng thịt (vật nhận năng lượng) giúp thịt chín."
+          },
+          {
+            type: "mcq",
+            question: "Chất nào sau đây không phải là nhiên liệu?",
+            options: [
+              "Xăng, dầu hoả.",
+              "Than đá, củi khô.",
+              "Khí gas (khí đốt).",
+              "Nước tinh khiết."
+            ],
+            correctIndex: 3,
+            explanation: "Nước tinh khiết không cháy và không giải phóng năng lượng nhiệt/ánh sáng khi đốt nên không phải là nhiên liệu."
+          },
+          {
+            type: "mcq",
+            question: "Nước được tích trữ trong các hồ chứa trên cao của nhà máy thuỷ điện có dự trữ dạng năng lượng chủ yếu nào?",
+            options: [
+              "Quang năng.",
+              "Thế năng hấp dẫn.",
+              "Năng lượng âm.",
+              "Điện năng."
+            ],
+            correctIndex: 1,
+            explanation: "Nước ở trên cao so với mặt đất nên có dự trữ thế năng hấp dẫn rất lớn."
+          },
+          {
+            type: "mcq",
+            question: "Dạng năng lượng được lưu trữ trong thực phẩm, pin, que diêm, pháo hoa là",
+            options: [
+              "hoá năng.",
+              "điện năng.",
+              "động năng.",
+              "thế năng đàn hồi."
+            ],
+            correctIndex: 0,
+            explanation: "Hóa năng là dạng năng lượng được lưu trữ trong các chất hóa học như lương thực, thực phẩm, pin, que diêm, pháo hoa và nhiên liệu."
+          },
+          {
+            type: "mcq",
+            question: "Trong bảng phân loại các dạng năng lượng thường gặp (động năng, thế năng, hoá năng, điện năng, quang năng, nhiệt năng, năng lượng âm), người ta phân loại dựa trên tiêu chí nào?",
+            options: [
+              "Giá thành của năng lượng.",
+              "Màu sắc của thiết bị sử dụng.",
+              "Nguồn phát ra năng lượng đó.",
+              "Thời gian tồn tại của năng lượng."
+            ],
+            correctIndex: 2,
+            explanation: "Các dạng năng lượng thường gặp được phân loại dựa trên nguồn phát sinh ra năng lượng đó (ví dụ: từ chuyển động, từ dòng điện, từ ánh sáng, từ phản ứng hóa học...)."
+          },
+          {
+            type: "mcq",
+            question: "Khi bật công tắc để đèn pin sáng, chuỗi chuyển hoá năng lượng diễn ra trong đèn pin là",
+            options: [
+              "Quang năng → Điện năng → Hoá năng.",
+              "Điện năng → Hoá năng → Động năng.",
+              "Nhiệt năng → Hoá năng → Quang năng.",
+              "Hoá năng → Điện năng → Quang năng và Nhiệt năng."
+            ],
+            correctIndex: 3,
+            explanation: "Pin chuyển hóa hóa năng thành điện năng; khi qua bóng đèn, điện năng chuyển hóa thành quang năng (phát sáng) và nhiệt năng (làm nóng bóng)."
+          },
+          {
+            type: "mcq",
+            question: "Khi máy sấy tóc đang hoạt động, điện năng đã chuyển hoá thành những dạng năng lượng nào?",
+            options: [
+              "Hoá năng, quang năng và thế năng.",
+              "Động năng, nhiệt năng và năng lượng âm.",
+              "Thế năng, hoá năng và năng lượng âm.",
+              "Quang năng, thế năng hấp dẫn và hoá năng."
+            ],
+            correctIndex: 1,
+            explanation: "Máy sấy tóc biến đổi điện năng thành động năng (quạt thổi gió), nhiệt năng (làm nóng luồng khí) và năng lượng âm (tiếng ồn động cơ)."
+          },
+          {
+            type: "mcq",
+            question: "Nội dung của định luật bảo toàn năng lượng là",
+            options: [
+              "năng lượng không tự sinh ra hoặc tự mất đi mà chỉ chuyển hoá từ dạng này sang dạng khác hoặc truyền từ vật này sang vật khác.",
+              "năng lượng luôn tự sinh ra thêm khi các vật chuyển động nhanh dần.",
+              "năng lượng bị mất đi hoàn toàn sau mỗi lần chuyển hoá thành nhiệt.",
+              "năng lượng chỉ truyền từ vật này sang vật khác mà không thể chuyển hoá sang dạng khác."
+            ],
+            correctIndex: 0,
+            explanation: "Theo định luật bảo toàn năng lượng: Năng lượng không tự nhiên sinh ra cũng không tự nhiên mất đi; nó chỉ chuyển hóa từ dạng này sang dạng khác hoặc truyền từ vật này sang vật khác."
+          }
+        ]
+      },
+
+      biology: {
+        id: "biology",
+        name: "Hộp Sinh Học",
+        icon: "🧬",
+        ready: true,
+        tagline: "22 câu (10 Trắc nghiệm + 12 Đúng/Sai): Từ tế bào tới cơ thể",
+        accentGradient: "from-[#FFFBF0] via-[#FEF5E0] to-[#FDEED0]",
+        borderColor: "border-amber-300 hover:border-amber-500",
+        badgeBg: "bg-amber-100 text-amber-900 border-amber-200",
+        btnBg: "from-amber-600 to-orange-600",
+        questions: [
+          {
+            type: "mcq",
+            question: "Đặc điểm nào dưới đây là sự khác biệt cơ bản nhất giữa cơ thể đơn bào và cơ thể đa bào?",
+            options: [
+              "Khả năng sinh trưởng và sinh sản duy trì nòi giống.",
+              "Số lượng tế bào cấu tạo nên mỗi cơ thể sinh vật.",
+              "Khả năng tiếp nhận và phản ứng lại kích thích môi trường.",
+              "Khả năng thực hiện quá trình trao đổi chất với môi trường."
+            ],
+            correctIndex: 1,
+            explanation: "Cơ thể đơn bào chỉ được cấu tạo từ 1 tế bào duy nhất, trong khi cơ thể đa bào được cấu tạo từ nhiều tế bào khác nhau phối hợp hoạt động."
+          },
+          {
+            type: "mcq",
+            question: "Trong các cấp độ tổ chức của cơ thể đa bào, tập hợp các tế bào có cùng hình dạng, cấu tạo và thực hiện chung một chức năng nhất định được gọi là gì?",
+            options: [
+              "Tế bào chất.",
+              "Cơ quan sống.",
+              "Hệ cơ quan.",
+              "Mô sinh học."
+            ],
+            correctIndex: 3,
+            explanation: "Mô là tập hợp các tế bào giống nhau về hình dạng, cấu tạo và cùng thực hiện một chức năng nhất định (ví dụ: mô cơ, mô thần kinh, mô biểu bì...)."
+          },
+          {
+            type: "mcq",
+            question: "Ở cơ thể thực vật có hoa, cấu trúc nào sau đây được xếp ở cấp độ tổ chức là cơ quan?",
+            options: [
+              "Lá cây xanh.",
+              "Mô mạch rây.",
+              "Hệ chồi non.",
+              "Tế bào lông hút."
+            ],
+            correctIndex: 0,
+            explanation: "Lá cây xanh là một cơ quan sinh dưỡng của thực vật có hoa (gồm nhiều mô khác nhau như mô biểu bì, mô dậu, mô dẫn... hợp thành)."
+          },
+          {
+            type: "mcq",
+            question: "Khi một học sinh tham gia chạy cự li ngắn, hệ cơ quan nào đóng vai trò trực tiếp vận chuyển khí oxi và chất dinh dưỡng đến các tế bào cơ bắp?",
+            options: [
+              "Hệ bài tiết.",
+              "Hệ tiêu hóa.",
+              "Hệ tuần hoàn.",
+              "Hệ hô hấp."
+            ],
+            correctIndex: 2,
+            explanation: "Hệ tuần hoàn (tim và hệ mạch máu) có chức năng trực tiếp vận chuyển khí oxi và các chất dinh dưỡng đi nuôi các tế bào trong cơ thể."
+          },
+          {
+            type: "mcq",
+            question: "Dấu hiệu nào sau đây là đặc trưng cơ bản giúp phân biệt một vật sống với một vật không sống?",
+            options: [
+              "Có thể tăng khối lượng do tích tụ vật chất từ bên ngoài.",
+              "Có khả năng trao đổi chất, lớn lên, vận động và sinh sản.",
+              "Có khả năng phát ra âm thanh lớn và phản xạ ánh sáng mạnh.",
+              "Có khả năng di chuyển vị trí khi có tác động của lực cơ học."
+            ],
+            correctIndex: 1,
+            explanation: "Vật sống có các đặc trưng cơ bản như: trao đổi chất và chuyển hóa năng lượng, sinh trưởng (lớn lên), phát triển, vận động, cảm ứng và sinh sản."
+          },
+          {
+            type: "mcq",
+            question: "Một nhóm học sinh lấy mẫu giọt nước ao hồ đem soi dưới kính hiển vi quang học. Sinh vật đơn bào nào sau đây bạn có thể quan sát thấy đang bơi bằng lông bơi quanh cơ thể?",
+            options: [
+              "Rong đuôi chó.",
+              "Trùng biến hình.",
+              "Trùng đế giày.",
+              "Tảo chuỗi đa bào."
+            ],
+            correctIndex: 2,
+            explanation: "Trùng đế giày là sinh vật đơn bào di chuyển bằng rất nhiều lông bơi mọc xung quanh cơ thể (trùng biến hình di chuyển bằng chân giả)."
+          },
+          {
+            type: "mcq",
+            question: "Sắp xếp thể hiện đúng trình tự các cấp độ tổ chức sống từ thấp đến cao trong cơ thể người là",
+            options: [
+              "Tế bào cơ tim → Mô cơ tim → Quả tim → Hệ tuần hoàn → Cơ thể người.",
+              "Tế bào cơ tim → Quả tim → Mô cơ tim → Hệ tuần hoàn → Cơ thể người.",
+              "Mô cơ tim → Tế bào cơ tim → Quả tim → Hệ tuần hoàn → Cơ thể người.",
+              "Tế bào cơ tim → Mô cơ tim → Hệ tuần hoàn → Quả tim → Cơ thể người."
+            ],
+            correctIndex: 0,
+            explanation: "Trình tự 5 cấp độ tổ chức cơ thể đa bào từ thấp đến cao là: Tế bào (tế bào cơ tim) → Mô (mô cơ tim) → Cơ quan (quả tim) → Hệ cơ quan (hệ tuần hoàn) → Cơ thể."
+          },
+          {
+            type: "mcq",
+            question: "Trong các cơ quan cấu tạo nên cơ thể người gồm: thực quản, dạ dày, phổi, ruột non, gan; cơ quan nào không thuộc hệ tiêu hóa?",
+            options: [
+              "Ruột non.",
+              "Thực quản.",
+              "Dạ dày.",
+              "Phổi."
+            ],
+            correctIndex: 3,
+            explanation: "Phổi là cơ quan thuộc hệ hô hấp (thực hiện trao đổi khí), không thuộc hệ tiêu hóa."
+          },
+          {
+            type: "mcq",
+            question: "Ở cơ thể cây bưởi, hệ cơ quan nào nằm ở phía trên mặt đất, bao gồm các cơ quan sinh dưỡng và cơ quan sinh sản như thân, cành, lá, hoa và quả?",
+            options: [
+              "Hệ rễ cây.",
+              "Hệ chồi.",
+              "Hệ mạch dẫn.",
+              "Hệ nâng đỡ."
+            ],
+            correctIndex: 1,
+            explanation: "Cơ thể thực vật bậc cao chia làm 2 hệ cơ quan: hệ rễ (nằm dưới mặt đất) và hệ chồi (nằm trên mặt đất, gồm thân, cành, lá, hoa, quả, hạt)."
+          },
+          {
+            type: "mcq",
+            question: "Trong các đối tượng sau đây: hạt thóc khô nảy mầm, con rô bốt di chuyển, ngọn nến đang cháy, chiếc xe máy chạy trên đường; đối tượng nào là vật sống?",
+            options: [
+              "Con rô bốt di chuyển linh hoạt.",
+              "Chiếc xe máy đang chạy trên đường.",
+              "Hạt thóc khô đang nảy mầm thành mạ.",
+              "Ngọn nến đang bốc cháy trên bàn."
+            ],
+            correctIndex: 2,
+            explanation: "Hạt thóc đang nảy mầm thành cây mạ là vật sống vì nó có quá trình trao đổi chất, hô hấp, sinh trưởng và phát triển; rô bốt, xe máy, ngọn nến đều là vật không sống."
+          },
+          {
+            type: "tf",
+            context: "Câu 1 (Đúng/Sai): Khi học về đặc điểm của cơ thể sinh vật, một nhóm học sinh đã thảo luận và đưa ra nhận định:",
+            question: "a) Cơ thể đơn bào chỉ gồm một tế bào duy nhất nhưng vẫn thực hiện đầy đủ các chức năng sống cơ bản như dinh dưỡng, hô hấp, bài tiết, sinh trưởng và sinh sản.",
+            isTrue: true,
+            explanation: "ĐÚNG. Tế bào duy nhất của cơ thể đơn bào đảm nhận toàn bộ các hoạt động sống cơ bản như một cơ thể độc lập."
+          },
+          {
+            type: "tf",
+            context: "Câu 1 (Đúng/Sai): Khi học về đặc điểm của cơ thể sinh vật, một nhóm học sinh đã thảo luận và đưa ra nhận định:",
+            question: "b) Trùng roi xanh, trùng đế giày, vi khuẩn lam và tảo silic đều là các đại diện tiêu biểu của cơ thể sinh vật đa bào.",
+            isTrue: false,
+            explanation: "SAI. Trùng roi xanh, trùng đế giày, vi khuẩn lam và tảo silic đều là các sinh vật đơn bào (mỗi cơ thể chỉ cấu tạo từ 1 tế bào)."
+          },
+          {
+            type: "tf",
+            context: "Câu 1 (Đúng/Sai): Khi học về đặc điểm của cơ thể sinh vật, một nhóm học sinh đã thảo luận và đưa ra nhận định:",
+            question: "c) Dấu hiệu nhận biết cơ bản của một cơ thể sống gồm: trao đổi chất, lớn lên, vận động, cảm ứng và sinh sản.",
+            isTrue: true,
+            explanation: "ĐÚNG. Đây chính là các đặc trưng cơ bản của thế giới sống giúp phân biệt vật sống với vật không sống."
+          },
+          {
+            type: "tf",
+            context: "Câu 1 (Đúng/Sai): Khi học về đặc điểm của cơ thể sinh vật, một nhóm học sinh đã thảo luận và đưa ra nhận định:",
+            question: "d) Trong cơ thể đa bào, các tế bào đều có hình dạng và chức năng hoàn toàn giống hệt nhau để cùng thực hiện một nhiệm vụ duy nhất.",
+            isTrue: false,
+            explanation: "SAI. Trong cơ thể đa bào, các tế bào đã chuyên hóa nên có hình dạng, cấu tạo và chức năng khác nhau (ví dụ: tế bào thần kinh, tế bào cơ, tế bào biểu bì...)."
+          },
+          {
+            type: "tf",
+            context: "Câu 2 (Đúng/Sai): Khi nghiên cứu về cấu trúc tổ chức của cơ thể thực vật và động vật:",
+            question: "a) Trình tự đúng của các cấp độ tổ chức sống trong cơ thể đa bào từ nhỏ đến lớn là: Tế bào → Mô → Cơ quan → Hệ cơ quan → Cơ thể.",
+            isTrue: true,
+            explanation: "ĐÚNG. Đây là 5 cấp độ tổ chức cơ thể đa bào theo thứ tự từ đơn giản đến phức tạp (nhỏ đến lớn)."
+          },
+          {
+            type: "tf",
+            context: "Câu 2 (Đúng/Sai): Khi nghiên cứu về cấu trúc tổ chức của cơ thể thực vật và động vật:",
+            question: "b) Ở thực vật có hoa, các bộ phận như rễ, thân, lá, hoa, quả và hạt đều được xếp ở cấp độ tổ chức là cơ quan.",
+            isTrue: true,
+            explanation: "ĐÚNG. Rễ, thân, lá (cơ quan sinh dưỡng) và hoa, quả, hạt (cơ quan sinh sản) đều là các cơ quan của thực vật có hoa."
+          },
+          {
+            type: "tf",
+            context: "Câu 2 (Đúng/Sai): Khi nghiên cứu về cấu trúc tổ chức của cơ thể thực vật và động vật:",
+            question: "c) Mô là tập hợp gồm nhiều cơ quan khác nhau phối hợp hoạt động chặt chẽ để cùng thực hiện một chức năng nhất định trong cơ thể.",
+            isTrue: false,
+            explanation: "SAI. Mô là tập hợp các tế bào giống nhau về hình dạng và chức năng; còn tập hợp nhiều cơ quan cùng thực hiện một chức năng gọi là hệ cơ quan."
+          },
+          {
+            type: "tf",
+            context: "Câu 2 (Đúng/Sai): Khi nghiên cứu về cấu trúc tổ chức của cơ thể thực vật và động vật:",
+            question: "d) Cơ thể thực vật bậc cao thường được phân chia thành hai hệ cơ quan chính là hệ chồi (trên mặt đất) và hệ rễ (dưới mặt đất).",
+            isTrue: true,
+            explanation: "ĐÚNG. Thực vật bậc cao có hai hệ cơ quan chính là hệ chồi (thân, cành, lá, hoa, quả, hạt) và hệ rễ."
+          },
+          {
+            type: "tf",
+            context: "Câu 3 (Đúng/Sai): Khi phân tích về cấu tạo các hệ cơ quan ở người và mối quan hệ giữa chúng:",
+            question: "a) Hệ tiêu hóa ở người gồm các cơ quan: khoang miệng, thực quản, dạ dày, ruột non, ruột già, gan, tụy và hậu môn.",
+            isTrue: true,
+            explanation: "ĐÚNG. Các cơ quan này cấu tạo nên ống tiêu hóa và tuyến tiêu hóa thuộc hệ tiêu hóa ở người."
+          },
+          {
+            type: "tf",
+            context: "Câu 3 (Đúng/Sai): Khi phân tích về cấu tạo các hệ cơ quan ở người và mối quan hệ giữa chúng:",
+            question: "b) Tim là cơ quan nằm trong khoang ngực thuộc hệ hô hấp, có vai trò trao đổi khí oxi và cacbonic cho cơ thể.",
+            isTrue: false,
+            explanation: "SAI. Tim thuộc hệ tuần hoàn và có chức năng bơm máu đi khắp cơ thể; cơ quan trao đổi khí thuộc hệ hô hấp là phổi."
+          },
+          {
+            type: "tf",
+            context: "Câu 3 (Đúng/Sai): Khi phân tích về cấu tạo các hệ cơ quan ở người và mối quan hệ giữa chúng:",
+            question: "c) Hệ thần kinh ở người bao gồm não bộ, tủy sống, các hạch thần kinh và dây thần kinh, giữ chức năng điều khiển và phối hợp hoạt động của cơ thể.",
+            isTrue: true,
+            explanation: "ĐÚNG. Hệ thần kinh gồm bộ phận trung ương (não bộ, tủy sống) và bộ phận ngoại biên (dây thần kinh, hạch thần kinh) giúp điều khiển, điều hòa và phối hợp mọi hoạt động của cơ thể."
+          },
+          {
+            type: "tf",
+            context: "Câu 3 (Đúng/Sai): Khi phân tích về cấu tạo các hệ cơ quan ở người và mối quan hệ giữa chúng:",
+            question: "d) Các hệ cơ quan trong cơ thể hoạt động hoàn toàn độc lập, khi một hệ cơ quan bị suy giảm chức năng thì các hệ cơ quan khác hoàn toàn không bị ảnh hưởng.",
+            isTrue: false,
+            explanation: "SAI. Cơ thể là một khối thống nhất: các hệ cơ quan phối hợp hoạt động nhịp nhàng và liên hệ mật thiết với nhau; khi một hệ cơ quan bị suy giảm chức năng sẽ kéo theo ảnh hưởng đến các hệ cơ quan khác."
+          }
+        ]
+      },
+
+      chemistry: {
+        id: "chemistry",
+        name: "Hộp Hóa Học",
+        icon: "🧪",
+        ready: true,
+        tagline: "15 câu (7 Trắc nghiệm + 8 Đúng/Sai): Oxygen, Không khí, Vật liệu & Lương thực",
+        accentGradient: "from-[#F2FAF8] via-[#E6F6F2] to-[#DCF2EC]",
+        borderColor: "border-teal-300 hover:border-teal-500",
+        badgeBg: "bg-teal-100 text-teal-900 border-teal-200",
+        btnBg: "from-teal-600 to-emerald-600",
+        questions: [
+          /* --- PHẦN 1: 7 CÂU TRẮC NGHIỆM NHIỀU PHƯƠNG ÁN LỰA CHỌN --- */
+          {
+            type: "mcq",
+            question: "Tính chất nào sau đây không phải là của oxygen?",
+            options: [
+              "Là chất khí.",
+              "Không màu, không mùi, không vị.",
+              "Tan nhiều trong nước.",
+              "Nặng hơn không khí."
+            ],
+            correctIndex: 2,
+            explanation: "Khí oxygen ít tan trong nước (1 lít nước ở 20 °C, 1 atm chỉ hòa tan được khoảng 31 mL khí oxygen). Các tính chất còn lại đều đúng."
+          },
+          {
+            type: "mcq",
+            question: "Trong không khí oxygen chiếm khoảng bao nhiêu phần trăm thể tích?",
+            options: [
+              "21%.",
+              "79%.",
+              "78%.",
+              "15%."
+            ],
+            correctIndex: 0,
+            explanation: "Thành phần không khí sạch gồm khoảng 78% khí nitrogen, 21% khí oxygen và 1% các khí khác (carbon dioxide, hơi nước, khí hiếm...)."
+          },
+          {
+            type: "mcq",
+            question: "Phương pháp nào để dập tắt đám cháy nhỏ do xăng dầu?",
+            options: [
+              "Quạt.",
+              "Phủ chăn bông ướt hoặc vải dày ướt.",
+              "Dùng nước.",
+              "Dùng cồn."
+            ],
+            correctIndex: 1,
+            explanation: "Phủ chăn bông ướt hoặc vải dày ướt giúp cách li xăng dầu đang cháy với khí oxygen trong không khí. Không dùng nước vì xăng dầu nhẹ hơn nước, nổi lên trên làm đám cháy lan rộng."
+          },
+          {
+            type: "mcq",
+            question: "Để bảo vệ không khí trong lành chúng ta nên làm gì?",
+            options: [
+              "Chặt bớt cây xanh.",
+              "Đổ chất thải chưa qua xử lí ra môi trường.",
+              "Loại bỏ khí độc trước khi thải ra ngoài không khí.",
+              "Xây thêm nhiều khu công nghiệp."
+            ],
+            correctIndex: 2,
+            explanation: "Xử lí và loại bỏ khí độc hại từ nhà máy, phương tiện giao thông trước khi thải ra môi trường giúp giảm ô nhiễm và giữ không khí trong lành."
+          },
+          {
+            type: "mcq",
+            question: "Một số hộ gia đình sử dụng bếp củi đun nấu hằng ngày. Khi lửa sắp tàn, người ta cho thêm củi và quạt vào bếp nhằm mục đích gì?",
+            options: [
+              "Cung cấp thêm chất cháy và oxygen.",
+              "Hạ nhiệt độ chất cháy xuống dưới nhiệt độ cháy.",
+              "Cách li chất cháy với oxygen.",
+              "Tăng diện tích tiếp xúc của chất cháy với oxygen."
+            ],
+            correctIndex: 0,
+            explanation: "Cho thêm củi là cung cấp thêm chất cháy, còn quạt gió vào bếp là cung cấp thêm khí oxygen để duy trì và làm sự cháy mạnh hơn."
+          },
+          {
+            type: "mcq",
+            question: "Trong các vật liệu sau, vật liệu nào dẫn điện tốt?",
+            options: [
+              "Thủy tinh.",
+              "Kim loại.",
+              "Cao su.",
+              "Gốm."
+            ],
+            correctIndex: 1,
+            explanation: "Kim loại (như đồng, nhôm, bạc...) có tính dẫn điện tốt; còn thủy tinh, cao su và gốm là những vật liệu cách điện."
+          },
+          {
+            type: "mcq",
+            question: "Mô hình 3R có nghĩa là gì?",
+            options: [
+              "Sử dụng các vật liệu ít gây ô nhiễm môi trường.",
+              "Giảm thiểu sử dụng, tái chế và tái sử dụng vật liệu và nguyên liệu."
+            ],
+            correctIndex: 1,
+            explanation: "Mô hình 3R là viết tắt của Reduce (Giảm thiểu sử dụng), Reuse (Tái sử dụng) và Recycle (Tái chế) vật liệu và nguyên liệu."
+          },
+
+          /* --- PHẦN 2: 8 Ý ĐÚNG / SAI (4 Ý VỀ VẬT LIỆU + 4 Ý CÂU 4 VỀ LƯƠNG THỰC, THỰC PHẨM) --- */
+          {
+            type: "tf",
+            context: "Phần 2 (Đúng/Sai) — Tính chất và ứng dụng của một số vật liệu:",
+            question: "a) Kim loại có tính dẫn nhiệt tốt nên để làm nồi xoong; gỗ làm tay cầm chảo.",
+            isTrue: true,
+            explanation: "ĐÚNG. Kim loại dẫn nhiệt tốt giúp thức ăn nhanh chín, còn gỗ cách nhiệt tốt nên được dùng làm tay cầm chảo để chống bỏng."
+          },
+          {
+            type: "tf",
+            context: "Phần 2 (Đúng/Sai) — Tính chất và ứng dụng của một số vật liệu:",
+            question: "b) Gỗ bền, đẹp nên đóng thành bàn, ghế, tủ và nhiều đồ dùng trong gia đình.",
+            isTrue: true,
+            explanation: "ĐÚNG. Gỗ có độ bền cao, vân đẹp và dễ gia công nên thường được dùng làm bàn, ghế, tủ và đồ nội thất."
+          },
+          {
+            type: "tf",
+            context: "Phần 2 (Đúng/Sai) — Tính chất và ứng dụng của một số vật liệu:",
+            question: "c) Kính thường được dùng làm cửa sổ vì có tính trong suốt, cho ánh sáng truyền qua.",
+            isTrue: true,
+            explanation: "ĐÚNG. Thủy tinh (kính) có tính chất trong suốt, cho ánh sáng đi qua nên rất phù hợp để làm cửa sổ lấy sáng."
+          },
+          {
+            type: "tf",
+            context: "Phần 2 (Đúng/Sai) — Tính chất và ứng dụng của một số vật liệu:",
+            question: "d) Nhôm được làm khung cửa vì bền, đẹp, chắc chắn. Mỗi thanh nhôm dài 6 m, được cắt thành các đoạn dài 1,5 m để làm thanh cửa. Nếu sử dụng 12 thanh nhôm và bỏ qua phần hao hụt, cơ sở có thể tạo ra 48 thanh cửa.",
+            isTrue: true,
+            explanation: "ĐÚNG. Mỗi thanh nhôm 6 m cắt được: 6 : 1,5 = 4 (thanh cửa). Với 12 thanh nhôm sẽ tạo ra: 12 × 4 = 48 (thanh cửa)."
+          },
+          {
+            type: "tf",
+            context: "Câu 4 (Đúng/Sai): Trong giờ học Khoa học tự nhiên, nhóm của Lan tìm hiểu tính chất và ứng dụng của một số lương thực, thực phẩm. Hãy xác định các phát biểu sau là đúng hay sai:",
+            question: "a) Gạo là lương thực, có thành phần dinh dưỡng chính là carbohydrate.",
+            isTrue: true,
+            explanation: "ĐÚNG. Gạo là loại lương thực phổ biến, giàu tinh bột — thuộc nhóm chất dinh dưỡng carbohydrate (chất đường bột) cung cấp năng lượng chính cho cơ thể."
+          },
+          {
+            type: "tf",
+            context: "Câu 4 (Đúng/Sai): Trong giờ học Khoa học tự nhiên, nhóm của Lan tìm hiểu tính chất và ứng dụng của một số lương thực, thực phẩm. Hãy xác định các phát biểu sau là đúng hay sai:",
+            question: "b) Dầu ăn không cung cấp chất dinh dưỡng cho cơ thể nên ít được sử dụng trong chế biến thực phẩm.",
+            isTrue: false,
+            explanation: "SAI. Dầu ăn cung cấp chất béo (lipid) là nguồn cung cấp và dự trữ năng lượng quan trọng cho cơ thể, đồng thời được sử dụng rất phổ biến trong chế biến thực phẩm."
+          },
+          {
+            type: "tf",
+            context: "Câu 4 (Đúng/Sai): Trong giờ học Khoa học tự nhiên, nhóm của Lan tìm hiểu tính chất và ứng dụng của một số lương thực, thực phẩm. Hãy xác định các phát biểu sau là đúng hay sai:",
+            question: "c) Trong thực đơn cho gia đình, không cần có rau củ quả vì đó là nhóm tạo ra rất ít năng lượng.",
+            isTrue: false,
+            explanation: "SAI. Rau củ quả cung cấp nhiều vitamin, chất khoáng và chất xơ thiết yếu giúp tăng cường sức đề kháng và hỗ trợ tiêu hóa, không thể thiếu trong thực đơn hằng ngày."
+          },
+          {
+            type: "tf",
+            context: "Câu 4 (Đúng/Sai): Trong giờ học Khoa học tự nhiên, nhóm của Lan tìm hiểu tính chất và ứng dụng của một số lương thực, thực phẩm. Hãy xác định các phát biểu sau là đúng hay sai:",
+            question: "d) Biết một học sinh 12 tuổi cần khoảng 2.000 kcal năng lượng mỗi ngày. Nếu ba bữa chính cung cấp lần lượt 550 kcal, 700 kcal và 600 kcal, bữa phụ cung cấp 150 kcal thì tổng năng lượng học sinh nhận được là 2.000 kcal, đáp ứng nhu cầu trong ngày.",
+            isTrue: true,
+            explanation: "ĐÚNG. Tổng năng lượng 4 bữa là: 550 + 700 + 600 + 150 = 2.000 (kcal), vừa đủ đáp ứng nhu cầu năng lượng mỗi ngày của học sinh 12 tuổi."
+          }
+        ]
+      }
+    };
+
+    /* =========================================================================
+       2. TRẠNG THÁI TRÒ CHƠI & THUẬT TOÁN RANDOM
+       ========================================================================= */
+    let activeSubjectId = null;
+    let gamePhase = "lobby"; // "lobby" | "question" | "summary"
+    let roundMode = "main";  // "main" (Lượt 1) | "review" (Làm lại câu sai)
+    let hasAnsweredCurrent = false;
+
+    let queue = [];
+    let currentIndex = 0;
+    let totalQuestionsCount = 0;
+    let round1CorrectCount = 0;
+    let missedRound1List = [];
+    let nextRoundWrongList = [];
+
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    /* =========================================================================
+       3. ÂM THANH (WEB AUDIO API) & PHÁO HOA (CANVAS-CONFETTI)
+       ========================================================================= */
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playBoxOpenSfx() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(420, now);
+        osc.frequency.exponentialRampToValueAtTime(680, now + 0.14);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.13, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.2);
+      } catch (_) {}
+    }
+
+    function playCorrectSfx() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.06);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.06 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.3);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.06);
+          osc.stop(now + idx * 0.06 + 0.32);
+        });
+      } catch (_) {}
+    }
+
+    function playWrongSfx() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        [246.94, 185.0].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.11 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.25);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.11);
+          osc.stop(now + idx * 0.11 + 0.27);
+        });
+      } catch (_) {}
+    }
+
+    function launchFireworks() {
+      if (typeof confetti !== "function") return;
+      confetti({
+        particleCount: 75,
+        spread: 78,
+        origin: { y: 0.65 }
+      });
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById("icon-sound-on").classList.toggle("hidden", !soundEnabled);
+      document.getElementById("icon-sound-off").classList.toggle("hidden", soundEnabled);
+      if (document.activeElement) document.activeElement.blur();
+    }
+
+    /* =========================================================================
+       4. HELPERS (SHUFFLE, CHUẨN HÓA ĐÁP ÁN NGẮN & CẬP NHẬT UI)
+       ========================================================================= */
+    function fisherYatesShuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function normalizeShortText(str) {
+      return String(str || "")
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, " ")
+        .replace(/[.。]+$/g, "");
+    }
+
+    function isShortAnswerCorrect(userRaw, acceptedList) {
+      const normUser = normalizeShortText(userRaw);
+      if (!normUser) return false;
+      const normUserDot = normUser.replace(/,/g, ".");
+      return acceptedList.some(ans => {
+        const normAns = normalizeShortText(ans);
+        const normAnsDot = normAns.replace(/,/g, ".");
+        return normUser === normAns || normUserDot === normAnsDot;
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showScreen(screenId) {
+      ["lobby-screen", "question-screen", "summary-screen"].forEach(id => {
+        document.getElementById(id).classList.toggle("hidden", id !== screenId);
+      });
+    }
+
+    function updateHeader() {
+      const badge = document.getElementById("round-badge");
+      const progressLabel = document.getElementById("progress-label");
+      const rightLabel = document.getElementById("progress-right-label");
+      const bar = document.getElementById("progress-bar");
+      const lobbyBtn = document.getElementById("lobby-btn");
+      const headerTitle = document.getElementById("header-title");
+      const headerSub = document.getElementById("header-subtitle");
+
+      if (gamePhase === "lobby" || !activeSubjectId) {
+        headerTitle.textContent = "Kho Tàng Hộp Bí Mật KHTN";
+        headerSub.textContent = "Cả 3 hộp Vật Lý (40 câu), Sinh Học (22 câu) & Hóa Học (15 câu) đã sẵn sàng!";
+        badge.textContent = "Chọn Hộp Môn Học";
+        badge.className = "px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold bg-purple-100 text-purple-900 border border-purple-200";
+        lobbyBtn.classList.add("hidden");
+        progressLabel.textContent = "Chưa mở hộp nào";
+        rightLabel.textContent = "Ẩn điểm trong quá trình làm bài";
+        bar.style.width = "0%";
+        return;
+      }
+
+      const subj = SUBJECT_BOXES[activeSubjectId];
+      headerTitle.textContent = `${subj.icon} ${subj.name}`;
+      headerSub.textContent = subj.tagline;
+      lobbyBtn.classList.remove("hidden");
+
+      const answeredInThisPass = currentIndex + (hasAnsweredCurrent ? 1 : 0);
+      const pct = queue.length > 0 ? Math.min(100, (answeredInThisPass / queue.length) * 100) : 0;
+
+      if (gamePhase === "question" && roundMode === "main") {
+        badge.textContent = "Lượt 1: Rút ngẫu nhiên";
+        badge.className = "px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold bg-purple-100 text-purple-900 border border-purple-200";
+        progressLabel.textContent = `Tiến độ Hộp: ${answeredInThisPass} / ${queue.length} câu`;
+        rightLabel.textContent = "Điểm sẽ công bố sau khi hoàn thành";
+        bar.style.width = `${pct}%`;
+      } else if (gamePhase === "question" && roundMode === "review") {
+        badge.textContent = "🔁 Làm lại câu sai";
+        badge.className = "px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold bg-amber-100 text-amber-950 border border-amber-300";
+        progressLabel.textContent = `Ôn lại câu sai: ${answeredInThisPass} / ${queue.length} câu`;
+        rightLabel.textContent = "Làm đúng 100% để hoàn thành Hộp";
+        bar.style.width = `${pct}%`;
+      } else if (gamePhase === "summary") {
+        badge.textContent = "✅ Hoàn thành 100%";
+        badge.className = "px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-200";
+        progressLabel.textContent = `Đã chinh phục toàn bộ ${totalQuestionsCount} / ${totalQuestionsCount} câu trong ${subj.name}`;
+        rightLabel.textContent = "Đã công bố kết quả Lượt 1";
+        bar.style.width = "100%";
+      }
+    }
+
+    /* =========================================================================
+       5. MÀN HÌNH CHỌN HỘP MÔN HỌC
+       ========================================================================= */
+    function renderLobby() {
+      gamePhase = "lobby";
+      activeSubjectId = null;
+      const grid = document.getElementById("subject-boxes-grid");
+
+      grid.innerHTML = Object.values(SUBJECT_BOXES).map(subj => {
+        const mcqCount = subj.questions.filter(q => q.type === "mcq").length;
+        const tfCount = subj.questions.filter(q => q.type === "tf").length;
+        const shortCount = subj.questions.filter(q => q.type === "short").length;
+
+        if (subj.ready && subj.questions.length > 0) {
+          return `
+            <button
+              type="button"
+              onclick="openSubjectBox('${subj.id}')"
+              class="subject-box-card text-left rounded-3xl p-6 bg-gradient-to-br ${subj.accentGradient} border-2 ${subj.borderColor} shadow-[0_14px_35px_-12px_rgba(91,75,122,0.18)] flex flex-col justify-between cursor-pointer"
+            >
+              <div>
+                <div class="flex items-center justify-between mb-4">
+                  <div class="w-14 h-14 rounded-2xl bg-white/90 border border-purple-200 flex items-center justify-center text-3xl shadow-sm icon-float">
+                    ${subj.icon}
+                  </div>
+                  <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                    Sẵn sàng mở
+                  </span>
+                </div>
+
+                <h3 class="font-serif text-2xl font-bold text-[#33274D] mb-1.5">
+                  ${escapeHtml(subj.name)}
+                </h3>
+                <p class="text-sm text-slate-600 font-medium leading-relaxed mb-4">
+                  ${escapeHtml(subj.tagline)}
+                </p>
+              </div>
+
+              <div>
+                <div class="flex flex-wrap gap-1.5 mb-4">
+                  ${mcqCount > 0 ? `
+                    <span class="px-2.5 py-1 rounded-lg bg-white/85 border border-purple-100 text-xs font-bold text-purple-900">
+                      📝 ${mcqCount} Trắc nghiệm
+                    </span>
+                  ` : ""}
+                  ${tfCount > 0 ? `
+                    <span class="px-2.5 py-1 rounded-lg bg-white/85 border border-amber-200 text-xs font-bold text-amber-900">
+                      ☑️ ${tfCount} Đúng / Sai
+                    </span>
+                  ` : ""}
+                  ${shortCount > 0 ? `
+                    <span class="px-2.5 py-1 rounded-lg bg-white/85 border border-teal-200 text-xs font-bold text-teal-900">
+                      ✍️ ${shortCount} Trả lời ngắn
+                    </span>
+                  ` : ""}
+                </div>
+
+                <div class="w-full py-3 px-4 rounded-2xl font-extrabold text-sm sm:text-base text-white bg-gradient-to-r ${subj.btnBg} text-center shadow-md shadow-purple-200">
+                  Mở ${escapeHtml(subj.name)} →
+                </div>
+              </div>
+            </button>
+          `;
+        }
+
+        return `
+          <div class="subject-box-card rounded-3xl p-6 bg-gradient-to-br ${subj.accentGradient} border-2 border-dashed ${subj.borderColor} opacity-80 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <div class="w-14 h-14 rounded-2xl bg-white/80 border border-slate-200 flex items-center justify-center text-3xl">
+                  ${subj.icon}
+                </div>
+                <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-white/90 text-slate-600 border border-slate-200">
+                  Sắp bổ sung
+                </span>
+              </div>
+
+              <h3 class="font-serif text-2xl font-bold text-slate-700 mb-1.5">
+                ${escapeHtml(subj.name)}
+              </h3>
+              <p class="text-sm text-slate-500 font-medium leading-relaxed mb-4">
+                ${escapeHtml(subj.tagline)}
+              </p>
+            </div>
+
+            <div class="w-full py-3 px-4 rounded-2xl font-bold text-sm text-slate-500 bg-white/75 border border-slate-200 text-center">
+              🔒 Chưa nạp câu hỏi
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      showScreen("lobby-screen");
+      updateHeader();
+    }
+
+    function returnToLobby() {
+      renderLobby();
+    }
+
+    /* =========================================================================
+       6. MỞ HỘP MÔN HỌC & RÚT CÂU HỎI NGẪU NHIÊN
+       ========================================================================= */
+    function openSubjectBox(subjectId) {
+      const subj = SUBJECT_BOXES[subjectId];
+      if (!subj || !subj.ready || subj.questions.length === 0) return;
+
+      playBoxOpenSfx();
+      activeSubjectId = subjectId;
+      queue = fisherYatesShuffle(subj.questions);
+      totalQuestionsCount = queue.length;
+      currentIndex = 0;
+      roundMode = "main";
+      round1CorrectCount = 0;
+      missedRound1List = [];
+      nextRoundWrongList = [];
+      hasAnsweredCurrent = false;
+
+      document.getElementById("review-banner").classList.add("hidden");
+      showScreen("question-screen");
+      renderCurrentQuestion();
+    }
+
+    function restartCurrentSubjectBox() {
+      if (activeSubjectId) {
+        openSubjectBox(activeSubjectId);
+      } else {
+        renderLobby();
+      }
+    }
+
+    function renderCurrentQuestion() {
+      gamePhase = "question";
+      hasAnsweredCurrent = false;
+
+      const subj = SUBJECT_BOXES[activeSubjectId];
+      const item = queue[currentIndex];
+
+      const qScreen = document.getElementById("question-screen");
+      qScreen.classList.remove("animate-pop-in", "animate-shake");
+      void qScreen.offsetWidth;
+      qScreen.classList.add("animate-pop-in");
+
+      const boxPill = document.getElementById("active-box-pill");
+      boxPill.textContent = `${subj.icon} ${subj.name}`;
+      boxPill.className = `inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl font-extrabold text-xs sm:text-sm border ${subj.badgeBg}`;
+
+      const typePill = document.getElementById("question-type-pill");
+      if (item.type === "tf") {
+        typePill.textContent = "☑️ Đúng / Sai (Phím 1 hoặc 2)";
+        typePill.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 text-amber-900 font-extrabold text-xs sm:text-sm border border-amber-200";
+      } else if (item.type === "short") {
+        typePill.textContent = "✍️ Trả lời ngắn";
+        typePill.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-50 text-teal-900 font-extrabold text-xs sm:text-sm border border-teal-200";
+      } else {
+        const maxKey = item.options ? item.options.length : 4;
+        typePill.textContent = `📝 Trắc nghiệm (Phím 1–${maxKey})`;
+        typePill.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-800 font-extrabold text-xs sm:text-sm border border-indigo-200";
+      }
+
+      const contextEl = document.getElementById("question-context");
+      if (item.context) {
+        contextEl.textContent = item.context;
+        contextEl.classList.remove("hidden");
+      } else {
+        contextEl.classList.add("hidden");
+      }
+
+      document.getElementById("question-counter").textContent = `Câu ${currentIndex + 1} / ${queue.length}`;
+      document.getElementById("question-text").textContent = item.question;
+      document.getElementById("feedback-panel").classList.add("hidden");
+
+      const mcqBox = document.getElementById("mcq-container");
+      const tfBox = document.getElementById("tf-container");
+      const shortBox = document.getElementById("short-answer-container");
+
+      mcqBox.classList.add("hidden");
+      tfBox.classList.add("hidden");
+      shortBox.classList.add("hidden");
+
+      if (item.type === "mcq") {
+        mcqBox.classList.remove("hidden");
+        const letters = ["A", "B", "C", "D"];
+        mcqBox.innerHTML = item.options.map((optText, idx) => `
+          <button
+            type="button"
+            id="mcq-btn-${idx}"
+            onclick="selectMcqOption(${idx})"
+            class="w-full text-left px-5 py-4 rounded-2xl border-2 border-purple-200 bg-white hover:bg-purple-50/70 hover:border-purple-400 transition-all flex items-start gap-3.5 group active:scale-[0.99]"
+          >
+            <span class="w-8 h-8 rounded-xl bg-purple-100 group-hover:bg-purple-600 group-hover:text-white text-purple-900 font-extrabold text-sm flex items-center justify-center shrink-0 transition-colors mt-0.5">
+              ${letters[idx]}
+            </span>
+            <span class="text-base sm:text-lg font-semibold text-slate-800 leading-snug">
+              ${escapeHtml(optText)}
+            </span>
+          </button>
+        `).join("");
+      } else if (item.type === "tf") {
+        tfBox.classList.remove("hidden");
+        tfBox.innerHTML = `
+          <button
+            type="button"
+            id="tf-btn-true"
+            onclick="selectTfOption(true)"
+            class="w-full px-6 py-5 rounded-2xl border-2 border-emerald-200 bg-white hover:bg-emerald-50/80 hover:border-emerald-500 transition-all flex items-center justify-between gap-3 group active:scale-[0.99]"
+          >
+            <div class="flex items-center gap-3.5">
+              <span class="w-10 h-10 rounded-xl bg-emerald-100 group-hover:bg-emerald-600 group-hover:text-white text-emerald-900 font-extrabold text-lg flex items-center justify-center transition-colors">
+                ✓
+              </span>
+              <div class="text-left">
+                <div class="text-lg sm:text-xl font-extrabold text-emerald-950">ĐÚNG (Đ)</div>
+                <div class="text-xs font-semibold text-slate-500">Nhận định trên là chính xác</div>
+              </div>
+            </div>
+            <kbd class="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-xs font-bold text-slate-600">Phím 1</kbd>
+          </button>
+
+          <button
+            type="button"
+            id="tf-btn-false"
+            onclick="selectTfOption(false)"
+            class="w-full px-6 py-5 rounded-2xl border-2 border-rose-200 bg-white hover:bg-rose-50/80 hover:border-rose-500 transition-all flex items-center justify-between gap-3 group active:scale-[0.99]"
+          >
+            <div class="flex items-center gap-3.5">
+              <span class="w-10 h-10 rounded-xl bg-rose-100 group-hover:bg-rose-600 group-hover:text-white text-rose-900 font-extrabold text-lg flex items-center justify-center transition-colors">
+                ✕
+              </span>
+              <div class="text-left">
+                <div class="text-lg sm:text-xl font-extrabold text-rose-950">SAI (S)</div>
+                <div class="text-xs font-semibold text-slate-500">Nhận định trên chưa chính xác</div>
+              </div>
+            </div>
+            <kbd class="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-xs font-bold text-slate-600">Phím 2</kbd>
+          </button>
+        `;
+      } else {
+        shortBox.classList.remove("hidden");
+        const input = document.getElementById("short-answer-input");
+        const submitBtn = document.getElementById("submit-short-btn");
+        input.value = "";
+        input.disabled = false;
+        input.className = "flex-1 text-lg sm:text-xl font-bold px-5 py-4 rounded-2xl border-2 border-purple-200 bg-[#FAF8FD] text-[#1E182E] placeholder:text-slate-400 focus:outline-none focus:border-purple-500 focus:bg-white transition-all";
+        submitBtn.disabled = false;
+        submitBtn.classList.remove("opacity-50", "cursor-not-allowed");
+        setTimeout(() => input.focus(), 60);
+      }
+
+      updateHeader();
+    }
+
+    function selectMcqOption(chosenIdx) {
+      if (gamePhase !== "question" || hasAnsweredCurrent) return;
+      const item = queue[currentIndex];
+      if (!item || item.type !== "mcq") return;
+      if (chosenIdx < 0 || chosenIdx >= item.options.length) return;
+
+      hasAnsweredCurrent = true;
+      const isCorrect = chosenIdx === item.correctIndex;
+      const letters = ["A", "B", "C", "D"];
+
+      item.options.forEach((_, idx) => {
+        const btn = document.getElementById(`mcq-btn-${idx}`);
+        if (!btn) return;
+        btn.disabled = true;
+        btn.classList.remove("hover:bg-purple-50/70", "hover:border-purple-400");
+
+        if (idx === item.correctIndex) {
+          btn.className = "w-full text-left px-5 py-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-950 flex items-start gap-3.5 shadow-sm";
+          btn.querySelector("span:first-child").className = "w-8 h-8 rounded-xl bg-emerald-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0 mt-0.5";
+        } else if (idx === chosenIdx && !isCorrect) {
+          btn.className = "w-full text-left px-5 py-4 rounded-2xl border-2 border-rose-500 bg-rose-50 text-rose-950 flex items-start gap-3.5";
+          btn.querySelector("span:first-child").className = "w-8 h-8 rounded-xl bg-rose-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0 mt-0.5";
+        } else {
+          btn.classList.add("opacity-55");
+        }
+      });
+
+      const correctDisplay = `${letters[item.correctIndex]}. ${item.options[item.correctIndex]}`;
+      finalizeQuestionAttempt(isCorrect, correctDisplay, null);
+    }
+
+    function selectTfOption(chosenBool) {
+      if (gamePhase !== "question" || hasAnsweredCurrent) return;
+      const item = queue[currentIndex];
+      if (!item || item.type !== "tf") return;
+
+      hasAnsweredCurrent = true;
+      const isCorrect = chosenBool === item.isTrue;
+
+      const btnTrue = document.getElementById("tf-btn-true");
+      const btnFalse = document.getElementById("tf-btn-false");
+      [btnTrue, btnFalse].forEach(b => {
+        if (b) b.disabled = true;
+      });
+
+      if (item.isTrue) {
+        btnTrue.className = "w-full px-6 py-5 rounded-2xl border-2 border-emerald-500 bg-emerald-50 flex items-center justify-between gap-3 shadow-sm";
+        btnTrue.querySelector("span:first-child").className = "w-10 h-10 rounded-xl bg-emerald-600 text-white font-extrabold text-lg flex items-center justify-center";
+        if (!isCorrect) {
+          btnFalse.className = "w-full px-6 py-5 rounded-2xl border-2 border-rose-500 bg-rose-50 flex items-center justify-between gap-3";
+          btnFalse.querySelector("span:first-child").className = "w-10 h-10 rounded-xl bg-rose-600 text-white font-extrabold text-lg flex items-center justify-center";
+        } else {
+          btnFalse.classList.add("opacity-50");
+        }
+      } else {
+        btnFalse.className = "w-full px-6 py-5 rounded-2xl border-2 border-emerald-500 bg-emerald-50 flex items-center justify-between gap-3 shadow-sm";
+        btnFalse.querySelector("span:first-child").className = "w-10 h-10 rounded-xl bg-emerald-600 text-white font-extrabold text-lg flex items-center justify-center";
+        if (!isCorrect) {
+          btnTrue.className = "w-full px-6 py-5 rounded-2xl border-2 border-rose-500 bg-rose-50 flex items-center justify-between gap-3";
+          btnTrue.querySelector("span:first-child").className = "w-10 h-10 rounded-xl bg-rose-600 text-white font-extrabold text-lg flex items-center justify-center";
+        } else {
+          btnTrue.classList.add("opacity-50");
+        }
+      }
+
+      const correctDisplay = item.isTrue ? "ĐÚNG (Đ)" : "SAI (S)";
+      finalizeQuestionAttempt(isCorrect, correctDisplay, null);
+    }
+
+    function submitShortAnswer() {
+      if (gamePhase !== "question" || hasAnsweredCurrent) return;
+      const item = queue[currentIndex];
+      if (!item || item.type !== "short") return;
+
+      const input = document.getElementById("short-answer-input");
+      const userRaw = input.value;
+      if (!userRaw.trim()) {
+        input.focus();
+        return;
+      }
+
+      hasAnsweredCurrent = true;
+      input.disabled = true;
+      const submitBtn = document.getElementById("submit-short-btn");
+      submitBtn.disabled = true;
+      submitBtn.classList.add("opacity-50", "cursor-not-allowed");
+
+      const isCorrect = isShortAnswerCorrect(userRaw, item.acceptedAnswers);
+
+      if (isCorrect) {
+        input.className = "flex-1 text-lg sm:text-xl font-bold px-5 py-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-950";
+      } else {
+        input.className = "flex-1 text-lg sm:text-xl font-bold px-5 py-4 rounded-2xl border-2 border-rose-500 bg-rose-50 text-rose-950 line-through";
+      }
+
+      finalizeQuestionAttempt(isCorrect, item.displayAnswer, userRaw.trim());
+    }
+
+    function finalizeQuestionAttempt(isCorrect, correctDisplayText, userShortAnswer) {
+      const item = queue[currentIndex];
+      const banner = document.getElementById("result-banner");
+      const titleEl = document.getElementById("result-title");
+      const shortComp = document.getElementById("short-comparison");
+      const explEl = document.getElementById("explanation-text");
+
+      if (isCorrect) {
+        playCorrectSfx();
+        launchFireworks();
+        if (roundMode === "main") {
+          round1CorrectCount++;
+        }
+
+        banner.className = "rounded-2xl p-4 sm:p-5 mb-4 border-2 bg-emerald-50/90 border-emerald-300";
+        titleEl.innerHTML = `<span class="text-emerald-800">🎆 Chính xác! Đáp án: ${escapeHtml(correctDisplayText)}</span>`;
+        shortComp.classList.add("hidden");
+      } else {
+        playWrongSfx();
+        const qScreen = document.getElementById("question-screen");
+        qScreen.classList.remove("animate-shake");
+        void qScreen.offsetWidth;
+        qScreen.classList.add("animate-shake");
+
+        if (roundMode === "main") {
+          missedRound1List.push(item);
+        }
+        nextRoundWrongList.push(item);
+
+        banner.className = "rounded-2xl p-4 sm:p-5 mb-4 border-2 bg-rose-50/90 border-rose-300";
+        titleEl.innerHTML = `<span class="text-rose-800">❌ Chưa chính xác! Câu này sẽ được yêu cầu làm lại.</span>`;
+
+        if (userShortAnswer !== null) {
+          shortComp.classList.remove("hidden");
+          shortComp.innerHTML = `
+            <div class="text-rose-800">Bạn đã nhập: <span class="font-bold line-through">${escapeHtml(userShortAnswer)}</span></div>
+            <div class="text-emerald-800 font-bold">✓ Đáp án chuẩn: ${escapeHtml(correctDisplayText)}</div>
+          `;
+        } else {
+          shortComp.classList.remove("hidden");
+          shortComp.innerHTML = `<div class="text-emerald-800 font-bold">✓ Đáp án đúng: ${escapeHtml(correctDisplayText)}</div>`;
+        }
+      }
+
+      explEl.innerHTML = `<strong>💡 Giải thích:</strong> ${escapeHtml(item.explanation)}`;
+
+      const nextBtnText = document.getElementById("next-btn-text");
+      const isLastInQueue = currentIndex >= queue.length - 1;
+      if (!isLastInQueue) {
+        nextBtnText.textContent = "Rút câu tiếp theo trong Hộp (Enter) →";
+      } else if (nextRoundWrongList.length > 0) {
+        nextBtnText.textContent = `Làm lại ${nextRoundWrongList.length} câu sai cho đến khi đúng (Enter) →`;
+      } else {
+        nextBtnText.textContent = "Hoàn thành Hộp & Xem bảng điểm (Enter) →";
+      }
+
+      document.getElementById("feedback-panel").classList.remove("hidden");
+      updateHeader();
+    }
+
+    function handleNextQuestion() {
+      if (gamePhase !== "question" || !hasAnsweredCurrent) return;
+
+      if (currentIndex < queue.length - 1) {
+        currentIndex++;
+        renderCurrentQuestion();
+        return;
+      }
+
+      if (nextRoundWrongList.length > 0) {
+        roundMode = "review";
+        queue = fisherYatesShuffle(nextRoundWrongList);
+        nextRoundWrongList = [];
+        currentIndex = 0;
+        document.getElementById("review-banner").classList.remove("hidden");
+        renderCurrentQuestion();
+        return;
+      }
+
+      finishSubjectBox();
+    }
+
+    function finishSubjectBox() {
+      gamePhase = "summary";
+      const subj = SUBJECT_BOXES[activeSubjectId];
+      const scale10 = ((round1CorrectCount / totalQuestionsCount) * 10).toFixed(1);
+      const accuracy = Math.round((round1CorrectCount / totalQuestionsCount) * 100);
+
+      document.getElementById("summary-icon").textContent = subj.icon;
+      document.getElementById("summary-title").textContent = `Chinh phục trọn vẹn ${subj.name}!`;
+      document.getElementById("sum-fraction").textContent = `${round1CorrectCount} / ${totalQuestionsCount}`;
+      document.getElementById("sum-scale10").textContent = `${scale10} / 10`;
+      document.getElementById("sum-accuracy").textContent = `${accuracy}%`;
+
+      const missedRecap = document.getElementById("missed-recap");
+      const missedList = document.getElementById("missed-list");
+      const letters = ["A", "B", "C", "D"];
+
+      if (missedRound1List.length > 0) {
+        missedRecap.classList.remove("hidden");
+        document.getElementById("missed-count").textContent = missedRound1List.length;
+        missedList.innerHTML = missedRound1List.map((item, i) => {
+          let ansText = "";
+          let badgeType = "";
+          if (item.type === "mcq") {
+            ansText = `${letters[item.correctIndex]}. ${item.options[item.correctIndex]}`;
+            badgeType = "Trắc nghiệm";
+          } else if (item.type === "tf") {
+            ansText = item.isTrue ? "ĐÚNG (Đ)" : "SAI (S)";
+            badgeType = "Đúng / Sai";
+          } else {
+            ansText = item.displayAnswer;
+            badgeType = "Trả lời ngắn";
+          }
+
+          return `
+            <div class="p-4 rounded-2xl bg-[#FAF8FD] border border-purple-100 space-y-1">
+              <div class="text-xs font-extrabold uppercase tracking-wide text-purple-700">
+                ${badgeType} #${i + 1}
+              </div>
+              <div class="text-sm font-extrabold text-[#33274D]">
+                ${escapeHtml(item.question)}
+              </div>
+              <div class="text-sm font-bold text-emerald-800">
+                ✓ Đáp án đúng: ${escapeHtml(ansText)}
+              </div>
+              <p class="text-xs sm:text-sm text-slate-600">${escapeHtml(item.explanation)}</p>
+            </div>
+          `;
+        }).join("");
+      } else {
+        missedRecap.classList.add("hidden");
+      }
+
+      showScreen("summary-screen");
+      updateHeader();
+      launchFireworks();
+    }
+
+    /* =========================================================================
+       7. ĐIỀU KHIỂN BÀN PHÍM (PHÍM 1-4 TRẮC NGHIỆM, 1-2 ĐÚNG/SAI, ENTER ĐI TIẾP)
+       ========================================================================= */
+    window.addEventListener("keydown", (e) => {
+      if (e.repeat) return;
+
+      if (gamePhase === "question") {
+        const item = queue[currentIndex];
+        if (!item) return;
+
+        if (!hasAnsweredCurrent) {
+          if (item.type === "mcq" && ["1", "2", "3", "4"].includes(e.key)) {
+            const idx = Number(e.key) - 1;
+            if (idx < item.options.length) {
+              e.preventDefault();
+              selectMcqOption(idx);
+            }
+            return;
+          }
+          if (item.type === "tf" && (e.key === "1" || e.key === "2")) {
+            e.preventDefault();
+            selectTfOption(e.key === "1");
+            return;
+          }
+          if (item.type === "short" && e.key === "Enter") {
+            e.preventDefault();
+            submitShortAnswer();
+            return;
+          }
+        } else if (e.key === "Enter") {
+          e.preventDefault();
+          handleNextQuestion();
+          return;
+        }
+      }
+    });
+
+    /* =========================================================================
+       8. KHỞI TẠO BAN ĐẦU
+       ========================================================================= */
+    window.addEventListener("DOMContentLoaded", () => {
+      renderLobby();
+    });
+  </script>
+</body>
+</html>
