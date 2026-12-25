@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Học Tiếng Anh — Unit 7 đến Unit 12</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #FDFBF7 0%, #F2EEFA 48%, #EBF7F4 100%);
+      color: #231D36;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .bg-orb {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(95px);
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.55;
+    }
+
+    /* Big Folder Card hover */
+    .folder-card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .folder-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 35px -12px rgba(91, 75, 122, 0.22);
+    }
+
+    .option-btn {
+      transition: all 0.16s ease;
+    }
+    .option-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: #7C3AED;
+      background-color: #F5F3FF;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(14px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-pop-in {
+      animation: popIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-shake {
+      animation: gentleShake 0.38s ease-in-out;
+    }
+
+    .underline-part {
+      text-decoration: underline;
+      text-decoration-thickness: 3px;
+      text-underline-offset: 4px;
+      text-decoration-color: #6D28D9;
+      background-color: #FEF3C7;
+      padding: 0 2px;
+      border-radius: 4px;
+      font-weight: 900;
+      color: #4C1D95;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-purple-200 selection:text-purple-950">
+
+  <!-- Pastel Background Orbs -->
+  <div class="bg-orb w-80 h-80 bg-purple-200 -top-20 -left-20"></div>
+  <div class="bg-orb w-96 h-96 bg-teal-100 top-1/3 -right-24"></div>
+  <div class="bg-orb w-80 h-80 bg-amber-100 -bottom-24 left-1/4"></div>
+
+  <div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col min-h-screen">
+
+    <!-- GLOBAL HEADER -->
+    <header class="bg-white/95 backdrop-blur-md border border-purple-100 rounded-3xl p-4 sm:p-5 shadow-[0_10px_35px_-12px_rgba(91,75,122,0.14)] mb-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 cursor-pointer" onclick="goHome()">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-100 to-teal-100 border border-purple-200 flex items-center justify-center text-2xl shadow-sm">
+            📂
+          </div>
+          <div>
+            <h1 class="font-serif text-xl sm:text-2xl font-bold text-[#33274D] tracking-tight">
+              Hệ Thống Luyện Tập Tiếng Anh
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-600 font-semibold">
+              Unit 7 – Unit 12 · Phát âm, Từ vựng, Ngữ pháp &amp; Tự luận
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            id="btn-home-nav"
+            type="button"
+            onclick="goHome()"
+            class="px-3.5 py-2 rounded-2xl bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-900 font-extrabold text-xs sm:text-sm transition-all active:scale-95"
+          >
+            🏠 Trang chủ (Folders)
+          </button>
+
+          <button
+            id="sound-toggle-btn"
+            type="button"
+            onclick="toggleSound()"
+            class="p-2.5 rounded-2xl bg-slate-50 hover:bg-purple-50 border border-slate-200 text-slate-700 hover:text-purple-700 transition-all active:scale-95"
+            title="Bật / Tắt âm thanh"
+            aria-label="Bật hoặc tắt âm thanh"
+          >
+            <svg id="icon-sound-on" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"></path>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"></path>
+            </svg>
+            <svg id="icon-sound-off" class="w-5 h-5 hidden text-rose-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"></path>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M23 9l-6 6M17 9l6 6"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Breadcrumb -->
+      <div id="breadcrumb" class="mt-3 pt-2.5 border-t border-purple-100 text-xs sm:text-sm font-bold text-slate-600 flex flex-wrap items-center gap-1.5">
+        <span class="text-purple-800">Trang chủ</span>
+      </div>
+    </header>
+
+    <!-- MAIN VIEW CONTAINER -->
+    <main class="flex-1 flex flex-col">
+
+      <!-- VIEW 1: UNIT FOLDERS (UNIT 7 TO UNIT 12) -->
+      <section id="view-units" class="animate-pop-in">
+        <div class="mb-5">
+          <h2 class="font-serif text-2xl sm:text-3xl font-bold text-[#33274D]">Chọn Unit để học</h2>
+          <p class="text-slate-600 text-sm sm:text-base mt-1 font-medium">
+            Nhấn vào từng thư mục (folder) Unit bên dưới để mở các dạng bài tập.
+          </p>
+        </div>
+
+        <div id="units-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <!-- Generated by JS -->
+        </div>
+      </section>
+
+      <!-- VIEW 2: SECTIONS INSIDE A SELECTED UNIT -->
+      <section id="view-sections" class="hidden animate-pop-in">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 id="selected-unit-title" class="font-serif text-2xl sm:text-3xl font-bold text-[#33274D]">Unit 7</h2>
+            <p id="selected-unit-subtitle" class="text-slate-600 text-sm sm:text-base mt-1 font-medium"></p>
+          </div>
+          <button
+            type="button"
+            onclick="goHome()"
+            class="px-4 py-2.5 rounded-2xl bg-white hover:bg-purple-50 border border-purple-200 text-purple-900 font-extrabold text-sm shadow-sm transition-all active:scale-95"
+          >
+            ← Quay lại danh sách Unit
+          </button>
+        </div>
+
+        <div id="sections-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Generated by JS -->
+        </div>
+      </section>
+
+      <!-- VIEW 3: QUIZ / PRACTICE PLAYER -->
+      <section id="view-quiz" class="hidden animate-pop-in">
+        <div class="bg-white/95 backdrop-blur-md border border-purple-100 rounded-3xl p-5 sm:p-8 shadow-[0_20px_60px_-15px_rgba(91,75,122,0.14)]">
+          <!-- Quiz Top Status -->
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="quiz-phase-badge" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold bg-purple-100 text-purple-900 border border-purple-200">
+                Lượt chính
+              </span>
+              <span id="quiz-counter-badge" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold bg-teal-50 text-teal-900 border border-teal-200">
+                Câu 1 / 10
+              </span>
+            </div>
+            <button
+              type="button"
+              onclick="backToSections()"
+              class="px-3.5 py-1.5 rounded-xl bg-slate-50 hover:bg-purple-50 border border-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition-all"
+            >
+              ← Chọn dạng bài khác
+            </button>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="w-full h-3 bg-purple-100/80 rounded-full overflow-hidden mb-6">
+            <div id="quiz-progress-bar" class="h-full rounded-full bg-gradient-to-r from-purple-500 via-indigo-500 to-teal-500 transition-all duration-300" style="width: 0%"></div>
+          </div>
+
+          <!-- Question Content -->
+          <div class="bg-gradient-to-br from-[#FAF8FD] to-[#F2FAF8] border border-purple-100 rounded-2xl p-5 sm:p-6 mb-5">
+            <div id="quiz-instruction" class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-purple-700 mb-2">
+              Chọn đáp án đúng:
+            </div>
+            <div id="quiz-question-text" class="text-xl sm:text-2xl font-extrabold text-[#1E182E] leading-relaxed whitespace-pre-line">
+              <!-- Populated by JS -->
+            </div>
+            <div id="quiz-hint-text" class="hidden mt-3 text-sm sm:text-base font-bold text-indigo-800 bg-indigo-50 border border-indigo-200 rounded-xl px-4 py-2">
+            </div>
+          </div>
+
+          <!-- Answer Area: MCQ -->
+          <div id="mcq-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Answer Area: Written / Essay -->
+          <div id="input-container" class="hidden mb-4">
+            <label for="written-input" class="block text-sm font-extrabold text-[#33274D] mb-2">
+              Nhập câu trả lời của bạn (chấp nhận Anh–Anh hoặc Anh–Mỹ, có hoặc không có dấu câu ở cuối):
+            </label>
+            <div class="flex flex-col sm:flex-row gap-3">
+              <input
+                id="written-input"
+                type="text"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck="false"
+                placeholder="Gõ đáp án tại đây..."
+                class="flex-1 text-lg sm:text-xl font-bold px-5 py-4 rounded-2xl border-2 border-purple-200 bg-[#FAF8FD] text-[#1E182E] placeholder:text-slate-400 focus:outline-none focus:border-purple-500 focus:bg-white transition-all"
+              />
+              <button
+                id="written-check-btn"
+                type="button"
+                onclick="checkWrittenAnswer()"
+                class="px-7 py-4 rounded-2xl font-extrabold text-base text-white bg-gradient-to-r from-[#6D5B97] to-[#5B4B7A] hover:from-[#5D4C86] hover:to-[#4B3D68] shadow-md shadow-purple-200 transition-all active:scale-95 shrink-0"
+              >
+                Kiểm tra (Enter)
+              </button>
+            </div>
+          </div>
+
+          <!-- FEEDBACK & EXPLANATION PANEL -->
+          <div id="feedback-panel" class="hidden mt-5 pt-5 border-t-2 border-purple-100">
+            <div id="feedback-banner" class="rounded-2xl p-5 border-2 mb-4">
+              <div id="feedback-status" class="text-xl font-extrabold mb-2"></div>
+              <div class="text-sm sm:text-base font-bold text-slate-800 mb-2">
+                <span class="text-slate-500 uppercase text-xs font-extrabold tracking-wider mr-2">Đáp án đúng:</span>
+                <span id="feedback-correct-answer" class="text-lg font-extrabold text-[#1E182E]"></span>
+              </div>
+              <div class="pt-2 border-t border-slate-200/80 text-sm sm:text-base text-slate-700 leading-relaxed">
+                <span class="font-extrabold text-purple-800">💡 Giải thích: </span>
+                <span id="feedback-explanation"></span>
+              </div>
+            </div>
+
+            <button
+              id="next-question-btn"
+              type="button"
+              onclick="nextQuestion()"
+              class="w-full py-4 px-6 rounded-2xl font-extrabold text-lg text-white bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 shadow-md shadow-emerald-200 transition-all active:scale-[0.99]"
+            >
+              <span id="next-btn-label">Câu tiếp theo (Enter) →</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: SUMMARY -->
+      <section id="view-summary" class="hidden animate-pop-in">
+        <div class="bg-white/95 backdrop-blur-md border border-purple-100 rounded-3xl p-6 sm:p-10 text-center shadow-[0_20px_60px_-15px_rgba(91,75,122,0.14)]">
+          <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-purple-100 to-teal-100 flex items-center justify-center text-3xl shadow-sm">
+            🎉
+          </div>
+          <h2 class="font-serif text-2xl sm:text-3xl font-bold text-[#33274D] mb-2">
+            Xuất sắc! Bạn đã hoàn thành 100%!
+          </h2>
+          <p id="summary-section-name" class="text-slate-600 font-semibold mb-6"></p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-2xl mx-auto mb-8">
+            <div class="rounded-2xl bg-purple-50 border border-purple-200 p-4">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-purple-700 mb-1">Đúng ngay lượt đầu</div>
+              <div id="sum-raw" class="text-3xl font-extrabold text-[#33274D]">0/0</div>
+            </div>
+            <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-4">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-800 mb-1">Điểm hệ 10</div>
+              <div id="sum-scale10" class="text-3xl font-extrabold text-emerald-700">0.0</div>
+            </div>
+            <div class="rounded-2xl bg-amber-50 border border-amber-200 p-4">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-amber-800 mb-1">Tỷ lệ chính xác</div>
+              <div id="sum-percent" class="text-3xl font-extrabold text-amber-700">0%</div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onclick="retryWholeSection()"
+              class="px-7 py-3.5 rounded-2xl font-extrabold text-base text-white bg-gradient-to-r from-[#6D5B97] to-[#5B4B7A] hover:from-[#5D4C86] hover:to-[#4B3D68] shadow-md shadow-purple-200 transition-all active:scale-95"
+            >
+              🔄 Làm lại phần này
+            </button>
+            <button
+              type="button"
+              onclick="backToSections()"
+              class="px-7 py-3.5 rounded-2xl font-extrabold text-base text-[#33274D] bg-purple-50 hover:bg-purple-100 border border-purple-200 transition-all active:scale-95"
+            >
+              📂 Chọn dạng bài khác
+            </button>
+            <button
+              type="button"
+              onclick="goHome()"
+              class="px-7 py-3.5 rounded-2xl font-extrabold text-base text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200 transition-all active:scale-95"
+            >
+              🏠 Về trang chủ
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="text-center text-xs sm:text-sm text-slate-500 mt-6 pb-2 font-medium">
+      Hệ thống lưu tạm tiến độ trong phiên học · Trả lời sai sẽ bắt buộc làm lại đến khi đúng 100%.
+    </footer>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. DỮ LIỆU ĐẦY ĐỦ UNIT 7 (VÀ THƯ MỤC CHỜ CHO UNIT 8 – 12)
+       ========================================================================= */
+    const UNITS_DATA = [
+      {
+        id: "unit-7",
+        title: "Unit 7",
+        subtitle: "Television (Ngữ âm, Từ vựng, Ngữ pháp & Tự luận)",
+        color: "from-purple-100 to-indigo-100",
+        border: "border-purple-200",
+        badge: "Đã có dữ liệu (7 dạng bài)",
+        ready: true,
+        sections: [
+          {
+            id: "u7-phonetics",
+            icon: "🔊",
+            title: "Phonetics & Stress",
+            desc: "Tìm từ có cách phát âm / trọng âm khác (26 câu trắc nghiệm)",
+            type: "mcq",
+            questions: [
+              { q: "1. Find the word with a different underlined sound:\nA. progr<span class=\"underline-part\">a</span>mme      B. <span class=\"underline-part\">a</span>ny      C. ch<span class=\"underline-part\">a</span>nnel      D. f<span class=\"underline-part\">a</span>ther", options: ["A. progr<span class=\"underline-part\">a</span>mme", "B. <span class=\"underline-part\">a</span>ny", "C. ch<span class=\"underline-part\">a</span>nnel", "D. f<span class=\"underline-part\">a</span>ther"], answer: 1, exp: "'any' phát âm /e/ (en-i), trong khi programme, channel, father mang âm /æ/ hoặc /ɑː/ (theo bộ đề gốc đáp án là B. any)." },
+              { q: "2. Find the word with a different underlined sound:\nA. bro<span class=\"underline-part\">th</span>er      B. wea<span class=\"underline-part\">th</span>er      C. <span class=\"underline-part\">th</span>eater      D. bo<span class=\"underline-part\">th</span>", options: ["A. bro<span class=\"underline-part\">th</span>er", "B. wea<span class=\"underline-part\">th</span>er", "C. <span class=\"underline-part\">th</span>eater", "D. bo<span class=\"underline-part\">th</span>"], answer: 2, exp: "Phân biệt âm /ð/ (brother, weather) và /θ/ (theater, both). Theo đề gốc, chọn C. theater (chứa /θ/ đầu từ)." },
+              { q: "3. Find the word with a different underlined sound:\nA. <span class=\"underline-part\">th</span>is      B. <span class=\"underline-part\">th</span>row      C. <span class=\"underline-part\">th</span>eme      D. <span class=\"underline-part\">th</span>ink", options: ["A. <span class=\"underline-part\">th</span>is", "B. <span class=\"underline-part\">th</span>row", "C. <span class=\"underline-part\">th</span>eme", "D. <span class=\"underline-part\">th</span>ink"], answer: 0, exp: "'this' phát âm âm hữu thanh /ð/, còn throw, theme, think phát âm âm vô thanh /θ/." },
+              { q: "4. Find the word with a different underlined sound:\nA. ei<span class=\"underline-part\">th</span>er      B. brea<span class=\"underline-part\">th</span>      C. clo<span class=\"underline-part\">th</span>es      D. fea<span class=\"underline-part\">th</span>er", options: ["A. ei<span class=\"underline-part\">th</span>er", "B. brea<span class=\"underline-part\">th</span>", "C. clo<span class=\"underline-part\">th</span>es", "D. fea<span class=\"underline-part\">th</span>er"], answer: 1, exp: "'breath' phát âm âm vô thanh /θ/, còn either, clothes, feather phát âm âm hữu thanh /ð/." },
+              { q: "5. Find the word with a different underlined sound:\nA. c<span class=\"underline-part\">u</span>te      B. j<span class=\"underline-part\">u</span>st      C. ind<span class=\"underline-part\">u</span>stry      D. h<span class=\"underline-part\">u</span>ngry", options: ["A. c<span class=\"underline-part\">u</span>te", "B. j<span class=\"underline-part\">u</span>st", "C. ind<span class=\"underline-part\">u</span>stry", "D. h<span class=\"underline-part\">u</span>ngry"], answer: 0, exp: "'cute' phát âm /juː/, còn just, industry, hungry phát âm /ʌ/." },
+              { q: "6. Find the word with a different underlined sound:\nA. wh<span class=\"underline-part\">e</span>n      B. wh<span class=\"underline-part\">e</span>re      C. b<span class=\"underline-part\">e</span>st      D. d<span class=\"underline-part\">e</span>tective", options: ["A. wh<span class=\"underline-part\">e</span>n", "B. wh<span class=\"underline-part\">e</span>re", "C. b<span class=\"underline-part\">e</span>st", "D. d<span class=\"underline-part\">e</span>tective"], answer: 3, exp: "'detective' (âm e đầu) phát âm /ɪ/, còn when, where, best phát âm /e/." },
+              { q: "7. Find the word with a different underlined sound:\nA. w<span class=\"underline-part\">ea</span>ther      B. newsr<span class=\"underline-part\">ea</span>der      C. t<span class=\"underline-part\">ea</span>ching      D. rep<span class=\"underline-part\">ea</span>t", options: ["A. w<span class=\"underline-part\">ea</span>ther", "B. newsr<span class=\"underline-part\">ea</span>der", "C. t<span class=\"underline-part\">ea</span>ching", "D. rep<span class=\"underline-part\">ea</span>t"], answer: 0, exp: "'weather' phát âm /e/, còn newsreader, teaching, repeat phát âm /iː/." },
+              { q: "8. Find the word with a different underlined sound:\nA. cl<span class=\"underline-part\">u</span>msy      B. c<span class=\"underline-part\">u</span>te      C. b<span class=\"underline-part\">u</span>t      D. j<span class=\"underline-part\">u</span>st", options: ["A. cl<span class=\"underline-part\">u</span>msy", "B. c<span class=\"underline-part\">u</span>te", "C. b<span class=\"underline-part\">u</span>t", "D. j<span class=\"underline-part\">u</span>st"], answer: 1, exp: "'cute' phát âm /juː/, còn clumsy, but, just phát âm /ʌ/." },
+              { q: "9. Find the word with a different underlined sound:\nA. ear<span class=\"underline-part\">th</span>      B. <span class=\"underline-part\">th</span>anks      C. fea<span class=\"underline-part\">th</span>er      D. <span class=\"underline-part\">th</span>eater", options: ["A. ear<span class=\"underline-part\">th</span>", "B. <span class=\"underline-part\">th</span>anks", "C. fea<span class=\"underline-part\">th</span>er", "D. <span class=\"underline-part\">th</span>eater"], answer: 2, exp: "'feather' phát âm /ð/, còn earth, thanks, theater phát âm /θ/." },
+              { q: "10. Find the word with a different underlined sound:\nA. <span class=\"underline-part\">th</span>e      B. wi<span class=\"underline-part\">th</span>      C. <span class=\"underline-part\">th</span>ey      D. <span class=\"underline-part\">th</span>ink", options: ["A. <span class=\"underline-part\">th</span>e", "B. wi<span class=\"underline-part\">th</span>", "C. <span class=\"underline-part\">th</span>ey", "D. <span class=\"underline-part\">th</span>ink"], answer: 3, exp: "'think' phát âm /θ/, còn the, with, they phát âm /ð/." },
+              { q: "11. Find the word with a different underlined sound:\nA. <span class=\"underline-part\">th</span>irsty      B. <span class=\"underline-part\">th</span>umb      C. wi<span class=\"underline-part\">th</span>      D. <span class=\"underline-part\">th</span>ick", options: ["A. <span class=\"underline-part\">th</span>irsty", "B. <span class=\"underline-part\">th</span>umb", "C. wi<span class=\"underline-part\">th</span>", "D. <span class=\"underline-part\">th</span>ick"], answer: 2, exp: "'with' thường phát âm /ð/, còn thirsty, thumb, thick phát âm /θ/." },
+              { q: "12. Find the word with a different underlined sound:\nA. wea<span class=\"underline-part\">th</span>er      B. <span class=\"underline-part\">th</span>orn      C. <span class=\"underline-part\">th</span>en      D. bro<span class=\"underline-part\">th</span>er", options: ["A. wea<span class=\"underline-part\">th</span>er", "B. <span class=\"underline-part\">th</span>orn", "C. <span class=\"underline-part\">th</span>en", "D. bro<span class=\"underline-part\">th</span>er"], answer: 1, exp: "'thorn' phát âm /θ/, còn weather, then, brother phát âm /ð/." },
+              { q: "13. Find the word with a different underlined sound:\nA. brea<span class=\"underline-part\">th</span>e      B. <span class=\"underline-part\">th</span>orn      C. a<span class=\"underline-part\">th</span>lete      D. <span class=\"underline-part\">th</span>ank", options: ["A. brea<span class=\"underline-part\">th</span>e", "B. <span class=\"underline-part\">th</span>orn", "C. a<span class=\"underline-part\">th</span>lete", "D. <span class=\"underline-part\">th</span>ank"], answer: 0, exp: "'breathe' (động từ) phát âm /ð/, còn thorn, athlete, thank phát âm /θ/." },
+              { q: "14. Find the word with a different underlined sound:\nA. <span class=\"underline-part\">th</span>em      B. <span class=\"underline-part\">th</span>eir      C. <span class=\"underline-part\">th</span>in      D. <span class=\"underline-part\">th</span>ough", options: ["A. <span class=\"underline-part\">th</span>em", "B. <span class=\"underline-part\">th</span>eir", "C. <span class=\"underline-part\">th</span>in", "D. <span class=\"underline-part\">th</span>ough"], answer: 2, exp: "'thin' phát âm /θ/, còn them, their, though phát âm /ð/." },
+              { q: "15. Find the word with a different underlined sound:\nA. wea<span class=\"underline-part\">th</span>er      B. <span class=\"underline-part\">th</span>rough      C. <span class=\"underline-part\">th</span>ink      D. six<span class=\"underline-part\">th</span>", options: ["A. wea<span class=\"underline-part\">th</span>er", "B. <span class=\"underline-part\">th</span>rough", "C. <span class=\"underline-part\">th</span>ink", "D. six<span class=\"underline-part\">th</span>"], answer: 0, exp: "'weather' phát âm /ð/, còn through, think, sixth phát âm /θ/." },
+              { q: "16. Find the word with a different underlined sound:\nA. <span class=\"underline-part\">th</span>ank      B. <span class=\"underline-part\">th</span>at      C. brea<span class=\"underline-part\">th</span>      D. <span class=\"underline-part\">th</span>ird", options: ["A. <span class=\"underline-part\">th</span>ank", "B. <span class=\"underline-part\">th</span>at", "C. brea<span class=\"underline-part\">th</span>", "D. <span class=\"underline-part\">th</span>ird"], answer: 1, exp: "'that' phát âm /ð/, còn thank, breath, third phát âm /θ/." },
+              { q: "17. Find the word with a different underlined sound:\nA. heal<span class=\"underline-part\">th</span>y      B. every<span class=\"underline-part\">th</span>ing      C. ra<span class=\"underline-part\">th</span>er      D. ba<span class=\"underline-part\">th</span>", options: ["A. heal<span class=\"underline-part\">th</span>y", "B. every<span class=\"underline-part\">th</span>ing", "C. ra<span class=\"underline-part\">th</span>er", "D. ba<span class=\"underline-part\">th</span>"], answer: 2, exp: "'rather' phát âm /ð/, còn healthy, everything, bath phát âm /θ/." },
+              { q: "18. Find the word with a different underlined sound:\nA. bir<span class=\"underline-part\">th</span>day      B. al<span class=\"underline-part\">th</span>ough      C. ano<span class=\"underline-part\">th</span>er      D. <span class=\"underline-part\">th</span>ere", options: ["A. bir<span class=\"underline-part\">th</span>day", "B. al<span class=\"underline-part\">th</span>ough", "C. ano<span class=\"underline-part\">th</span>er", "D. <span class=\"underline-part\">th</span>ere"], answer: 0, exp: "'birthday' phát âm /θ/, còn although, another, there phát âm /ð/." },
+              { q: "19. Different stress pattern:\nA. schedule      B. stupid      C. announce      D. reason", options: ["A. schedule", "B. stupid", "C. announce", "D. reason"], answer: 2, exp: "'announce' nhấn trọng âm thứ 2 (/əˈnaʊns/), các từ còn lại nhấn trọng âm thứ 1." },
+              { q: "20. Different stress pattern:\nA. universe      B. audience      C. character      D. entertain", options: ["A. universe", "B. audience", "C. character", "D. entertain"], answer: 3, exp: "'entertain' nhấn trọng âm thứ 3 (/ˌen.təˈteɪn/), các từ còn lại nhấn trọng âm thứ 1." },
+              { q: "21. Find the word with a different underlined sound:\nA. <span class=\"underline-part\">th</span>eater      B. <span class=\"underline-part\">th</span>ank      C. <span class=\"underline-part\">th</span>ere      D. <span class=\"underline-part\">th</span>irty", options: ["A. <span class=\"underline-part\">th</span>eater", "B. <span class=\"underline-part\">th</span>ank", "C. <span class=\"underline-part\">th</span>ere", "D. <span class=\"underline-part\">th</span>irty"], answer: 2, exp: "'there' phát âm /ð/, còn theater, thank, thirty phát âm /θ/." },
+              { q: "22. Find the word with a different underlined sound:\nA. g<span class=\"underline-part\">a</span>me      B. <span class=\"underline-part\">a</span>nimal      C. ch<span class=\"underline-part\">a</span>nnel      D. n<span class=\"underline-part\">a</span>tional", options: ["A. g<span class=\"underline-part\">a</span>me", "B. <span class=\"underline-part\">a</span>nimal", "C. ch<span class=\"underline-part\">a</span>nnel", "D. n<span class=\"underline-part\">a</span>tional"], answer: 0, exp: "'game' phát âm nguyên âm đôi /eɪ/, còn animal, channel, national phát âm /æ/." },
+              { q: "23. Find the word with a different underlined sound:\nA. wat<span class=\"underline-part\">ch</span>      B. <span class=\"underline-part\">ch</span>annel      C. <span class=\"underline-part\">ch</span>ildren      D. s<span class=\"underline-part\">ch</span>edule", options: ["A. wat<span class=\"underline-part\">ch</span>", "B. <span class=\"underline-part\">ch</span>annel", "C. <span class=\"underline-part\">ch</span>ildren", "D. s<span class=\"underline-part\">ch</span>edule"], answer: 3, exp: "'schedule' không có âm /tʃ/ (BrE /ˈʃed.juːl/, AmE /ˈskedʒ.uːl/), còn watch, channel, children đều có âm /tʃ/." },
+              { q: "24. Find the word with a different underlined sound:\nA. pr<span class=\"underline-part\">o</span>gramme      B. sh<span class=\"underline-part\">o</span>w      C. p<span class=\"underline-part\">o</span>pular      D. h<span class=\"underline-part\">o</span>me", options: ["A. pr<span class=\"underline-part\">o</span>gramme", "B. sh<span class=\"underline-part\">o</span>w", "C. p<span class=\"underline-part\">o</span>pular", "D. h<span class=\"underline-part\">o</span>me"], answer: 2, exp: "'popular' phát âm /ɒ/ (hoặc /ɑː/), còn programme, show, home phát âm /əʊ/ (hoặc /oʊ/)." },
+              { q: "25. Find the word with a different underlined sound:\nA. newsr<span class=\"underline-part\">ea</span>der      B. w<span class=\"underline-part\">ea</span>ther      C. w<span class=\"underline-part\">ee</span>k      D. l<span class=\"underline-part\">ea</span>ve", options: ["A. newsr<span class=\"underline-part\">ea</span>der", "B. w<span class=\"underline-part\">ea</span>ther", "C. w<span class=\"underline-part\">ee</span>k", "D. l<span class=\"underline-part\">ea</span>ve"], answer: 1, exp: "'weather' phát âm /e/, còn newsreader, week, leave phát âm /iː/." }
+            ]
+          },
+          {
+            id: "u7-vocab-mcq",
+            icon: "📘",
+            title: "Vocabulary (Multiple Choice)",
+            desc: "Từ vựng, từ đồng nghĩa & trái nghĩa chủ đề TV (15 câu)",
+            type: "mcq",
+            questions: [
+              { q: "6. The Voice is currently one of the most _____ programmes in Vietnam. It attracts a number of viewers.", options: ["A. popularity", "B. popular", "C. unpopular", "D. popularly"], answer: 1, exp: "Trước danh từ 'programmes' cần một tính từ mang nghĩa tích cực ('thu hút nhiều khán giả') → popular (nổi tiếng, được ưa chuộng)." },
+              { q: "7. Sushi is a Japanese ____ which is famous all over the world.", options: ["A. special", "B. specially", "C. specialty", "D. specialize"], answer: 2, exp: "Sau tính từ 'Japanese' cần danh từ → specialty (đặc sản)." },
+              { q: "8. VTV2 is a channel which provides many _____ programmes for teenagers and children.", options: ["A. educational", "B. educated", "C. education", "D. educate"], answer: 0, exp: "Trước danh từ 'programmes' cần tính từ chỉ tính chất → educational (mang tính giáo dục)." },
+              { q: "9. My brother is an ____ boy. He always longs to go trekking through African jungles.", options: ["A. adventure", "B. adventurer", "C. adventurous", "D. adventuress"], answer: 2, exp: "Trước danh từ 'boy' cần tính từ → adventurous (thích phiêu lưu, mạo hiểm)." },
+              { q: "10. The _________ of insulin was considered to be one of the most dramatic and important milestones in medicine.", options: ["A. discover", "B. discoverer", "C. discoverable", "D. discovery"], answer: 3, exp: "Cấu trúc 'The + danh từ + of' → discovery (sự khám phá / phát hiện ra insulin)." },
+              { q: "11. _______ control is used to change the channel from a distance.", options: ["A. Distant", "B. Far", "C. Remote", "D. Rural"], answer: 2, exp: "Cụm từ cố định: remote control (điều khiển từ xa)." },
+              { q: "12. Today my friend and I are going to the skating _____ as we love ice-skating.", options: ["A. rink", "B. yard", "C. court", "D. field"], answer: 0, exp: "Sân trượt băng dùng từ 'skating rink'." },
+              { q: "13. My father likes watching daily _______ programmes to update current affairs.", options: ["A. game", "B. news", "C. talk", "D. new"], answer: 1, exp: "news programmes = chương trình thời sự / tin tức (để cập nhật sự kiện hàng ngày)." },
+              { q: "14. Weather _______ is my favourite TV programme because it prepares me for the weather on the next day.", options: ["A. prediction", "B. foresee", "C. guess", "D. forecast"], answer: 3, exp: "Cụm từ cố định: weather forecast (dự báo thời tiết)." },
+              { q: "15. _______ shows document unscripted real-life situations, and often features an otherwise unknown cast of individuals.", options: ["A. Reality", "B. Talk", "C. Practice", "D. Music"], answer: 0, exp: "reality shows = chương trình truyền hình thực tế (không có kịch bản trước)." },
+              { q: "16. A _________ is someone who reads out the reports on a television or radio news programme.", options: ["A. master of ceremony", "B. newsreader", "C. journalist", "D. reporter"], answer: 1, exp: "newsreader = người dẫn bản tin / phát thanh viên đọc tin trên TV hoặc radio." },
+              { q: "17. [CLOSEST] The content of the movie I watched last night is really thrilling.", options: ["A. topic", "B. theme", "C. script", "D. plot"], answer: 3, exp: "Trong ngữ cảnh phim ảnh, 'content' gần nghĩa nhất với 'plot' (cốt truyện / nội dung chính)." },
+              { q: "18. [CLOSEST] Hello Fatty! is a cartoon series about a clever fox and his clumsy human friend.", options: ["A. smart", "B. skilful", "C. careful", "D. foxy"], answer: 0, exp: "clever = smart (thông minh, lanh lợi)." },
+              { q: "19. [OPPOSITE] Thank God, you’re here is a very entertaining comedy programme based on an Australian TV show.", options: ["A. interesting", "B. unhappy", "C. sad", "D. boring"], answer: 3, exp: "entertaining (thú vị, giải trí) trái nghĩa với boring (nhàm chán)." },
+              { q: "20. [OPPOSITE] Can you please turn up the volume? I can't hear anything.", options: ["A. turn on", "B. turn off", "C. turn down", "D. turn into"], answer: 2, exp: "turn up (vặn to âm lượng) trái nghĩa với turn down (vặn nhỏ âm lượng)." }
+            ]
+          },
+          {
+            id: "u7-wordform",
+            icon: "✍️",
+            title: "Word Formation (Tự luận)",
+            desc: "Cho dạng đúng của từ trong ngoặc (8 câu)",
+            type: "input",
+            questions: [
+              { q: "1. It was a very ______ comedy. I laughed and laughed. (fun)", answers: ["funny"], exp: "Trước danh từ 'comedy' cần tính từ → funny (hài hước, buồn cười)." },
+              { q: "2. The children are very ______ in animal programmes. (interest)", answers: ["interested"], exp: "Cấu trúc 'be interested in + N/V-ing' (hứng thú với cái gì) dùng tính từ đuôi -ed cho người." },
+              { q: "3. Discovery channel attracts millions of ______ around the world. (view)", answers: ["viewers"], exp: "Sau 'millions of' cần danh từ số nhiều → viewers (khán giả truyền hình)." },
+              { q: "4. This ______ had a large fund of jokes. (comedy)", answers: ["comedian"], exp: "Chủ ngữ chỉ người có kho truyện cười → comedian (diễn viên hài)." },
+              { q: "5. Watching television can be very ______. (educate)", answers: ["educational"], exp: "Sau 'be very' cần tính từ → educational (mang tính giáo dục)." },
+              { q: "6. Journalist Lai Van Sam is one of the ______ Vietnamese television MCs. (good)", answers: ["best"], exp: "Cấu trúc so sánh nhất 'one of the + best + N số nhiều' → best." },
+              { q: "7. This programme is very ______ to teens. It can enrich their knowledge. (use)", answers: ["useful"], exp: "Sau 'be very' cần tính từ mang nghĩa tích cực → useful (hữu ích)." },
+              { q: "8. Watching TV is the most popular form of home ______. (entertain)", answers: ["entertainment"], exp: "Sau danh từ 'home' tạo cụm danh từ chỉ hình thức giải trí → entertainment." }
+            ]
+          },
+          {
+            id: "u7-grammar-mcq",
+            icon: "🧩",
+            title: "Grammar (Multiple Choice)",
+            desc: "Liên từ, từ hỏi, thì & từ vựng ngữ cảnh (30 câu)",
+            type: "mcq",
+            questions: [
+              { q: "1. He wants to get high marks in the final exam, __________ he is trying his best.", options: ["A. but", "B. so", "C. and", "D. because"], answer: 1, exp: "Mối quan hệ nguyên nhân – kết quả: muốn điểm cao, NÊN (so) đang cố gắng hết sức." },
+              { q: "2. Ann didn’t come to my birthday party __________ it rained heavily.", options: ["A. so", "B. and", "C. because", "D. although"], answer: 2, exp: "Chỉ nguyên nhân: không đến bữa tiệc VÌ (because) trời mưa to." },
+              { q: "3. __________ she was lazy, she passed the exam last week.", options: ["A. Because", "B. Although", "C. So", "D. When"], answer: 1, exp: "Hai mệnh đề tương phản (lười nhưng vẫn đỗ) → Although (mặc dù)." },
+              { q: "4. Watching TV much is not good for our eyes __________ it can make us short-sighted.", options: ["A. but", "B. because", "C. so", "D. and"], answer: 1, exp: "Giải thích lý do vì sao không tốt cho mắt → because (bởi vì)." },
+              { q: "5. He likes travelling __________ discovering the world.", options: ["A. and", "B. so", "C. but", "D. because"], answer: 0, exp: "Nối hai hành động song song → and (và)." },
+              { q: "6. A comedian is a person who makes people laugh by telling jokes __________ funny stories.", options: ["A. so", "B. when", "C. although", "D. and"], answer: 3, exp: "Nối hai danh từ song song: jokes and funny stories." },
+              { q: "7. How many TV __________ are there in Viet Nam?", options: ["A. comedians", "B. channels", "C. remote control", "D. telephone"], answer: 1, exp: "TV channels = các kênh truyền hình." },
+              { q: "8. __________ kids learn from TV?", options: ["A. Where", "B. What", "C. When", "D. Who"], answer: 1, exp: "Hỏi học được CÁI GÌ từ TV → What." },
+              { q: "9. Television keeps children from __________ part in outdoor activities.", options: ["A. take", "B. took", "C. taking", "D. taken"], answer: 2, exp: "Cấu trúc 'keep sb from + V-ing' (ngăn ai làm gì) → taking." },
+              { q: "10. Why don’t you go out and see movies with her? __________ I’m so busy.", options: ["A. because", "B. so", "C. then", "D. when"], answer: 0, exp: "Trả lời cho câu hỏi 'Why' dùng 'Because'." },
+              { q: "11. Where are the children? They __________ in the yard.", options: ["A. play", "B. are playing", "C. is playing", "D. plays"], answer: 1, exp: "Hành động đang diễn ra ở hiện tại với chủ ngữ số nhiều 'They' → are playing." },
+              { q: "12. Disney Channel is one of the most __________ channels __________ children.", options: ["A. good - for", "B. exciting - of", "C. popular - to", "D. popular - for"], answer: 3, exp: "Cấu trúc 'popular for + đối tượng' (phổ biến / được ưa chuộng đối với)." },
+              { q: "13. My family enjoys watching game shows __________ they are very exciting and interesting.", options: ["A. because", "B. so", "C. but", "D. and"], answer: 0, exp: "Nêu lý do thích xem game shows → because." },
+              { q: "14. VTV is a __________ television channel in Viet Nam, and it attracts millions of TV viewers in Viet Nam.", options: ["A. wide", "B. local", "C. international", "D. national"], answer: 3, exp: "VTV là đài truyền hình quốc gia → national." },
+              { q: "15. \"What is your __________ TV programme?\" - \"It's cartoons\"", options: ["A. good", "B. favourite", "C. best", "D. like"], answer: 1, exp: "favourite TV programme = chương trình TV yêu thích." },
+              { q: "16. \"__________ do you like the Modern English programme?\" - \"Because it helps me with my English.\"", options: ["A. What", "B. How", "C. When", "D. Why"], answer: 3, exp: "Câu trả lời bắt đầu bằng 'Because' → câu hỏi dùng 'Why'." },
+              { q: "17. My brother wants to become a __________ to tell TV viewers what the weather is like.", options: ["A. newsreader", "B. actor", "C. weatherman", "D. producer"], answer: 2, exp: "weatherman = người dẫn chương trình dự báo thời tiết." },
+              { q: "18. TV _______ can join in some game shows through telephone or by mail.", options: ["A. people", "B. weathermen", "C. newsreaders", "D. viewers"], answer: 3, exp: "TV viewers = khán giả xem truyền hình." },
+              { q: "19. __________ are films by pictures, not real people and often for children.", options: ["A. Documentaries", "B. Love stories", "C. Cartoons", "D. Detective stories"], answer: 2, exp: "Phim làm bằng hình vẽ, không phải người thật → Cartoons (phim hoạt hình)." },
+              { q: "20. Are there any good programs ______ teenagers on TV tonight?", options: ["A. to", "B. for", "C. of", "D. with"], answer: 1, exp: "programs for teenagers = chương trình dành cho thanh thiếu niên." },
+              { q: "21. ‘Why are you laughing so hard?’ ‘I am watching a ________. It’s really funny!’", options: ["A. drama", "B. news", "C. comedy", "D. romance"], answer: 2, exp: "Chương trình hài hước khiến bạn cười → comedy." },
+              { q: "22. Did you watch the ________ about the history of India?", options: ["A. documentary", "B. sitcom", "C. news", "D. game"], answer: 0, exp: "Phim về lịch sử Ấn Độ là phim tài liệu → documentary." },
+              { q: "23. Who wants To Be a Millionaire is a kind of ________.", options: ["A. music programmes", "B. game shows", "C. talk shows", "D. reality shows"], answer: 1, exp: "Ai là triệu phú là một chương trình trò chơi (game show)." },
+              { q: "24. Grandma watches her favourite ________ every day. She never misses any episodes.", options: ["A. cartoon", "B. series", "C. weather forecast", "D. new"], answer: 1, exp: "Có từ 'episodes' (tập phim) → series (phim dài tập)." },
+              { q: "25. Where is the ________? I’d like to change the channel.", options: ["A. remote control", "B. volume button", "C. TV programme", "D. schedule"], answer: 0, exp: "Để đổi kênh từ xa dùng remote control (điều khiển)." },
+              { q: "26. Grandma never _________ any episodes of her favourite series.", options: ["A. misses", "B. watches", "C. forgets", "D. has"], answer: 0, exp: "never misses any episodes = không bao giờ bỏ lỡ tập nào." },
+              { q: "27. Could you turn up the ________ please. I can’t hear that singer very well.", options: ["A. channel", "B. programme", "C. volume", "D. television"], answer: 2, exp: "turn up the volume = vặn to âm lượng." },
+              { q: "28. Disney channel is one of the most ________ channels ________ children.", options: ["A. good – for", "B. exciting – of", "C. popular – for", "D. popular – to"], answer: 2, exp: "popular for children = phổ biến đối với trẻ em." },
+              { q: "29. My father likes watching sports ________ on VTV3.", options: ["A. channels", "B. events", "C. athletes", "D. matches"], answer: 3, exp: "sports matches = các trận đấu thể thao (hoặc events, theo đáp án tài liệu chọn D. matches)." },
+              { q: "30. TV ________ can join in some game shows through telephone or by email.", options: ["A. weathermen", "B. people", "C. viewers", "D. newsreaders"], answer: 2, exp: "TV viewers = khán giả xem truyền hình." }
+            ]
+          },
+          {
+            id: "u7-prepositions",
+            icon: "🎯",
+            title: "Prepositions (Tự luận)",
+            desc: "Điền giới từ thích hợp vào chỗ trống (8 câu)",
+            type: "input",
+            questions: [
+              { q: "1. What is ______ TV tonight?", answers: ["on"], exp: "Cụm cố định: on TV (trên truyền hình)." },
+              { q: "2. You can see how people compete with each other ______ a game show.", answers: ["in"], exp: "Cụm từ: in a game show (trong một chương trình trò chơi)." },
+              { q: "3. The Wingless Penguin is ______ Disney channel, at 8 o’clock Friday night.", answers: ["on"], exp: "Trước tên kênh truyền hình dùng 'on' (on Disney channel)." },
+              { q: "4. Comedies help people relax ______ a hard working day.", answers: ["after"], exp: "after a hard working day = sau một ngày làm việc vất vả." },
+              { q: "5. My brother is interested ______ Nature programme.", answers: ["in"], exp: "Cấu trúc: be interested in (hứng thú với)." },
+              { q: "6. The talk show is on ______ 8 o’clock to 10 o’clock.", answers: ["from"], exp: "Cấu trúc: from ... to ... (từ ... đến ...)." },
+              { q: "7. Cartoons often use animals ______ the main characters.", answers: ["as"], exp: "use A as B = sử dụng A như là / làm B." },
+              { q: "8. He turned ______ the television to watch the news.", answers: ["on"], exp: "turn on = bật (TV, đèn)." }
+            ]
+          },
+          {
+            id: "u7-questions",
+            icon: "❓",
+            title: "Make Questions (Tự luận)",
+            desc: "Đặt câu hỏi cho phần gạch chân (10 câu)",
+            type: "input",
+            questions: [
+              { q: "1. MC in the game show \"who are millionaires\" is Lai Van Sam. (Hỏi: Lai Van Sam)", answers: [
+                'Who is MC in the game show "who are millionaires"',
+                'Who is the MC in the game show "who are millionaires"'
+              ], exp: "Hỏi người làm chủ ngữ/bổ ngữ dùng 'Who': Who is MC in the game show \"who are millionaires\"?" },
+              { q: "2. People can know about the weather in their regions from the weather forecast. (Hỏi: about the weather in their regions)", answers: [
+                "What can people know from the weather forecast",
+                "What can people can know from the weather forecast"
+              ], exp: "Hỏi sự vật/thông tin dùng 'What': What can people know from the weather forecast?" },
+              { q: "3. My father watches TV twice a day. (Hỏi: twice a day)", answers: [
+                "How often does your father watch TV"
+              ], exp: "Hỏi tần suất ('twice a day') dùng 'How often': How often does your father watch TV?" },
+              { q: "4. The game show lasts sixty minutes. (Hỏi: sixty minutes)", answers: [
+                "How long does the game show last"
+              ], exp: "Hỏi khoảng thời gian ('sixty minutes') dùng 'How long': How long does the game show last?" },
+              { q: "5. The studio of Viet Nam's national TV station is in Ha Noi. (Hỏi: in Ha Noi)", answers: [
+                "Where is the studio of Viet Nam's national TV station",
+                "Where is the studio of Vietnam's national TV station"
+              ], exp: "Hỏi nơi chốn ('in Ha Noi') dùng 'Where': Where is the studio of Viet Nam's national TV station?" },
+              { q: "6. I like Mr. Bean best because he always makes me laugh when I see him on TV. (Hỏi: because...)", answers: [
+                "Why do you like Mr. Bean",
+                "Why do you like Mr. Bean best",
+                "Why do you like Mr Bean",
+                "Why do you like Mr Bean best",
+                "Why do you like Mr. Bin",
+                "Why do you like Mr Bin"
+              ], exp: "Hỏi lý do ('because...') dùng 'Why': Why do you like Mr. Bean best?" },
+              { q: "7. Millions of viewers watch the EURO football match on TV. (Hỏi: Millions of viewers)", answers: [
+                "How many viewers watch the EURO football match on TV",
+                "How many watch the EURO football match on TV",
+                "Who watches the EURO football match on TV"
+              ], exp: "Hỏi số lượng người xem dùng 'How many viewers': How many viewers watch the EURO football match on TV?" },
+              { q: "8. Yes, very much. I like documentary most. (Đặt câu hỏi Yes/No)", answers: [
+                "Do you like documentary most",
+                "Do you like documentaries most"
+              ], exp: "Câu trả lời có 'Yes' → đảo trợ động từ 'Do': Do you like documentary most?" },
+              { q: "9. My mother is watching her favourite programme \"the million pound drop\". (Hỏi: her favourite programme...)", answers: [
+                "What is your mother watching"
+              ], exp: "Thì hiện tại tiếp diễn hỏi cái gì: What is your mother watching?" },
+              { q: "10. We can meet in front of theater at 7 p.m. (Hỏi: at 7 p.m.)", answers: [
+                "What time can we meet in front of theater",
+                "What time can we meet in front of theatre",
+                "What time can we meet in front of the theater",
+                "What time can we meet in front of the theatre"
+              ], exp: "Hỏi giờ giấc dùng 'What time' (chấp nhận theater / theatre): What time can we meet in front of theater?" }
+            ]
+          },
+          {
+            id: "u7-rewrite",
+            icon: "📝",
+            title: "Sentence Rewrite (Tự luận)",
+            desc: "Viết lại câu sao cho nghĩa không đổi (6 câu)",
+            type: "input",
+            questions: [
+              { q: "1. There are a lot of interesting programs on VTV 3. → VTV 3 ...", answers: [
+                "VTV 3 has a lot of interesting programs",
+                "VTV 3 has a lot of interesting programmes",
+                "VTV3 has a lot of interesting programs",
+                "VTV3 has a lot of interesting programmes"
+              ], exp: "Cấu trúc 'There are + N + on/in X' = 'X has + N' (chấp nhận programs / programmes)." },
+              { q: "2. My class has 34 students. → There are ...", answers: [
+                "There are 34 students in my class"
+              ], exp: "Đổi từ 'have' sang 'There are ... in my class': There are 34 students in my class." },
+              { q: "3. My favorite cartoon on TV is ‘Tom and Jerry’. → I like ...", answers: [
+                "I like Tom and Jerry cartoon on TV",
+                "I like the Tom and Jerry cartoon on TV"
+              ], exp: "Viết lại với 'I like': I like Tom and Jerry cartoon on TV." },
+              { q: "4. I enjoy watching TV. (interested) → I am ...", answers: [
+                "I am interested in watching TV"
+              ], exp: "enjoy + V-ing = be interested in + V-ing: I am interested in watching TV." },
+              { q: "5. Duong is better than anyone in the class. → Duong is ...", answers: [
+                "Duong is the best student in the class"
+              ], exp: "So sánh hơn với 'anyone' chuyển sang so sánh nhất: Duong is the best student in the class." },
+              { q: "6. Minh is taller than Huong. (as) → Huong is ...", answers: [
+                "Huong is not as tall as Minh",
+                "Huong isn't as tall as Minh"
+              ], exp: "So sánh không bằng: Huong is not as tall as Minh." }
+            ]
+          }
+        ]
+      },
+      // --- EMPTY PLACEHOLDER FOLDERS FOR UNIT 8 TO UNIT 12 ---
+      { id: "unit-8", title: "Unit 8", subtitle: "Chưa có dữ liệu — Sẽ cập nhật sau", color: "from-teal-50 to-emerald-50", border: "border-teal-200", badge: "Chưa có bài", ready: false, sections: [] },
+      { id: "unit-9", title: "Unit 9", subtitle: "Chưa có dữ liệu — Sẽ cập nhật sau", color: "from-amber-50 to-orange-50", border: "border-amber-200", badge: "Chưa có bài", ready: false, sections: [] },
+      { id: "unit-10", title: "Unit 10", subtitle: "Chưa có dữ liệu — Sẽ cập nhật sau", color: "from-sky-50 to-cyan-50", border: "border-sky-200", badge: "Chưa có bài", ready: false, sections: [] },
+      { id: "unit-11", title: "Unit 11", subtitle: "Chưa có dữ liệu — Sẽ cập nhật sau", color: "from-rose-50 to-pink-50", border: "border-rose-200", badge: "Chưa có bài", ready: false, sections: [] },
+      { id: "unit-12", title: "Unit 12", subtitle: "Chưa có dữ liệu — Sẽ cập nhật sau", color: "from-violet-50 to-fuchsia-50", border: "border-violet-200", badge: "Chưa có bài", ready: false, sections: [] }
+    ];
+
+    /* =========================================================================
+       2. TRẠNG THÁI ỨNG DỤNG & CHẤM ĐIỂM (ANH-ANH / ANH-MỸ / DẤU CÂU)
+       ========================================================================= */
+    let currentUnit = null;
+    let currentSection = null;
+    let mainQueue = [];
+    let retryQueue = [];
+    let currentIndex = 0;
+    let isRetryMode = false;
+    let firstRoundCorrect = 0;
+    let hasAnswered = false;
+    let currentQuestion = null;
+
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    // Bảng quy đổi chính tả Anh - Anh / Anh - Mỹ phổ biến
+    const UK_US_MAP = {
+      "programme": "program",
+      "programmes": "programs",
+      "theatre": "theater",
+      "favourite": "favorite",
+      "colour": "color",
+      "centre": "center",
+      "travelling": "traveling",
+      "realise": "realize",
+      "organise": "organize",
+      "practise": "practice",
+      "humour": "humor",
+      "neighbour": "neighbor"
+    };
+
+    function normalizeForCompare(str) {
+      let s = String(str || "")
+        .trim()
+        .toLowerCase()
+        // Bỏ dấu ngoặc kép, nháy đơn, dấu câu ở cuối/trong câu khi so sánh
+        .replace(/[“”‘’"']/g, "")
+        .replace(/[.,!?;:]+$/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+
+      // Chuẩn hóa UK <-> US từng từ
+      s = s.split(" ").map(word => UK_US_MAP[word] || word).join(" ");
+      return s;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    /* =========================================================================
+       3. ÂM THANH (WEB AUDIO API) & CONFETTI
+       ========================================================================= */
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playCorrectSfx() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.06);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.06 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.28);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.06);
+          osc.stop(now + idx * 0.06 + 0.3);
+        });
+      } catch (_) {}
+    }
+
+    function playWrongSfx() {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        [246.94, 185.0].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.11 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.24);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.11);
+          osc.stop(now + idx * 0.11 + 0.26);
+        });
+      } catch (_) {}
+    }
+
+    function launchConfetti(big = false) {
+      if (typeof confetti !== "function") return;
+      confetti({
+        particleCount: big ? 110 : 60,
+        spread: big ? 85 : 65,
+        origin: { y: 0.65 }
+      });
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById("icon-sound-on").classList.toggle("hidden", !soundEnabled);
+      document.getElementById("icon-sound-off").classList.toggle("hidden", soundEnabled);
+    }
+
+    /* =========================================================================
+       4. ĐIỀU HƯỚNG FOLDERS -> SECTIONS -> QUIZ -> SUMMARY
+       ========================================================================= */
+    function showView(viewId) {
+      ["view-units", "view-sections", "view-quiz", "view-summary"].forEach(id => {
+        document.getElementById(id).classList.toggle("hidden", id !== viewId);
+      });
+    }
+
+    function updateBreadcrumb() {
+      const bc = document.getElementById("breadcrumb");
+      const parts = [`<button type="button" onclick="goHome()" class="hover:underline text-purple-800">Trang chủ</button>`];
+      if (currentUnit) {
+        parts.push(`<span class="text-slate-400">/</span>`);
+        parts.push(`<button type="button" onclick="openUnit('${currentUnit.id}')" class="hover:underline text-purple-800">${escapeHtml(currentUnit.title)}</button>`);
+      }
+      if (currentSection) {
+        parts.push(`<span class="text-slate-400">/</span>`);
+        parts.push(`<span class="text-[#1E182E]">${escapeHtml(currentSection.title)}</span>`);
+      }
+      bc.innerHTML = parts.join("");
+    }
+
+    function goHome() {
+      currentUnit = null;
+      currentSection = null;
+      updateBreadcrumb();
+      renderUnitsGrid();
+      showView("view-units");
+    }
+
+    function renderUnitsGrid() {
+      const grid = document.getElementById("units-grid");
+      grid.innerHTML = UNITS_DATA.map(u => `
+        <button
+          type="button"
+          onclick="openUnit('${u.id}')"
+          class="folder-card text-left bg-white/95 border-2 ${u.border} rounded-3xl p-6 shadow-[0_10px_30px_-14px_rgba(91,75,122,0.18)] flex flex-col justify-between min-h-[175px]"
+        >
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <div class="w-14 h-14 rounded-2xl bg-gradient-to-br ${u.color} flex items-center justify-center text-3xl shadow-sm">
+                ${u.ready ? "📁" : "🗂️"}
+              </div>
+              <span class="px-3 py-1 rounded-xl text-xs font-extrabold ${u.ready ? "bg-emerald-50 text-emerald-800 border border-emerald-200" : "bg-slate-100 text-slate-600 border border-slate-200"}">
+                ${escapeHtml(u.badge)}
+              </span>
+            </div>
+            <h3 class="font-serif text-2xl font-bold text-[#33274D] mb-1">${escapeHtml(u.title)}</h3>
+            <p class="text-sm text-slate-600 font-medium">${escapeHtml(u.subtitle)}</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 text-xs font-extrabold text-purple-700 flex items-center justify-between">
+            <span>${u.ready ? "Nhấn để mở thư mục bài tập" : "Thư mục trống (chờ cập nhật)"}</span>
+            <span>→</span>
+          </div>
+        </button>
+      `).join("");
+    }
+
+    function openUnit(unitId) {
+      currentUnit = UNITS_DATA.find(u => u.id === unitId);
+      currentSection = null;
+      if (!currentUnit) return;
+
+      document.getElementById("selected-unit-title").textContent = currentUnit.title;
+      document.getElementById("selected-unit-subtitle").textContent = currentUnit.ready
+        ? "Chọn một dạng bài bên dưới để bắt đầu luyện tập."
+        : "Unit này hiện chưa có dữ liệu. Bạn có thể gửi file Word sau để tôi bổ sung vào thư mục này!";
+
+      const grid = document.getElementById("sections-grid");
+      if (!currentUnit.ready || currentUnit.sections.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white/95 border-2 border-dashed border-purple-200 rounded-3xl p-10 text-center">
+            <div class="text-4xl mb-3">📭</div>
+            <h3 class="text-xl font-extrabold text-[#33274D] mb-1">${escapeHtml(currentUnit.title)} hiện đang trống</h3>
+            <p class="text-slate-600 font-medium">Chưa có bài tập nào trong thư mục này. Khi có file Word mới, bạn chỉ cần gửi để cập nhật tiếp.</p>
+          </div>
+        `;
+      } else {
+        grid.innerHTML = currentUnit.sections.map(sec => `
+          <button
+            type="button"
+            onclick="startSection('${sec.id}')"
+            class="folder-card text-left bg-white/95 border-2 border-purple-100 hover:border-purple-300 rounded-3xl p-5 sm:p-6 shadow-sm flex items-start gap-4"
+          >
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-purple-100 to-teal-100 flex items-center justify-center text-2xl shrink-0">
+              ${sec.icon}
+            </div>
+            <div class="flex-1">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                <h3 class="text-lg sm:text-xl font-extrabold text-[#33274D]">${escapeHtml(sec.title)}</h3>
+                <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold ${sec.type === "mcq" ? "bg-indigo-50 text-indigo-800 border border-indigo-200" : "bg-amber-50 text-amber-800 border border-amber-200"}">
+                  ${sec.type === "mcq" ? "Trắc nghiệm" : "Tự luận"}
+                </span>
+              </div>
+              <p class="text-sm text-slate-600 font-medium">${escapeHtml(sec.desc)}</p>
+            </div>
+          </button>
+        `).join("");
+      }
+
+      updateBreadcrumb();
+      showView("view-sections");
+    }
+
+    function backToSections() {
+      if (currentUnit) {
+        openUnit(currentUnit.id);
+      } else {
+        goHome();
+      }
+    }
+
+    /* =========================================================================
+       5. LOGIC CHƠI GAME & BẮT BUỘC LÀM LẠI CÂU SAI
+       ========================================================================= */
+    function startSection(sectionId) {
+      if (!currentUnit) return;
+      currentSection = currentUnit.sections.find(s => s.id === sectionId);
+      if (!currentSection) return;
+
+      mainQueue = [...currentSection.questions];
+      retryQueue = [];
+      currentIndex = 0;
+      isRetryMode = false;
+      firstRoundCorrect = 0;
+      hasAnswered = false;
+
+      updateBreadcrumb();
+      showView("view-quiz");
+      loadCurrentQuestion();
+    }
+
+    function retryWholeSection() {
+      if (currentSection) startSection(currentSection.id);
+    }
+
+    function updateQuizHeader() {
+      const phaseBadge = document.getElementById("quiz-phase-badge");
+      const counterBadge = document.getElementById("quiz-counter-badge");
+      const bar = document.getElementById("quiz-progress-bar");
+
+      if (!isRetryMode) {
+        const total = mainQueue.length;
+        const done = currentIndex + (hasAnswered ? 1 : 0);
+        phaseBadge.textContent = "Lượt chính";
+        phaseBadge.className = "px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold bg-purple-100 text-purple-900 border border-purple-200";
+        counterBadge.textContent = `Câu ${Math.min(currentIndex + 1, total)} / ${total}`;
+        bar.style.width = `${Math.min(100, (done / total) * 100)}%`;
+      } else {
+        phaseBadge.textContent = "Ôn lại câu sai";
+        phaseBadge.className = "px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold bg-amber-100 text-amber-900 border border-amber-300";
+        counterBadge.textContent = `Còn ${retryQueue.length} câu sai`;
+        bar.style.width = "100%";
+      }
+    }
+
+    function loadCurrentQuestion() {
+      hasAnswered = false;
+      currentQuestion = isRetryMode ? retryQueue[0] : mainQueue[currentIndex];
+
+      document.getElementById("quiz-instruction").textContent = currentSection.type === "mcq"
+        ? "Chọn 1 đáp án đúng nhất:"
+        : "Tự luận — gõ đáp án đúng:";
+      document.getElementById("quiz-question-text").innerHTML = currentQuestion.q;
+      document.getElementById("feedback-panel").classList.add("hidden");
+
+      const mcqBox = document.getElementById("mcq-container");
+      const inputBox = document.getElementById("input-container");
+
+      if (currentSection.type === "mcq") {
+        mcqBox.classList.remove("hidden");
+        inputBox.classList.add("hidden");
+        mcqBox.innerHTML = currentQuestion.options.map((opt, idx) => `
+          <button
+            type="button"
+            data-idx="${idx}"
+            onclick="checkMcqAnswer(${idx})"
+            class="option-btn text-left p-4 rounded-2xl border-2 border-purple-200 bg-white text-[#231D36] font-bold text-base sm:text-lg shadow-sm"
+          >
+            ${opt}
+          </button>
+        `).join("");
+      } else {
+        mcqBox.classList.add("hidden");
+        inputBox.classList.remove("hidden");
+        const inp = document.getElementById("written-input");
+        const btn = document.getElementById("written-check-btn");
+        inp.value = "";
+        inp.disabled = false;
+        inp.className = "flex-1 text-lg sm:text-xl font-bold px-5 py-4 rounded-2xl border-2 border-purple-200 bg-[#FAF8FD] text-[#1E182E] placeholder:text-slate-400 focus:outline-none focus:border-purple-500 focus:bg-white transition-all";
+        btn.disabled = false;
+        btn.classList.remove("opacity-50", "cursor-not-allowed");
+        setTimeout(() => inp.focus(), 50);
+      }
+
+      updateQuizHeader();
+    }
+
+    function checkMcqAnswer(selectedIdx) {
+      if (hasAnswered || !currentQuestion) return;
+      hasAnswered = true;
+
+      const isCorrect = selectedIdx === currentQuestion.answer;
+      const buttons = document.querySelectorAll("#mcq-container .option-btn");
+
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === currentQuestion.answer) {
+          btn.className = "text-left p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-950 font-extrabold text-base sm:text-lg";
+        } else if (idx === selectedIdx && !isCorrect) {
+          btn.className = "text-left p-4 rounded-2xl border-2 border-rose-500 bg-rose-50 text-rose-950 font-bold text-base sm:text-lg";
+        } else {
+          btn.className = "text-left p-4 rounded-2xl border-2 border-slate-200 bg-slate-50 text-slate-400 font-bold text-base sm:text-lg";
+        }
+      });
+
+      handleResult(isCorrect, currentQuestion.options[currentQuestion.answer], currentQuestion.exp);
+    }
+
+    function checkWrittenAnswer() {
+      if (hasAnswered || !currentQuestion) return;
+      const inp = document.getElementById("written-input");
+      const raw = inp.value;
+      if (!raw.trim()) {
+        inp.focus();
+        return;
+      }
+
+      hasAnswered = true;
+      inp.blur();
+      inp.disabled = true;
+
+      const btn = document.getElementById("written-check-btn");
+      btn.disabled = true;
+      btn.classList.add("opacity-50", "cursor-not-allowed");
+
+      const normUser = normalizeForCompare(raw);
+      const isCorrect = currentQuestion.answers.some(ans => normalizeForCompare(ans) === normUser);
+
+      if (isCorrect) {
+        inp.className = "flex-1 text-lg sm:text-xl font-bold px-5 py-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-emerald-950 transition-all";
+      } else {
+        inp.className = "flex-1 text-lg sm:text-xl font-bold px-5 py-4 rounded-2xl border-2 border-rose-500 bg-rose-50 text-rose-950 transition-all";
+      }
+
+      handleResult(isCorrect, currentQuestion.answers[0], currentQuestion.exp);
+    }
+
+    function handleResult(isCorrect, correctAnswerText, explanation) {
+      const banner = document.getElementById("feedback-banner");
+      const statusEl = document.getElementById("feedback-status");
+
+      if (isCorrect) {
+        playCorrectSfx();
+        launchConfetti(false);
+        banner.className = "rounded-2xl p-5 border-2 mb-4 bg-emerald-50/90 border-emerald-300";
+        statusEl.innerHTML = `<span class="text-emerald-800">✅ Chính xác!</span>`;
+        if (!isRetryMode) {
+          firstRoundCorrect++;
+        } else {
+          retryQueue.shift();
+        }
+      } else {
+        playWrongSfx();
+        banner.className = "rounded-2xl p-5 border-2 mb-4 bg-rose-50/90 border-rose-300";
+        statusEl.innerHTML = isRetryMode
+          ? `<span class="text-rose-800">❌ Chưa đúng — câu này sẽ được hỏi lại ở cuối hàng đợi!</span>`
+          : `<span class="text-rose-800">❌ Chưa chính xác — hãy xem giải thích bên dưới!</span>`;
+
+        const quizCard = document.querySelector("#view-quiz > div");
+        quizCard.classList.remove("animate-shake");
+        void quizCard.offsetWidth;
+        quizCard.classList.add("animate-shake");
+
+        if (!isRetryMode) {
+          retryQueue.push(currentQuestion);
+        } else {
+          const missed = retryQueue.shift();
+          retryQueue.push(missed);
+        }
+      }
+
+      document.getElementById("feedback-correct-answer").innerHTML = correctAnswerText;
+      document.getElementById("feedback-explanation").textContent = explanation;
+
+      const nextLabel = document.getElementById("next-btn-label");
+      if (!isRetryMode && currentIndex >= mainQueue.length - 1) {
+        nextLabel.textContent = retryQueue.length > 0
+          ? `Bắt đầu làm lại ${retryQueue.length} câu sai (Enter) →`
+          : "Hoàn thành & Xem điểm (Enter) →";
+      } else if (isRetryMode && retryQueue.length === 0) {
+        nextLabel.textContent = "Hoàn thành 100% & Xem điểm (Enter) →";
+      } else {
+        nextLabel.textContent = "Câu tiếp theo (Enter) →";
+      }
+
+      document.getElementById("feedback-panel").classList.remove("hidden");
+      updateQuizHeader();
+    }
+
+    function nextQuestion() {
+      if (!hasAnswered) return;
+      if (!isRetryMode) {
+        if (currentIndex < mainQueue.length - 1) {
+          currentIndex++;
+          loadCurrentQuestion();
+        } else if (retryQueue.length > 0) {
+          isRetryMode = true;
+          loadCurrentQuestion();
+        } else {
+          showSummary();
+        }
+      } else {
+        if (retryQueue.length > 0) {
+          loadCurrentQuestion();
+        } else {
+          showSummary();
+        }
+      }
+    }
+
+    function showSummary() {
+      const total = mainQueue.length;
+      const scale10 = ((firstRoundCorrect / total) * 10).toFixed(1);
+      const pct = Math.round((firstRoundCorrect / total) * 100);
+
+      document.getElementById("summary-section-name").textContent = `${currentUnit.title} — ${currentSection.title}`;
+      document.getElementById("sum-raw").textContent = `${firstRoundCorrect}/${total}`;
+      document.getElementById("sum-scale10").textContent = scale10;
+      document.getElementById("sum-percent").textContent = `${pct}%`;
+
+      showView("view-summary");
+      launchConfetti(true);
+    }
+
+    /* =========================================================================
+       6. PHÍM ENTER TOÀN CỤC
+       ========================================================================= */
+    window.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" || e.repeat) return;
+      const inQuiz = !document.getElementById("view-quiz").classList.contains("hidden");
+      if (!inQuiz) return;
+
+      e.preventDefault();
+      if (!hasAnswered) {
+        if (currentSection && currentSection.type === "input") {
+          checkWrittenAnswer();
+        }
+      } else {
+        nextQuestion();
+      }
+    });
+
+    window.addEventListener("DOMContentLoaded", goHome);
+  </script>
+</body>
+</html>
