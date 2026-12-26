@@ -95,6 +95,33 @@
       font-weight: 900;
       color: #4C1D95;
     }
+
+    .word-blank {
+      display: inline-block;
+      min-width: 90px;
+      border-bottom: 3.5px solid #4C1D95;
+      margin: 0 3px;
+      line-height: 1.05;
+      vertical-align: baseline;
+      text-align: left;
+      padding: 0 2px;
+      color: #4C1D95;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+    }
+    .speak-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    .speak-btn:hover {
+      transform: scale(1.05);
+    }
+    .speak-btn:active {
+      transform: scale(0.96);
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-purple-200 selection:text-purple-950">
@@ -364,9 +391,258 @@
         subtitle: "Television (Ngữ âm, Từ vựng, Ngữ pháp & Tự luận)",
         color: "from-purple-100 to-indigo-100",
         border: "border-purple-200",
-        badge: "Đã có dữ liệu (7 dạng bài)",
+        badge: "Đã có dữ liệu (8 dạng bài)",
         ready: true,
         sections: [
+          {
+            id: "u7-vocab-game",
+            icon: "🎮",
+            title: "Vocabulary Game (Luyện từ vựng)",
+            desc: "Điền từ vựng có gợi ý gạch liền, IPA, ví dụ & phát âm tự động (24 từ)",
+            type: "vocab",
+            questions: [
+              {
+                meaning: "cuộc phiêu lưu",
+                promptHtml: '<span class="word-blank">a</span> <span class="text-base sm:text-lg font-bold text-purple-700">(1 từ)</span>',
+                answers: ["adventure"],
+                displayWord: "adventure",
+                speakWord: "adventure",
+                ipa: "/ədˈventʃər/",
+                example: "They went on an exciting adventure in the jungle.",
+                exp: "adventure (n): cuộc phiêu lưu."
+              },
+              {
+                meaning: "chương trình động vật",
+                promptHtml: '<span class="word-blank">a</span> <span class="word-blank">p</span> <span class="text-base sm:text-lg font-bold text-purple-700">(2 từ)</span>',
+                answers: ["animal programme", "animal program"],
+                displayWord: "animal programme",
+                speakWord: "animal programme",
+                ipa: "/ˈænɪməl ˈprəʊɡræm/",
+                example: "My little sister loves watching the animal programme on VTV2.",
+                exp: "animal programme (n): chương trình động vật."
+              },
+              {
+                meaning: "Hoạt hình (kiểm tra từ animated)",
+                promptHtml: '<span class="word-blank">a</span> film <span class="text-base sm:text-lg font-bold text-purple-700">(1 từ)</span>',
+                answers: ["animated"],
+                displayWord: "animated film",
+                speakWord: "animated film",
+                ipa: "/ˈænɪmeɪtɪd fɪlm/",
+                example: "Toy Story is a famous animated film for children.",
+                exp: "animated film (n): phim hoạt hình (từ cần điền: animated)."
+              },
+              {
+                meaning: "thông báo",
+                promptHtml: '<span class="word-blank">a</span> <span class="text-base sm:text-lg font-bold text-purple-700">(1 từ)</span>',
+                answers: ["announce"],
+                displayWord: "announce",
+                speakWord: "announce",
+                ipa: "/əˈnaʊns/",
+                example: "The teacher will announce the exam results tomorrow.",
+                exp: "announce (v): thông báo."
+              },
+              {
+                meaning: "khán giả",
+                promptHtml: '<span class="word-blank">a</span> <span class="text-base sm:text-lg font-bold text-purple-700">(1 từ)</span>',
+                answers: ["audience"],
+                displayWord: "audience",
+                speakWord: "audience",
+                ipa: "/ˈɔːdiəns/",
+                example: "The audience clapped loudly after the performance.",
+                exp: "audience (n): khán giả (trong rạp, hội trường, chương trình)."
+              },
+              {
+                meaning: "phát thanh, phát sóng",
+                promptHtml: '<span class="word-blank">b</span> <span class="text-base sm:text-lg font-bold text-purple-700">(1 từ)</span>',
+                answers: ["broadcast"],
+                displayWord: "broadcast",
+                speakWord: "broadcast",
+                ipa: "/ˈbrɔːdkɑːst/",
+                example: "The football match will be broadcast live tonight.",
+                exp: "broadcast (v/n): phát thanh, phát sóng."
+              },
+              {
+                meaning: "kênh (truyền hình)",
+                promptHtml: '<span class="word-blank">c</span> <span class="text-base sm:text-lg font-bold text-purple-700">(1 từ)</span>',
+                answers: ["channel"],
+                displayWord: "channel",
+                speakWord: "channel",
+                ipa: "/ˈtʃænəl/",
+                example: "What is your favourite TV channel?",
+                exp: "channel (n): kênh truyền hình."
+              },
+              {
+                meaning: "nhân vật",
+                promptHtml: '<span class="word-blank">c</span> <span class="text-base sm:text-lg font-bold text-purple-700">(1 từ)</span>',
+                answers: ["character"],
+                displayWord: "character",
+                speakWord: "character",
+                ipa: "/ˈkærəktə(r)/",
+                example: "Jerry is a very clever cartoon character.",
+                exp: "character (n): nhân vật."
+              },
+              {
+                meaning: "hài kịch",
+                promptHtml: '<span class="word-blank">c</span> <span class="text-base sm:text-lg font-bold text-purple-700">(1 từ)</span>',
+                answers: ["comedy"],
+                displayWord: "comedy",
+                speakWord: "comedy",
+                ipa: "/ˈkɒmədi/",
+                example: "We laughed a lot while watching that comedy.",
+                exp: "comedy (n): hài kịch, phim hài."
+              },
+              {
+                meaning: "nghệ sĩ hài kịch",
+                promptHtml: '<span class="word-blank">c</span> <span class="text-base sm:text-lg font-bold text-purple-700">(1 từ)</span>',
+                answers: ["comedian"],
+                displayWord: "comedian",
+                speakWord: "comedian",
+                ipa: "/kəˈmiːdiən/",
+                example: "He is a famous comedian who tells great jokes.",
+                exp: "comedian (n): nghệ sĩ hài, diễn viên hài."
+              },
+              {
+                meaning: "khám phá",
+                promptHtml: '<span class="word-blank">d</span> <span class="text-base sm:text-lg font-bold text-purple-700">(1 từ)</span>',
+                answers: ["discover"],
+                displayWord: "discover",
+                speakWord: "discover",
+                ipa: "/dɪˈskʌvə(r)/",
+                example: "Scientists want to discover new planets in space.",
+                exp: "discover (v): khám phá, phát hiện."
+              },
+              {
+                meaning: "phim tài liệu",
+                promptHtml: '<span class="word-blank">d</span> <span class="text-base sm:text-lg font-bold text-purple-700">(1 từ)</span>',
+                answers: ["documentary"],
+                displayWord: "documentary",
+                speakWord: "documentary",
+                ipa: "/ˌdɒkjuˈmentri/",
+                example: "We watched a documentary about wild lions last night.",
+                exp: "documentary (n): phim tài liệu."
+              },
+              {
+                meaning: "giáo dục (động từ)",
+                promptHtml: '<span class="word-blank">e</span> <span class="text-base sm:text-lg font-bold text-purple-700">(1 từ)</span>',
+                answers: ["educate"],
+                displayWord: "educate",
+                speakWord: "educate",
+                ipa: "/ˈedjukeɪt/",
+                example: "Television can educate children about the world.",
+                exp: "educate (v): giáo dục, dạy dỗ."
+              },
+              {
+                meaning: "thuộc về giáo dục (tính từ)",
+                promptHtml: '<span class="word-blank">e</span> <span class="text-base sm:text-lg font-bold text-purple-700">(1 từ)</span>',
+                answers: ["educational"],
+                displayWord: "educational",
+                speakWord: "educational",
+                ipa: "/ˌedjuˈkeɪʃənl/",
+                example: "VTV2 broadcasts many educational programmes for students.",
+                exp: "educational (adj): mang tính giáo dục."
+              },
+              {
+                meaning: "giải trí (động từ)",
+                promptHtml: '<span class="word-blank">e</span> <span class="text-base sm:text-lg font-bold text-purple-700">(1 từ)</span>',
+                answers: ["entertain"],
+                displayWord: "entertain",
+                speakWord: "entertain",
+                ipa: "/ˌentəˈteɪn/",
+                example: "The clown tried to entertain the children at the party.",
+                exp: "entertain (v): giải trí, làm vui lòng."
+              },
+              {
+                meaning: "có tính giải trí (tính từ)",
+                promptHtml: '<span class="word-blank">e</span> <span class="text-base sm:text-lg font-bold text-purple-700">(1 từ)</span>',
+                answers: ["entertaining"],
+                displayWord: "entertaining",
+                speakWord: "entertaining",
+                ipa: "/ˌentəˈteɪnɪŋ/",
+                example: "That game show is really entertaining and fun to watch.",
+                exp: "entertaining (adj): thú vị, có tính giải trí."
+              },
+              {
+                meaning: "sự giải trí (danh từ)",
+                promptHtml: '<span class="word-blank">e</span> <span class="text-base sm:text-lg font-bold text-purple-700">(1 từ)</span>',
+                answers: ["entertainment"],
+                displayWord: "entertainment",
+                speakWord: "entertainment",
+                ipa: "/ˌentəˈteɪnmənt/",
+                example: "Watching TV is a popular form of home entertainment.",
+                exp: "entertainment (n): sự giải trí."
+              },
+              {
+                meaning: "đài truyền hình quốc gia (kiểm tra từ national)",
+                promptHtml: '<span class="word-blank">n</span> television <span class="text-base sm:text-lg font-bold text-purple-700">(1 từ)</span>',
+                answers: ["national"],
+                displayWord: "national television",
+                speakWord: "national television",
+                ipa: "/ˈnæʃnəl ˈtelɪvɪʒən/",
+                example: "VTV is the national television station of Viet Nam.",
+                exp: "national television (n): đài truyền hình quốc gia (từ cần điền: national)."
+              },
+              {
+                meaning: "người đọc bản tin",
+                promptHtml: '<span class="word-blank">n</span> <span class="text-base sm:text-lg font-bold text-purple-700">(1 từ)</span>',
+                answers: ["newsreader"],
+                displayWord: "newsreader",
+                speakWord: "newsreader",
+                ipa: "/ˈnjuːzriːdər/",
+                example: "The newsreader spoke very clearly during the evening news.",
+                exp: "newsreader (n): người đọc bản tin, phát thanh viên."
+              },
+              {
+                meaning: "đối tác, bạn cùng chơi/học",
+                promptHtml: '<span class="word-blank">p</span> <span class="text-base sm:text-lg font-bold text-purple-700">(1 từ)</span>',
+                answers: ["partner"],
+                displayWord: "partner",
+                speakWord: "partner",
+                ipa: "/ˈpɑːtnər/",
+                example: "Work with a partner to practise the dialogue.",
+                exp: "partner (n): đối tác, bạn đồng hành."
+              },
+              {
+                meaning: "lịch trình, lịch phát sóng",
+                promptHtml: '<span class="word-blank">s</span> <span class="text-base sm:text-lg font-bold text-purple-700">(1 từ)</span>',
+                answers: ["schedule"],
+                displayWord: "schedule",
+                speakWord: "schedule",
+                ipa: "/ˈʃedjuːl/",
+                example: "Check the TV schedule to see when the match starts.",
+                exp: "schedule (n): lịch trình, lịch phát sóng."
+              },
+              {
+                meaning: "người xem (truyền hình)",
+                promptHtml: '<span class="word-blank">v</span> <span class="text-base sm:text-lg font-bold text-purple-700">(1 từ)</span>',
+                answers: ["viewer"],
+                displayWord: "viewer",
+                speakWord: "viewer",
+                ipa: "/ˈvjuːər/",
+                example: "This show attracts millions of viewers every week.",
+                exp: "viewer (n): người xem truyền hình."
+              },
+              {
+                meaning: "người đưa tin thời tiết",
+                promptHtml: '<span class="word-blank">w</span> <span class="text-base sm:text-lg font-bold text-purple-700">(1 từ)</span>',
+                answers: ["weatherman"],
+                displayWord: "weatherman",
+                speakWord: "weatherman",
+                ipa: "/ˈweðəmæn/",
+                example: "The weatherman said it would rain tomorrow morning.",
+                exp: "weatherman (n): người đưa tin thời tiết."
+              },
+              {
+                meaning: "cuộc thi tài năng trên truyền hình (kiểm tra từ talent)",
+                promptHtml: '<span class="word-blank">t</span> show <span class="text-base sm:text-lg font-bold text-purple-700">(1 từ)</span>',
+                answers: ["talent"],
+                displayWord: "talent show",
+                speakWord: "talent show",
+                ipa: "/ˈtælənt ʃəʊ/",
+                example: "She sang wonderfully on the TV talent show.",
+                exp: "talent show (n): cuộc thi tài năng trên truyền hình (từ cần điền: talent)."
+              }
+            ]
+          },
           {
             id: "u7-phonetics",
             icon: "🔊",
@@ -813,8 +1089,8 @@
             <div class="flex-1">
               <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
                 <h3 class="text-lg sm:text-xl font-extrabold text-[#33274D]">${escapeHtml(sec.title)}</h3>
-                <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold ${sec.type === "mcq" ? "bg-indigo-50 text-indigo-800 border border-indigo-200" : "bg-amber-50 text-amber-800 border border-amber-200"}">
-                  ${sec.type === "mcq" ? "Trắc nghiệm" : "Tự luận"}
+                <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold ${sec.type === "mcq" ? "bg-indigo-50 text-indigo-800 border border-indigo-200" : sec.type === "vocab" ? "bg-teal-50 text-teal-800 border border-teal-200" : "bg-amber-50 text-amber-800 border border-amber-200"}">
+                  ${sec.type === "mcq" ? "Trắc nghiệm" : sec.type === "vocab" ? "Game từ vựng" : "Tự luận"}
                 </span>
               </div>
               <p class="text-sm text-slate-600 font-medium">${escapeHtml(sec.desc)}</p>
@@ -838,12 +1114,39 @@
     /* =========================================================================
        5. LOGIC CHƠI GAME & BẮT BUỘC LÀM LẠI CÂU SAI
        ========================================================================= */
+    /* Fisher-Yates shuffle */
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    /* Text-to-Speech (Web Speech API) */
+    function speakText(text) {
+      if (!soundEnabled || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        let clean = String(text || "")
+          .replace(/\bsth\b/gi, "something")
+          .replace(/\bsb\b/gi, "somebody")
+          .trim();
+        const utter = new SpeechSynthesisUtterance(clean);
+        utter.lang = "en-GB";
+        utter.rate = 0.92;
+        utter.pitch = 1.0;
+        window.speechSynthesis.speak(utter);
+      } catch (_) {}
+    }
+
     function startSection(sectionId) {
       if (!currentUnit) return;
       currentSection = currentUnit.sections.find(s => s.id === sectionId);
       if (!currentSection) return;
 
-      mainQueue = [...currentSection.questions];
+      mainQueue = currentSection.type === "vocab" ? shuffleArray(currentSection.questions) : [...currentSection.questions];
       retryQueue = [];
       currentIndex = 0;
       isRetryMode = false;
@@ -883,10 +1186,17 @@
       hasAnswered = false;
       currentQuestion = isRetryMode ? retryQueue[0] : mainQueue[currentIndex];
 
-      document.getElementById("quiz-instruction").textContent = currentSection.type === "mcq"
-        ? "Chọn 1 đáp án đúng nhất:"
-        : "Tự luận — gõ đáp án đúng:";
-      document.getElementById("quiz-question-text").innerHTML = currentQuestion.q;
+      if (currentSection.type === "vocab") {
+        document.getElementById("quiz-instruction").textContent = "Điền từ vựng tiếng Anh dựa vào nghĩa & gợi ý:";
+        document.getElementById("quiz-question-text").innerHTML =
+          `<div class="text-2xl sm:text-3xl font-extrabold text-[#33274D] mb-3">${escapeHtml(currentQuestion.meaning)}</div>` +
+          `<div class="text-2xl sm:text-3xl font-bold text-[#1E182E] tracking-wide">${currentQuestion.promptHtml}</div>`;
+      } else {
+        document.getElementById("quiz-instruction").textContent = currentSection.type === "mcq"
+          ? "Chọn 1 đáp án đúng nhất:"
+          : "Tự luận — gõ đáp án đúng:";
+        document.getElementById("quiz-question-text").innerHTML = currentQuestion.q;
+      }
       document.getElementById("feedback-panel").classList.add("hidden");
 
       const mcqBox = document.getElementById("mcq-container");
@@ -1005,8 +1315,25 @@
         }
       }
 
-      document.getElementById("feedback-correct-answer").innerHTML = correctAnswerText;
-      document.getElementById("feedback-explanation").textContent = explanation;
+      if (currentSection.type === "vocab") {
+        const wordToSpeak = currentQuestion.speakWord || currentQuestion.displayWord || correctAnswerText;
+        const safeSpeak = wordToSpeak.replace(/'/g, "\'");
+        document.getElementById("feedback-correct-answer").innerHTML =
+          `<span class="inline-flex flex-wrap items-center gap-2.5">` +
+            `<span class="text-xl font-extrabold text-[#1E182E]">${escapeHtml(currentQuestion.displayWord)}</span>` +
+            `<span class="text-base font-semibold text-purple-800 bg-purple-100 px-2.5 py-0.5 rounded-lg">${escapeHtml(currentQuestion.ipa)}</span>` +
+            `<button type="button" onclick="speakText('${safeSpeak}')" class="speak-btn px-3 py-1 rounded-xl bg-teal-100 hover:bg-teal-200 border border-teal-300 text-teal-900 text-sm font-extrabold" title="Nghe phát âm">` +
+              `🔊 Nghe` +
+            `</button>` +
+          `</span>`;
+        document.getElementById("feedback-explanation").innerHTML =
+          `<div>${escapeHtml(explanation)}</div>` +
+          `<div class="mt-2 pt-2 border-t border-slate-200/70 italic text-slate-800"><span class="not-italic font-extrabold text-teal-800">Ví dụ: </span>"${escapeHtml(currentQuestion.example)}"</div>`;
+        setTimeout(() => speakText(wordToSpeak), 180);
+      } else {
+        document.getElementById("feedback-correct-answer").innerHTML = correctAnswerText;
+        document.getElementById("feedback-explanation").textContent = explanation;
+      }
 
       const nextLabel = document.getElementById("next-btn-label");
       if (!isRetryMode && currentIndex >= mainQueue.length - 1) {
@@ -1068,7 +1395,7 @@
 
       e.preventDefault();
       if (!hasAnswered) {
-        if (currentSection && currentSection.type === "input") {
+        if (currentSection && (currentSection.type === "input" || currentSection.type === "vocab")) {
           checkWrittenAnswer();
         }
       } else {
